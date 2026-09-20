@@ -11,6 +11,13 @@ export interface LoveStoryItem {
   text:  string;
 }
 
+export interface BankAccount {
+  id:     string;
+  bank:   string;
+  number: string;
+  holder: string;
+}
+
 export interface WeddingSettings {
   // Mempelai Wanita
   bride_nickname:        string;
@@ -40,12 +47,41 @@ export interface WeddingSettings {
   resepsi_maps_url:      string;
   // Kisah Cinta
   love_story:            LoveStoryItem[];
+  // Wedding Gift
+  bank_accounts:         BankAccount[];  // JSON array
+  gift_recipient:        string;
+  gift_address:          string;
+  gift_show_bank:        boolean;        // tampilkan bagian rekening
+  gift_show_address:     boolean;        // tampilkan bagian alamat
+  // Font & Tampilan
+  font_family:           string;         // key font, mis. "dancing-script"
+  // Visibilitas Section
+  show_section_kisah:    boolean;
+  show_section_galeri:   boolean;
+  show_section_gift:     boolean;
+  show_section_rsvp:     boolean;
 }
 
-const DEFAULTS: Omit<WeddingSettings, "bride_mother_deceased" | "groom_mother_deceased" | "love_story"> & {
+// ──────────────────────────────────────────────
+// Pilihan font undangan terbaik
+// ──────────────────────────────────────────────
+export { FONT_OPTIONS, type FontKey } from "./font-options";
+
+const DEFAULTS: Omit<WeddingSettings,
+  "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
+  "bank_accounts" | "gift_show_bank" | "gift_show_address" |
+  "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp"
+> & {
   bride_mother_deceased: string;
   groom_mother_deceased: string;
-  love_story: string;
+  love_story:            string;
+  bank_accounts:         string;
+  gift_show_bank:        string;
+  gift_show_address:     string;
+  show_section_kisah:    string;
+  show_section_galeri:   string;
+  show_section_gift:     string;
+  show_section_rsvp:     string;
 } = {
   bride_nickname:        "Mona",
   bride_fullname:        "Mona Fioni, S.T.",
@@ -76,6 +112,22 @@ const DEFAULTS: Omit<WeddingSettings, "bride_mother_deceased" | "groom_mother_de
     { year: "2025", title: "Lamaran",           icon: "💍", text: "Dengan restu kedua keluarga, kami mengikat janji dalam prosesi lamaran yang penuh haru dan kebahagiaan." },
     { year: "2026", title: "Menuju Pelaminan",  icon: "👰", text: "Kini kami siap menyempurnakan separuh agama, memohon doa restu dari keluarga dan sahabat tercinta." },
   ]),
+  // Gift defaults
+  bank_accounts: JSON.stringify([
+    { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
+    { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+  ]),
+  gift_recipient:    "Bana & Mona",
+  gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+  gift_show_bank:    "1",
+  gift_show_address: "1",
+  // Font default
+  font_family:       "dancing-script",
+  // Visibilitas section — semua tampil by default
+  show_section_kisah:  "1",
+  show_section_galeri: "1",
+  show_section_gift:   "1",
+  show_section_rsvp:   "1",
 };
 
 export async function getWeddingSettings(): Promise<WeddingSettings> {
@@ -87,6 +139,13 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     loveStory = JSON.parse(get("love_story"));
   } catch {
     loveStory = JSON.parse(DEFAULTS.love_story);
+  }
+
+  let bankAccounts: BankAccount[] = [];
+  try {
+    bankAccounts = JSON.parse(get("bank_accounts"));
+  } catch {
+    bankAccounts = JSON.parse(DEFAULTS.bank_accounts);
   }
 
   return {
@@ -114,5 +173,15 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     resepsi_address:       get("resepsi_address"),
     resepsi_maps_url:      get("resepsi_maps_url"),
     love_story:            loveStory,
+    bank_accounts:         bankAccounts,
+    gift_recipient:        get("gift_recipient"),
+    gift_address:          get("gift_address"),
+    gift_show_bank:        get("gift_show_bank") !== "0",
+    gift_show_address:     get("gift_show_address") !== "0",
+    font_family:           get("font_family") || "dancing-script",
+    show_section_kisah:    get("show_section_kisah") !== "0",
+    show_section_galeri:   get("show_section_galeri") !== "0",
+    show_section_gift:     get("show_section_gift") !== "0",
+    show_section_rsvp:     get("show_section_rsvp") !== "0",
   };
 }

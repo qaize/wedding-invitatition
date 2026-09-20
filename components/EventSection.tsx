@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FaMapMarkerAlt, FaCalendarPlus, FaClock, FaCalendarAlt } from "react-icons/fa";
+import ScrollReveal from "./ScrollReveal";
 
 // ──────────────────────────────────────────────
 // Types
@@ -52,8 +53,8 @@ function buildStamps(iso: string) {
 }
 
 const cardVariants = {
-  hidden:  { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } },
+  hidden:  { opacity: 0, y: 40, filter: "blur(5px)" },
+  visible: { opacity: 1, y: 0,  filter: "blur(0px)", transition: { duration: 0.75, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 
 // ──────────────────────────────────────────────
@@ -242,11 +243,7 @@ export default function EventSection() {
       </div>
 
       <div className="relative max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8 }}
-          className="text-center mb-4"
-        >
+        <ScrollReveal direction="up" duration={0.85} className="text-center mb-4">
           <p className="font-sans text-blue-300/70 text-xs tracking-[0.4em] uppercase mb-3">Save the Date</p>
           <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#93C5FD" }}>
             Detail Acara
@@ -259,26 +256,22 @@ export default function EventSection() {
           <p className="font-serif text-blue-100/70 text-sm italic mt-4 max-w-sm mx-auto">
             Dengan penuh syukur dan bahagia, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu.
           </p>
-        </motion.div>
+        </ScrollReveal>
 
         <CountdownTimer dateIso={dateIso} />
 
         <motion.div
-          variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.25 } } }}
+          variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.22 } } }}
           initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }}
           className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
           {events.map((event) => <EventCard key={event.id} event={event} />)}
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-10 text-center"
-        >
+        <ScrollReveal direction="up" delay={0.3} duration={0.8} amount={0.5} className="mt-10 text-center">
           <p className="font-sans text-blue-200/50 text-xs tracking-widest uppercase mb-1">Dresscode</p>
           <p className="font-serif text-blue-200/90 text-base">Navy · Soft Blue · Silver</p>
-        </motion.div>
+        </ScrollReveal>
       </div>
     </section>
   );

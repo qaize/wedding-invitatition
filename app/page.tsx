@@ -4,7 +4,7 @@
 // Halaman utama — merakit semua section undangan pernikahan
 // Tema: Soft Blue Elegance
 
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense, useMemo } from "react";
 import dynamic from "next/dynamic";
 
 // Lazy-load komponen besar agar performa optimal
@@ -51,18 +51,34 @@ function Footer() {
   );
 }
 
-// Tombol navigasi scroll anchor — bottom nav dengan active section indicator
-const NAV_ITEMS = [
-  { href: "#profile", label: "Mempelai", id: "profile" },
-  { href: "#acara",   label: "Acara",    id: "acara"   },
-  { href: "#kisah",   label: "Kisah",    id: "kisah"   },
-  { href: "#galeri",  label: "Galeri",   id: "galeri"  },
-  { href: "#gift",    label: "Hadiah",   id: "gift"    },
-  { href: "#rsvp",    label: "RSVP",     id: "rsvp"    },
+// Semua nav items — akan difilter berdasarkan settings
+const ALL_NAV_ITEMS = [
+  { href: "#profile", label: "Mempelai", id: "profile",  alwaysShow: true  },
+  { href: "#acara",   label: "Acara",    id: "acara",    alwaysShow: true  },
+  { href: "#kisah",   label: "Kisah",    id: "kisah",    settingKey: "show_section_kisah"  },
+  { href: "#galeri",  label: "Galeri",   id: "galeri",   settingKey: "show_section_galeri" },
+  { href: "#gift",    label: "Hadiah",   id: "gift",     settingKey: "show_section_gift"   },
+  { href: "#rsvp",    label: "RSVP",     id: "rsvp",     settingKey: "show_section_rsvp"   },
 ];
 
 function StickyNav({ visible }: { visible: boolean }) {
   const [activeId, setActiveId] = useState<string>("profile");
+  const [sectionFlags, setSectionFlags] = useState<Record<string, string>>({});
+
+  // Fetch section visibility flags satu kali
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => setSectionFlags(data.settings ?? {}))
+      .catch(() => {});
+  }, []);
+
+  // Filter nav items berdasarkan settings
+  const navItems = useMemo(() => ALL_NAV_ITEMS.filter((item) => {
+    if (item.alwaysShow) return true;
+    if (!item.settingKey) return true;
+    return sectionFlags[item.settingKey] !== "0";
+  }), [sectionFlags]);
 
   useEffect(() => {
     if (!visible) return;
@@ -70,9 +86,9 @@ function StickyNav({ visible }: { visible: boolean }) {
     // Tunggu DOM sections selesai render setelah cover dismiss
     const setup = () => {
       const getActive = () => {
-        const mid = window.innerHeight * 0.4; // titik 40% dari atas layar
+        const mid = window.innerHeight * 0.4;
         let current = "profile";
-        for (const { id } of NAV_ITEMS) {
+        for (const { id } of navItems) {
           const el = document.getElementById(id);
           if (!el) continue;
           const rect = el.getBoundingClientRect();
@@ -81,15 +97,14 @@ function StickyNav({ visible }: { visible: boolean }) {
         setActiveId(current);
       };
 
-      getActive(); // set awal
+      getActive();
       window.addEventListener("scroll", getActive, { passive: true });
       return () => window.removeEventListener("scroll", getActive);
     };
 
-    // Delay 800ms — beri waktu dynamic components render ke DOM
     const timer = setTimeout(setup, 800);
     return () => clearTimeout(timer);
-  }, [visible]);
+  }, [visible, navItems]);
 
   if (!visible) return null;
 
@@ -106,7 +121,7 @@ function StickyNav({ visible }: { visible: boolean }) {
       }}
     >
       <ul className="flex items-center gap-1 sm:gap-2">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive = activeId === item.id;
           return (
             <li key={item.href}>

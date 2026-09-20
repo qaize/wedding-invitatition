@@ -3,6 +3,7 @@
 
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import FontProvider from "@/components/FontProvider";
 
 // ──────────────────────────────────────────────
 // SEO Metadata
@@ -19,6 +20,13 @@ export const metadata: Metadata = {
     "Minangkabau",
     "digital invitation",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     type:        "website",
     locale:      "id_ID",
@@ -47,11 +55,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  width:         "device-width",
-  initialScale:  1,
-  maximumScale:  1, // Mencegah zoom pada mobile agar layout tidak rusak
-  userScalable:  false,
-  themeColor:    "#8B0000",
+  width:        "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor:   "#0F2340",
 };
 
 // ──────────────────────────────────────────────
@@ -67,18 +75,10 @@ export default function RootLayout({
       <head>
         {/* Preconnect ke Google Fonts untuk performa */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-
-        {/* Favicon */}
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       </head>
       <body className="bg-cream min-h-screen">
+        <FontProvider />
         {children}
       </body>
     </html>

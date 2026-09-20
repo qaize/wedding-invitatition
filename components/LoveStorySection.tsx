@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FaHeart } from "react-icons/fa";
+import ScrollReveal from "./ScrollReveal";
 import type { LoveStoryItem } from "@/lib/settings";
 
 const DEFAULT_STORY: LoveStoryItem[] = [
@@ -16,19 +17,25 @@ const DEFAULT_STORY: LoveStoryItem[] = [
 ];
 
 export default function LoveStorySection() {
-  const [story, setStory] = useState<LoveStoryItem[]>(DEFAULT_STORY);
+  const [story, setStory]   = useState<LoveStoryItem[]>(DEFAULT_STORY);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     fetch("/api/settings")
       .then((r) => r.json())
       .then((data) => {
-        const raw = data.settings?.love_story;
-        if (raw) {
-          try { setStory(JSON.parse(raw)); } catch { /* pakai default */ }
+        const s: Record<string, string> = data.settings ?? {};
+        // Visibilitas section
+        setVisible(s.show_section_kisah !== "0");
+        // Love story items
+        if (s.love_story) {
+          try { setStory(JSON.parse(s.love_story)); } catch { /* pakai default */ }
         }
       })
       .catch(() => {});
   }, []);
+
+  if (!visible) return null;
 
   return (
     <section
@@ -42,11 +49,7 @@ export default function LoveStorySection() {
       </div>
 
       <div className="relative max-w-2xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8 }}
-          className="text-center mb-12"
-        >
+        <ScrollReveal direction="up" duration={0.8} className="text-center mb-12">
           <div className="flex justify-center mb-3">
             <FaHeart className="text-[#4A90D9] text-xl" />
           </div>
@@ -59,7 +62,7 @@ export default function LoveStorySection() {
             <span className="text-[#4A90D9] text-base">❧</span>
             <div className="h-px w-16" style={{ background: "#7DB8E8" }} />
           </div>
-        </motion.div>
+        </ScrollReveal>
 
         <div className="relative">
           <div
@@ -70,10 +73,10 @@ export default function LoveStorySection() {
             {story.map((item, idx) => (
               <motion.div
                 key={idx}
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: 0.6, delay: idx * 0.1 }}
+                initial={{ opacity: 0, x: idx % 2 === 0 ? 40 : -40, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.65, delay: 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
                 className="relative pl-16"
               >
                 <div

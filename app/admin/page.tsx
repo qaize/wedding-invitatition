@@ -7,11 +7,47 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+
+// ──────────────────────────────────────────────
+// Animation variants
+// ──────────────────────────────────────────────
+const tabVariants = {
+  initial: { opacity: 0, y: 16, filter: "blur(4px)" },
+  animate: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] },
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    filter: "blur(3px)",
+    transition: { duration: 0.2, ease: "easeIn" },
+  },
+};
+
+const containerVariants = {
+  animate: {
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+};
+
+const itemVariants = {
+  initial: { opacity: 0, y: 12 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] },
+  },
+};
 import {
   FaImages, FaUpload, FaTrash, FaSignOutAlt, FaSpinner,
   FaCheckCircle, FaTimesCircle, FaQuestionCircle, FaUsers,
   FaEdit, FaSave, FaTimes, FaCamera, FaCog, FaPlus,
+  FaGift, FaUniversity, FaMapMarkerAlt, FaFont, FaEye, FaEyeSlash,
 } from "react-icons/fa";
+import { FONT_OPTIONS } from "@/lib/font-options";
 
 // ──────────────────────────────────────────────
 // Types
@@ -39,6 +75,7 @@ type Tab = "galeri" | "rsvp" | "settings";
 // Settings types
 // ──────────────────────────────────────────────
 interface LoveStoryItem { year: string; title: string; icon: string; text: string; }
+interface BankAccount   { id: string; bank: string; number: string; holder: string; }
 interface SettingsForm {
   bride_nickname: string; bride_fullname: string;
   bride_father: string;   bride_mother: string;
@@ -50,7 +87,20 @@ interface SettingsForm {
   akad_time: string;      resepsi_time: string;
   akad_venue: string;     akad_address: string;  akad_maps_url: string;
   resepsi_venue: string;  resepsi_address: string; resepsi_maps_url: string;
-  love_story: string; // JSON string
+  love_story: string;   // JSON string
+  // Gift
+  bank_accounts:     string;  // JSON string
+  gift_recipient:    string;
+  gift_address:      string;
+  gift_show_bank:    string;  // "1" | "0"
+  gift_show_address: string;  // "1" | "0"
+  // Font
+  font_family: string;
+  // Visibilitas Section
+  show_section_kisah:  string;  // "1" | "0"
+  show_section_galeri: string;  // "1" | "0"
+  show_section_gift:   string;  // "1" | "0"
+  show_section_rsvp:   string;  // "1" | "0"
 }
 
 // ──────────────────────────────────────────────
@@ -105,12 +155,32 @@ export default function AdminDashboard() {
     akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "",
     resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "",
     love_story: "[]",
+    // Gift
+    bank_accounts:     JSON.stringify([
+      { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
+      { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+    ]),
+    gift_recipient:    "Bana & Mona",
+    gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+    gift_show_bank:    "1",
+    gift_show_address: "1",
+    // Font
+    font_family: "dancing-script",
+    // Visibilitas Section
+    show_section_kisah:  "1",
+    show_section_galeri: "1",
+    show_section_gift:   "1",
+    show_section_rsvp:   "1",
   };
   const [settingsForm, setSettingsForm]   = useState<SettingsForm>(EMPTY_SETTINGS);
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [settingsSaving,  setSettingsSaving]  = useState(false);
   const [settingsMsg, setSettingsMsg]         = useState<{ type: "ok"|"err"; text: string } | null>(null);
   const [loveStory, setLoveStory]             = useState<LoveStoryItem[]>([]);
+  const [bankAccounts, setBankAccounts]       = useState<BankAccount[]>([
+    { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
+    { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+  ]);
   const bridePhotoRef = useRef<HTMLInputElement>(null);
   const groomPhotoRef = useRef<HTMLInputElement>(null);
   const [uploadingPhoto, setUploadingPhoto]   = useState<"bride"|"groom"|null>(null);
@@ -149,6 +219,7 @@ export default function AdminDashboard() {
         const s = d.settings as Record<string, string>;
         setSettingsForm((prev) => ({ ...prev, ...s }));
         try { setLoveStory(JSON.parse(s.love_story ?? "[]")); } catch { setLoveStory([]); }
+        try { setBankAccounts(JSON.parse(s.bank_accounts ?? "[]")); } catch { /* pakai default */ }
       }
     } finally {
       setSettingsLoading(false);
@@ -230,7 +301,11 @@ export default function AdminDashboard() {
     setSettingsSaving(true);
     setSettingsMsg(null);
     try {
-      const payload = { ...settingsForm, love_story: JSON.stringify(loveStory) };
+      const payload = {
+        ...settingsForm,
+        love_story:    JSON.stringify(loveStory),
+        bank_accounts: JSON.stringify(bankAccounts),
+      };
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -284,6 +359,14 @@ export default function AdminDashboard() {
   const updateStoryItem = (idx: number, field: keyof LoveStoryItem, value: string) =>
     setLoveStory((prev) => prev.map((item, i) => i === idx ? { ...item, [field]: value } : item));
 
+  // Bank account helpers
+  const addBankAccount = () =>
+    setBankAccounts((prev) => [...prev, { id: `bank-${Date.now()}`, bank: "", number: "", holder: "" }]);
+  const removeBankAccount = (idx: number) =>
+    setBankAccounts((prev) => prev.filter((_, i) => i !== idx));
+  const updateBankAccount = (idx: number, field: keyof BankAccount, value: string) =>
+    setBankAccounts((prev) => prev.map((item, i) => i === idx ? { ...item, [field]: value } : item));
+
   // ─────────────────────────────────────────
   // Logout
   // ─────────────────────────────────────────
@@ -330,23 +413,33 @@ export default function AdminDashboard() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
 
         {/* ── Stats cards ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <motion.div
+          className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"
+          variants={containerVariants}
+          initial="initial"
+          animate="animate"
+        >
           {[
             { label: "Total Foto",       value: photos.length,  color: "#1A3A5C",  icon: <FaCamera /> },
             { label: "Hadir",            value: statsHadir,     color: "#16a34a",  icon: <FaCheckCircle /> },
             { label: "Tidak Hadir",      value: statsTidak,     color: "#dc2626",  icon: <FaTimesCircle /> },
             { label: "Masih Ragu",       value: statsRagu,      color: "#d97706",  icon: <FaQuestionCircle /> },
           ].map((s) => (
-            <div key={s.label} className="bg-white p-4 shadow-sm"
-              style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+            <motion.div
+              key={s.label}
+              variants={itemVariants}
+              className="bg-white p-4 shadow-sm"
+              style={{ border: "1px solid rgba(0,0,0,0.08)" }}
+              whileHover={{ y: -2, boxShadow: "0 4px 16px rgba(0,0,0,0.1)", transition: { duration: 0.18 } }}
+            >
               <div className="flex items-center gap-2 mb-1" style={{ color: s.color }}>
                 {s.icon}
                 <span className="font-sans text-xs text-gray-500">{s.label}</span>
               </div>
               <p className="font-heading font-bold text-2xl text-gray-800">{s.value}</p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* ── Tab nav ── */}
         <div className="flex gap-0 mb-6 border-b border-gray-200">
@@ -358,13 +451,26 @@ export default function AdminDashboard() {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`flex items-center gap-2 px-5 py-3 font-sans text-sm font-semibold transition-colors border-b-2 -mb-px ${
-                tab === t.key
-                  ? "border-blue-600 text-blue-700"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
+              className={`relative flex items-center gap-2 px-5 py-3 font-sans text-sm font-semibold transition-colors -mb-px ${
+                tab === t.key ? "text-blue-700" : "text-gray-500 hover:text-gray-700"
               }`}
             >
-              {t.icon} {t.label}
+              <motion.span
+                animate={{ scale: tab === t.key ? 1.1 : 1 }}
+                transition={{ duration: 0.2 }}
+              >
+                {t.icon}
+              </motion.span>
+              <span>{t.label}</span>
+              {/* Sliding underline indicator */}
+              {tab === t.key && (
+                <motion.span
+                  layoutId="tab-indicator"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"
+                  initial={false}
+                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                />
+              )}
             </button>
           ))}
         </div>
@@ -375,8 +481,10 @@ export default function AdminDashboard() {
         <AnimatePresence mode="wait">
           {tab === "galeri" && (
             <motion.div key="galeri"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              variants={tabVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
             >
               {/* Upload area */}
               <div
@@ -429,10 +537,20 @@ export default function AdminDashboard() {
                   <p className="font-sans text-sm">Belum ada foto. Upload sekarang!</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <motion.div
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+                  variants={containerVariants}
+                  initial="initial"
+                  animate="animate"
+                >
                   {photos.map((photo) => (
-                    <div key={photo.id} className="group relative bg-gray-100 overflow-hidden"
-                      style={{ aspectRatio: "1", border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <motion.div
+                      key={photo.id}
+                      variants={itemVariants}
+                      className="group relative bg-gray-100 overflow-hidden"
+                      style={{ aspectRatio: "1", border: "1px solid rgba(0,0,0,0.08)" }}
+                      whileHover={{ scale: 1.02, transition: { duration: 0.18 } }}
+                    >
                       <Image
                         src={photo.url}
                         alt={photo.caption || "Foto"}
@@ -473,9 +591,9 @@ export default function AdminDashboard() {
                           <p className="font-sans text-white text-xs truncate">{photo.caption}</p>
                         </div>
                       )}
-                    </div>
+                    </motion.div>
                   ))}
-                </div>
+                </motion.div>
               )}
 
               {/* Modal edit caption */}
@@ -527,8 +645,10 @@ export default function AdminDashboard() {
               ══════════════════════════════════ */}
           {tab === "rsvp" && (
             <motion.div key="rsvp"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              variants={tabVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
             >
               {wishesLoading ? (
                 <div className="flex justify-center py-16">
@@ -553,9 +673,15 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Rows */}
-                  <div className="divide-y divide-gray-100">
+                  <motion.div
+                    className="divide-y divide-gray-100"
+                    variants={containerVariants}
+                    initial="initial"
+                    animate="animate"
+                  >
                     {wishes.map((wish) => (
-                      <div key={wish.id}
+                      <motion.div key={wish.id}
+                        variants={itemVariants}
                         className="grid grid-cols-1 sm:grid-cols-[1fr_140px_2fr_120px] gap-2 sm:gap-4 px-4 py-4 hover:bg-gray-50 transition-colors">
                         {/* Nama */}
                         <div className="flex items-center gap-2">
@@ -584,9 +710,9 @@ export default function AdminDashboard() {
                             day: "numeric", month: "short", year: "numeric",
                           })}
                         </p>
-                      </div>
+                      </motion.div>
                     ))}
-                  </div>
+                  </motion.div>
 
                   <div className="px-4 py-3 bg-gray-50 border-t text-right"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
@@ -604,15 +730,22 @@ export default function AdminDashboard() {
               ══════════════════════════════════ */}
           {tab === "settings" && (
             <motion.div key="settings"
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              variants={tabVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
             >
               {settingsLoading ? (
                 <div className="flex justify-center py-16">
                   <FaSpinner className="animate-spin text-blue-600 text-3xl" />
                 </div>
               ) : (
-                <div className="space-y-8 max-w-3xl">
+                <motion.div
+                  className="space-y-8 max-w-3xl"
+                  variants={containerVariants}
+                  initial="initial"
+                  animate="animate"
+                >
 
                   {/* Status message */}
                   <AnimatePresence>
@@ -631,7 +764,7 @@ export default function AdminDashboard() {
                   </AnimatePresence>
 
                   {/* ── Mempelai Wanita ── */}
-                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>👰 Mempelai Wanita</h3>
                     <div className="flex items-center gap-4 mb-5">
                       <div className="relative w-20 h-20 rounded-full overflow-hidden bg-blue-50 flex-shrink-0" style={{ border: "2px solid rgba(74,144,217,0.4)" }}>
@@ -674,10 +807,10 @@ export default function AdminDashboard() {
                         <label htmlFor="bride_deceased" className="font-sans text-sm text-gray-600">Ibu sudah almarhum/ah</label>
                       </div>
                     </div>
-                  </section>
+                  </motion.section>
 
                   {/* ── Mempelai Pria ── */}
-                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>🤵 Mempelai Pria</h3>
                     <div className="flex items-center gap-4 mb-5">
                       <div className="relative w-20 h-20 rounded-full overflow-hidden bg-blue-50 flex-shrink-0" style={{ border: "2px solid rgba(74,144,217,0.4)" }}>
@@ -720,10 +853,10 @@ export default function AdminDashboard() {
                         <label htmlFor="groom_deceased" className="font-sans text-sm text-gray-600">Ibu sudah almarhum/ah</label>
                       </div>
                     </div>
-                  </section>
+                  </motion.section>
 
                   {/* ── Tanggal & Waktu ── */}
-                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>📅 Tanggal & Waktu</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
@@ -742,10 +875,10 @@ export default function AdminDashboard() {
                         </div>
                       ))}
                     </div>
-                  </section>
+                  </motion.section>
 
                   {/* ── Lokasi Akad ── */}
-                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>🕌 Lokasi Akad Nikah</h3>
                     <div className="space-y-4">
                       {[
@@ -769,10 +902,10 @@ export default function AdminDashboard() {
                         </div>
                       ))}
                     </div>
-                  </section>
+                  </motion.section>
 
                   {/* ── Lokasi Resepsi ── */}
-                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>🏛️ Lokasi Resepsi</h3>
                     <div className="space-y-4">
                       {[
@@ -796,10 +929,10 @@ export default function AdminDashboard() {
                         </div>
                       ))}
                     </div>
-                  </section>
+                  </motion.section>
 
                   {/* ── Kisah Pertemuan ── */}
-                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <div className="flex items-center justify-between mb-5">
                       <h3 className="font-heading font-semibold text-base" style={{ color: "#1A3A5C" }}>💙 Kisah Pertemuan</h3>
                       <button onClick={addStoryItem}
@@ -858,18 +991,226 @@ export default function AdminDashboard() {
                         </p>
                       )}
                     </div>
-                  </section>
+                  </motion.section>
+
+                  {/* ── Visibilitas Section ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-2 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      <FaEye className="text-blue-500" /> Tampilkan / Sembunyikan Section
+                    </h3>
+                    <p className="font-sans text-xs text-gray-400 mb-5">
+                      Aktifkan atau nonaktifkan section yang tampil di halaman undangan. Section Mempelai dan Acara selalu tampil.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {([
+                        { key: "show_section_kisah",  label: "Kisah Cinta",   desc: "Timeline perjalanan cinta",   emoji: "💙" },
+                        { key: "show_section_galeri", label: "Galeri Foto",   desc: "Album foto pre-wedding",      emoji: "📷" },
+                        { key: "show_section_gift",   label: "Wedding Gift",  desc: "Rekening & alamat hadiah",    emoji: "🎁" },
+                        { key: "show_section_rsvp",   label: "RSVP & Ucapan", desc: "Konfirmasi kehadiran & doa", emoji: "💌" },
+                      ] as const).map(({ key, label, desc, emoji }) => {
+                        const isOn = settingsForm[key] !== "0";
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, [key]: isOn ? "0" : "1" }))}
+                            className={`flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all duration-200 ${
+                              isOn
+                                ? "border-blue-400 bg-blue-50"
+                                : "border-gray-200 bg-gray-50 opacity-60"
+                            }`}
+                          >
+                            {/* Toggle pill */}
+                            <div
+                              className={`flex-shrink-0 w-11 h-6 rounded-full relative transition-colors duration-200 ${isOn ? "bg-blue-500" : "bg-gray-300"}`}
+                            >
+                              <span
+                                className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${isOn ? "translate-x-5" : "translate-x-0.5"}`}
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className={`font-sans text-sm font-semibold flex items-center gap-1.5 ${isOn ? "text-gray-800" : "text-gray-400"}`}>
+                                <span>{emoji}</span> {label}
+                              </p>
+                              <p className="font-sans text-xs text-gray-400 truncate">{desc}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+
+                  {/* ── Wedding Gift ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <div className="flex items-center justify-between mb-5">
+                      <h3 className="font-heading font-semibold text-base flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                        <FaGift className="text-blue-500" /> Wedding Gift
+                      </h3>
+                    </div>
+
+                    {/* Toggle tampilkan/sembunyikan */}
+                    <div className="flex flex-col gap-3 mb-5 p-4 rounded-xl" style={{ background: "rgba(74,144,217,0.04)", border: "1px solid rgba(74,144,217,0.12)" }}>
+                      <p className="font-sans text-xs text-gray-500 uppercase tracking-wider mb-1">Tampilkan di undangan</p>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, gift_show_bank: p.gift_show_bank === "1" ? "0" : "1" }))}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-sans text-xs font-semibold transition-all ${settingsForm.gift_show_bank === "1" ? "bg-blue-100 text-blue-700 border-blue-300" : "bg-gray-100 text-gray-500 border-gray-200"} border`}
+                        >
+                          {settingsForm.gift_show_bank === "1" ? <FaEye /> : <FaEyeSlash />}
+                          Rekening Bank
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, gift_show_address: p.gift_show_address === "1" ? "0" : "1" }))}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-sans text-xs font-semibold transition-all ${settingsForm.gift_show_address === "1" ? "bg-blue-100 text-blue-700 border-blue-300" : "bg-gray-100 text-gray-500 border-gray-200"} border`}
+                        >
+                          {settingsForm.gift_show_address === "1" ? <FaEye /> : <FaEyeSlash />}
+                          Alamat Hadiah
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Daftar Rekening Bank */}
+                    {settingsForm.gift_show_bank === "1" && (
+                      <div className="mb-5">
+                        <div className="flex items-center justify-between mb-3">
+                          <p className="font-sans text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+                            <FaUniversity className="text-blue-400" /> Rekening Bank
+                          </p>
+                          <button onClick={addBankAccount}
+                            className="flex items-center gap-1 px-3 py-1.5 font-sans text-xs font-semibold rounded-full"
+                            style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}>
+                            <FaPlus /> Tambah Rekening
+                          </button>
+                        </div>
+                        <div className="space-y-3">
+                          {bankAccounts.map((acc, idx) => (
+                            <div key={acc.id} className="p-4 rounded-xl relative"
+                              style={{ background: "rgba(74,144,217,0.04)", border: "1px solid rgba(74,144,217,0.15)" }}>
+                              <button onClick={() => removeBankAccount(idx)}
+                                className="absolute top-3 right-3 text-red-400 hover:text-red-600 p-1">
+                                <FaTimes className="text-sm" />
+                              </button>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block font-sans text-xs text-gray-500 mb-1">Nama Bank</label>
+                                  <input type="text" value={acc.bank}
+                                    onChange={(e) => updateBankAccount(idx, "bank", e.target.value)}
+                                    placeholder="Bank BCA"
+                                    className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
+                                    style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                                </div>
+                                <div>
+                                  <label className="block font-sans text-xs text-gray-500 mb-1">Nomor Rekening</label>
+                                  <input type="text" value={acc.number}
+                                    onChange={(e) => updateBankAccount(idx, "number", e.target.value)}
+                                    placeholder="1234567890"
+                                    className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
+                                    style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                                </div>
+                                <div className="sm:col-span-2">
+                                  <label className="block font-sans text-xs text-gray-500 mb-1">Atas Nama</label>
+                                  <input type="text" value={acc.holder}
+                                    onChange={(e) => updateBankAccount(idx, "holder", e.target.value)}
+                                    placeholder="Nama pemilik rekening"
+                                    className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
+                                    style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                          {bankAccounts.length === 0 && (
+                            <p className="font-sans text-sm text-gray-400 text-center py-3">
+                              Belum ada rekening. Klik "Tambah Rekening".
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Alamat Hadiah */}
+                    {settingsForm.gift_show_address === "1" && (
+                      <div className="space-y-3">
+                        <p className="font-sans text-xs text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+                          <FaMapMarkerAlt className="text-blue-400" /> Alamat Pengiriman Hadiah
+                        </p>
+                        <div>
+                          <label className="block font-sans text-xs text-gray-500 mb-1">Nama Penerima</label>
+                          <input type="text" value={settingsForm.gift_recipient}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, gift_recipient: e.target.value }))}
+                            placeholder="Bana & Mona"
+                            className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none"
+                            style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        </div>
+                        <div>
+                          <label className="block font-sans text-xs text-gray-500 mb-1">Alamat Lengkap</label>
+                          <textarea value={settingsForm.gift_address}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, gift_address: e.target.value }))}
+                            rows={3} placeholder="Jl. ..."
+                            className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none resize-none"
+                            style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        </div>
+                      </div>
+                    )}
+                  </motion.section>
+
+                  {/* ── Font & Tampilan ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-5 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      <FaFont className="text-blue-500" /> Font & Tampilan
+                    </h3>
+                    <p className="font-sans text-xs text-gray-500 mb-4">Pilih font script untuk nama &amp; judul di undangan. Klik untuk preview.</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {FONT_OPTIONS.map((opt) => {
+                        const isSelected = settingsForm.font_family === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, font_family: opt.key }))}
+                            className={`text-left p-4 rounded-xl border-2 transition-all duration-200 ${isSelected ? "border-blue-500 bg-blue-50" : "border-transparent bg-gray-50 hover:border-blue-200 hover:bg-blue-50/50"}`}
+                          >
+                            {/* Preview teks dengan font yang sesungguhnya via inline style */}
+                            <p
+                              className="text-2xl mb-1 leading-tight"
+                              style={{
+                                fontFamily: opt.key === "dancing-script"     ? "'Dancing Script', cursive"
+                                          : opt.key === "great-vibes"        ? "'Great Vibes', cursive"
+                                          : opt.key === "alex-brush"         ? "'Alex Brush', cursive"
+                                          : opt.key === "parisienne"         ? "'Parisienne', cursive"
+                                          : opt.key === "pinyon-script"      ? "'Pinyon Script', cursive"
+                                          : opt.key === "cormorant-garamond" ? "'Cormorant Garamond', serif"
+                                          : opt.key === "playfair-display"   ? "'Playfair Display', serif"
+                                          : "'Lora', serif",
+                                color: isSelected ? "#1A3A5C" : "#555",
+                              }}
+                            >
+                              {opt.preview}
+                            </p>
+                            <p className="font-sans text-xs font-semibold" style={{ color: isSelected ? "#1A3A5C" : "#666" }}>{opt.label}</p>
+                            <p className="font-sans text-xs text-gray-400 mt-0.5">{opt.desc}</p>
+                            {isSelected && (
+                              <span className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
 
                   {/* ── Tombol Simpan ── */}
-                  <div className="flex justify-end pb-8">
+                  <motion.div variants={itemVariants} className="flex justify-end pb-8">
                     <button onClick={handleSaveSettings} disabled={settingsSaving}
                       className="flex items-center gap-2 px-8 py-3 font-sans text-sm font-semibold rounded-full text-white disabled:opacity-60 transition-all"
                       style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", boxShadow: "0 4px 20px rgba(74,144,217,0.4)" }}>
                       {settingsSaving ? <FaSpinner className="animate-spin" /> : <FaSave />}
                       {settingsSaving ? "Menyimpan..." : "Simpan Semua Settings"}
                     </button>
-                  </div>
-                </div>
+                  </motion.div>
+                </motion.div>
               )}
             </motion.div>
           )}

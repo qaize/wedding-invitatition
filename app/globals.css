@@ -1,7 +1,12 @@
 /* app/globals.css */
 
-/* Google Fonts — Cinzel (elegant serif) + Dancing Script + Nunito */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap');
+/*
+  Google Fonts — Paket Undangan Lengkap
+  Font Script: Dancing Script, Great Vibes, Alex Brush, Parisienne, Pinyon Script
+  Font Serif:  Cormorant Garamond, Playfair Display, Lora
+  Font Body:   Cinzel (heading), Nunito (sans)
+*/
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Dancing+Script:wght@400;500;600;700&family=Great+Vibes&family=Alex+Brush&family=Parisienne&family=Pinyon+Script&family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -12,6 +17,11 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+  }
+
+  :root {
+    /* Default font script — akan di-override oleh FontProvider dari settings */
+    --font-script: 'Dancing Script', cursive;
   }
 
   html {
@@ -122,3 +132,8 @@
 .yarl__container { background: rgba(10, 25, 45, 0.97) !important; }
 .yarl__button    { color: #7DB8E8 !important; }
 .yarl__button:hover { color: #B8D9F0 !important; }
+
+/* Font script dinamis — ikut CSS variable yang di-set FontProvider */
+.font-script {
+  font-family: var(--font-script) !important;
+}

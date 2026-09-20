@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import { FaExpand, FaImages, FaSpinner } from "react-icons/fa";
+import ScrollReveal from "./ScrollReveal";
 
 interface Photo {
   id: number;
@@ -30,12 +31,12 @@ const PLACEHOLDER_PHOTOS: Photo[] = [
 
 const containerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.08 } },
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
 };
 
 const itemVariants = {
-  hidden:   { opacity: 0, scale: 0.92 },
-  visible:  { opacity: 1, scale: 1, transition: { duration: 0.45, ease: "easeOut" } },
+  hidden:   { opacity: 0, scale: 0.9, filter: "blur(5px)" },
+  visible:  { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 
 export default function GallerySection() {
@@ -43,6 +44,18 @@ export default function GallerySection() {
   const [loading, setLoading]       = useState(true);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
+  const [visible, setVisible]       = useState(true);
+
+  useEffect(() => {
+    // Cek flag visibilitas dari settings
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        const s: Record<string, string> = data.settings ?? {};
+        setVisible(s.show_section_galeri !== "0");
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch("/api/photos")
@@ -63,6 +76,8 @@ export default function GallerySection() {
   // Format untuk yet-another-react-lightbox
   const slides = photos.map((p) => ({ src: p.url, alt: p.caption || "Foto" }));
 
+  if (!visible) return null;
+
   return (
     <section
       id="galeri"
@@ -77,13 +92,7 @@ export default function GallerySection() {
 
       <div className="relative max-w-5xl mx-auto">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-12"
-        >
+        <ScrollReveal direction="up" duration={0.8} className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 mb-3">
             <FaImages className="text-base" style={{ color: "#4A90D9" }} />
           </div>
@@ -104,7 +113,7 @@ export default function GallerySection() {
           <p className="font-serif text-slate-500 text-sm italic mt-4 max-w-xs mx-auto">
             Setiap foto menyimpan kenangan yang tak ternilai.
           </p>
-        </motion.div>
+        </ScrollReveal>
 
         {/* Loading state */}
         {loading ? (

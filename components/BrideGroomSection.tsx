@@ -8,19 +8,15 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import FlowerOrnament from "./FlowerOrnament";
+import ScrollReveal, { ScrollRevealItem } from "./ScrollReveal";
 import type { WeddingSettings } from "@/lib/settings";
 
 const PLACEHOLDER_BRIDE = "https://picsum.photos/seed/mona/400/400";
 const PLACEHOLDER_GROOM  = "https://picsum.photos/seed/bana/400/400";
 
-const sectionVariants = {
-  hidden:  { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.3 } },
-};
-
 const cardVariants = {
-  hidden:  { opacity: 0, y: 50 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } },
+  hidden:  { opacity: 0, y: 40, filter: "blur(4px)" },
+  visible: { opacity: 1, y: 0,  filter: "blur(0px)", transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 
 interface ProfileCardProps {
@@ -48,6 +44,9 @@ function ProfileCard({
   return (
     <motion.div
       variants={cardVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
       className="flex flex-col items-center text-center px-4 w-full"
     >
       {/* Bingkai foto bulat dengan ornamen sudut */}
@@ -132,13 +131,7 @@ export default function BrideGroomSection() {
       <FlowerOrnament position="bottom-left"  size="sm" variant="navy" />
 
       <div className="relative max-w-4xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-14"
-        >
+        <ScrollReveal direction="up" delay={0} duration={0.8} className="text-center mb-14">
           <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">
             Bismillahirrahmanirrahim
           </p>
@@ -155,17 +148,16 @@ export default function BrideGroomSection() {
             isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya."
           </p>
           <p className="font-sans text-blue-500 text-xs mt-2 tracking-wide">— Q.S. Ar-Rum: 21</p>
-        </motion.div>
+        </ScrollReveal>
 
-        <motion.div
-          variants={sectionVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+        <ScrollReveal
+          stagger
+          staggerDelay={0.25}
+          amount={0.15}
           className="flex flex-col md:flex-row items-center justify-center gap-0"
         >
           {/* Mempelai Wanita */}
-          <div className="flex-1 flex justify-center">
+          <ScrollRevealItem direction="left" duration={0.8} className="flex-1 flex justify-center">
             <ProfileCard
               role="Mempelai Wanita"
               nickname={s?.bride_nickname        ?? "Mona"}
@@ -176,14 +168,14 @@ export default function BrideGroomSection() {
               photo={s?.bride_photo_url           ?? ""}
               placeholder={PLACEHOLDER_BRIDE}
             />
-          </div>
+          </ScrollRevealItem>
 
           {/* Pemisah desktop */}
-          <div className="hidden md:flex flex-col items-center justify-center self-stretch px-6 py-8">
+          <ScrollRevealItem direction="scale" duration={0.6} className="hidden md:flex flex-col items-center justify-center self-stretch px-6 py-8">
             <div className="w-px flex-1 bg-blue-300/40" />
             <span className="font-script text-5xl my-4" style={{ color: "#4A90D9" }}>&amp;</span>
             <div className="w-px flex-1 bg-blue-300/40" />
-          </div>
+          </ScrollRevealItem>
 
           {/* Divider mobile */}
           <div className="md:hidden flex items-center gap-3 w-full my-8 px-4">
@@ -193,7 +185,7 @@ export default function BrideGroomSection() {
           </div>
 
           {/* Mempelai Pria */}
-          <div className="flex-1 flex justify-center">
+          <ScrollRevealItem direction="right" duration={0.8} className="flex-1 flex justify-center">
             <ProfileCard
               role="Mempelai Pria"
               nickname={s?.groom_nickname        ?? "Bana"}
@@ -204,8 +196,8 @@ export default function BrideGroomSection() {
               photo={s?.groom_photo_url           ?? ""}
               placeholder={PLACEHOLDER_GROOM}
             />
-          </div>
-        </motion.div>
+          </ScrollRevealItem>
+        </ScrollReveal>
       </div>
     </section>
   );

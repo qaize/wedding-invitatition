@@ -1,73 +1,95 @@
 "use client";
 
 // components/WeddingGiftSection.tsx
-// Wedding Gift — informasi rekening & alamat pengiriman hadiah dengan tombol salin
-// Soft Blue Elegance — section GELAP (navy gradient)
+// Wedding Gift — data dari /api/settings — Soft Blue Elegance (navy gradient)
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FaGift, FaRegCopy, FaCheck, FaMapMarkerAlt, FaUniversity } from "react-icons/fa";
+import type { BankAccount } from "@/lib/settings";
 
-// ──────────────────────────────────────────────
-// Data rekening & alamat — sesuaikan di sini
-// ──────────────────────────────────────────────
-const BANK_ACCOUNTS = [
-  {
-    id: "bca",
-    bank: "Bank BCA",
-    number: "1234567890",
-    holder: "Bana Pratama",
-  },
-  {
-    id: "mandiri",
-    bank: "Bank Mandiri",
-    number: "0987654321",
-    holder: "Mona Sari",
-  },
-] as const;
+const DEFAULT_BANKS: BankAccount[] = [
+  { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
+  { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+];
 
-const GIFT_ADDRESS = {
-  recipient: "Bana & Mona",
-  address:
-    "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+interface GiftSettings {
+  bankAccounts:  BankAccount[];
+  recipient:     string;
+  address:       string;
+  showBank:      boolean;
+  showAddress:   boolean;
+}
+
+const fadeUp = {
+  hidden:  { opacity: 0, y: 28 },
+  visible: (delay = 0) => ({
+    opacity: 1, y: 0,
+    transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay },
+  }),
 };
-// ──────────────────────────────────────────────
 
 export default function WeddingGiftSection() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [gift, setGift] = useState<GiftSettings>({
+    bankAccounts: DEFAULT_BANKS,
+    recipient:    "Bana & Mona",
+    address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+    showBank:     true,
+    showAddress:  true,
+  });
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        const s: Record<string, string> = data.settings ?? {};
+        let banks = DEFAULT_BANKS;
+        try { banks = JSON.parse(s.bank_accounts ?? "[]"); } catch { /* pakai default */ }
+        setGift({
+          bankAccounts: banks.length > 0 ? banks : DEFAULT_BANKS,
+          recipient:    s.gift_recipient    || "Bana & Mona",
+          address:      s.gift_address      || "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+          showBank:     s.gift_show_bank    !== "0",
+          showAddress:  s.gift_show_address !== "0",
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   const handleCopy = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      // clipboard tidak tersedia — abaikan
-    }
+    } catch { /* clipboard tidak tersedia */ }
   };
+
+  // Jika keduanya disembunyikan, sembunyikan seluruh section
+  if (!gift.showBank && !gift.showAddress) return null;
 
   return (
     <section
       id="gift"
       className="relative py-20 px-4 overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(180deg, #0F2340 0%, #1A3A5C 60%, #2C5282 100%)",
-      }}
+      style={{ background: "linear-gradient(180deg, #0F2340 0%, #1A3A5C 60%, #2C5282 100%)" }}
     >
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#4A90D9]/10 blur-3xl" />
         <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-[#7DB8E8]/10 blur-3xl" />
+        <div className="absolute inset-0 opacity-5"
+          style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-2xl mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={fadeUp}
+          custom={0}
+          initial="hidden"
+          whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
           <div className="flex justify-center mb-3">
@@ -94,105 +116,79 @@ export default function WeddingGiftSection() {
         </motion.div>
 
         {/* Kartu rekening */}
-        <div className="space-y-4 mb-8">
-          {BANK_ACCOUNTS.map((acc, idx) => (
-            <motion.div
-              key={acc.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: idx * 0.1 }}
-              className="relative p-5"
-              style={{
-                background: "rgba(255,255,255,0.08)",
-                border: "1px solid rgba(74,144,217,0.3)",
-                borderRadius: "20px",
-                backdropFilter: "blur(6px)",
-              }}
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <FaUniversity className="text-[#7DB8E8] text-base flex-shrink-0" />
-                <p className="font-heading text-white font-semibold text-base">
-                  {acc.bank}
-                </p>
-              </div>
-              <p className="font-sans text-[#B8D9F0] text-lg tracking-widest mb-1">
-                {acc.number}
-              </p>
-              <p className="font-sans text-[#B8D9F0]/70 text-xs mb-3">
-                a.n. {acc.holder}
-              </p>
-              <button
-                type="button"
-                onClick={() => handleCopy(acc.id, acc.number)}
-                className="flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-colors text-white"
+        {gift.showBank && (
+          <div className="space-y-4 mb-8">
+            {gift.bankAccounts.map((acc, idx) => (
+              <motion.div
+                key={acc.id}
+                variants={fadeUp}
+                custom={0.1 + idx * 0.12}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.3 }}
+                className="relative p-5"
                 style={{
-                  background: "#4A90D9",
-                  border: "1px solid rgba(125,184,232,0.5)",
+                  background:    "rgba(255,255,255,0.08)",
+                  border:        "1px solid rgba(74,144,217,0.3)",
+                  borderRadius:  "20px",
+                  backdropFilter: "blur(6px)",
                 }}
+                whileHover={{ scale: 1.01, transition: { duration: 0.18 } }}
               >
-                {copiedId === acc.id ? (
-                  <>
-                    <FaCheck /> Tersalin
-                  </>
-                ) : (
-                  <>
-                    <FaRegCopy /> Salin No. Rekening
-                  </>
-                )}
-              </button>
-            </motion.div>
-          ))}
-        </div>
+                <div className="flex items-center gap-2 mb-1">
+                  <FaUniversity className="text-[#7DB8E8] text-base flex-shrink-0" />
+                  <p className="font-heading text-white font-semibold text-base">{acc.bank}</p>
+                </div>
+                <p className="font-sans text-[#B8D9F0] text-lg tracking-widest mb-1">{acc.number}</p>
+                <p className="font-sans text-[#B8D9F0]/70 text-xs mb-3">a.n. {acc.holder}</p>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(acc.id, acc.number)}
+                  className="flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
+                  style={{ background: "#4A90D9", border: "1px solid rgba(125,184,232,0.5)" }}
+                >
+                  {copiedId === acc.id ? <><FaCheck /> Tersalin</> : <><FaRegCopy /> Salin No. Rekening</>}
+                </button>
+              </motion.div>
+            ))}
+          </div>
+        )}
 
         {/* Alamat pengiriman hadiah */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="relative p-5"
-          style={{
-            background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(74,144,217,0.3)",
-            borderRadius: "20px",
-            backdropFilter: "blur(6px)",
-          }}
-        >
-          <div className="flex items-start gap-3">
-            <FaMapMarkerAlt className="text-[#7DB8E8] text-lg flex-shrink-0 mt-1" />
-            <div className="flex-1">
-              <p className="font-heading text-white font-semibold text-base mb-1">
-                Kirim Hadiah
-              </p>
-              <p className="font-sans text-[#B8D9F0] text-sm mb-0.5">
-                {GIFT_ADDRESS.recipient}
-              </p>
-              <p className="font-sans text-[#B8D9F0]/70 text-sm leading-relaxed">
-                {GIFT_ADDRESS.address}
-              </p>
-              <button
-                type="button"
-                onClick={() => handleCopy("address", GIFT_ADDRESS.address)}
-                className="mt-3 flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-colors text-white"
-                style={{
-                  background: "#4A90D9",
-                  border: "1px solid rgba(125,184,232,0.5)",
-                }}
-              >
-                {copiedId === "address" ? (
-                  <>
-                    <FaCheck /> Tersalin
-                  </>
-                ) : (
-                  <>
-                    <FaRegCopy /> Salin Alamat
-                  </>
-                )}
-              </button>
+        {gift.showAddress && (
+          <motion.div
+            variants={fadeUp}
+            custom={0.25}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+            className="relative p-5"
+            style={{
+              background:    "rgba(255,255,255,0.08)",
+              border:        "1px solid rgba(74,144,217,0.3)",
+              borderRadius:  "20px",
+              backdropFilter: "blur(6px)",
+            }}
+            whileHover={{ scale: 1.01, transition: { duration: 0.18 } }}
+          >
+            <div className="flex items-start gap-3">
+              <FaMapMarkerAlt className="text-[#7DB8E8] text-lg flex-shrink-0 mt-1" />
+              <div className="flex-1">
+                <p className="font-heading text-white font-semibold text-base mb-1">Kirim Hadiah</p>
+                <p className="font-sans text-[#B8D9F0] text-sm mb-0.5">{gift.recipient}</p>
+                <p className="font-sans text-[#B8D9F0]/70 text-sm leading-relaxed">{gift.address}</p>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("address", gift.address)}
+                  className="mt-3 flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
+                  style={{ background: "#4A90D9", border: "1px solid rgba(125,184,232,0.5)" }}
+                >
+                  {copiedId === "address" ? <><FaCheck /> Tersalin</> : <><FaRegCopy /> Salin Alamat</>}
+                </button>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        )}
       </div>
     </section>
   );

@@ -62,6 +62,15 @@ module.exports = {
         script:  ["'Dancing Script'", "cursive"],
         sans:    ["'Nunito'", "system-ui", "sans-serif"],
         heading: ["'Cinzel'", "Georgia", "serif"],
+        // Semua opsi font undangan — dapat dipakai via className="font-*"
+        "dancing-script":    ["'Dancing Script'", "cursive"],
+        "great-vibes":       ["'Great Vibes'", "cursive"],
+        "alex-brush":        ["'Alex Brush'", "cursive"],
+        "parisienne":        ["'Parisienne'", "cursive"],
+        "pinyon-script":     ["'Pinyon Script'", "cursive"],
+        "cormorant-garamond":["'Cormorant Garamond'", "Georgia", "serif"],
+        "playfair-display":  ["'Playfair Display'", "Georgia", "serif"],
+        "lora":              ["'Lora'", "Georgia", "serif"],
       },
       borderRadius: {
         "4xl": "2rem",
