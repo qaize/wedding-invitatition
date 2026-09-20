@@ -1,7 +1,7 @@
 "use client";
 
 // app/admin/page.tsx
-// Dashboard admin — manajemen galeri foto + RSVP — Soft Blue Elegance
+// Dashboard admin — Galeri, RSVP, Settings — Soft Blue Elegance
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   FaImages, FaUpload, FaTrash, FaSignOutAlt, FaSpinner,
   FaCheckCircle, FaTimesCircle, FaQuestionCircle, FaUsers,
-  FaEdit, FaSave, FaTimes, FaCamera,
+  FaEdit, FaSave, FaTimes, FaCamera, FaCog, FaPlus,
 } from "react-icons/fa";
 
 // ──────────────────────────────────────────────
@@ -33,7 +33,25 @@ interface Wish {
   created_at: string;
 }
 
-type Tab = "galeri" | "rsvp";
+type Tab = "galeri" | "rsvp" | "settings";
+
+// ──────────────────────────────────────────────
+// Settings types
+// ──────────────────────────────────────────────
+interface LoveStoryItem { year: string; title: string; icon: string; text: string; }
+interface SettingsForm {
+  bride_nickname: string; bride_fullname: string;
+  bride_father: string;   bride_mother: string;
+  bride_mother_deceased: string; bride_photo_url: string;
+  groom_nickname: string; groom_fullname: string;
+  groom_father: string;   groom_mother: string;
+  groom_mother_deceased: string; groom_photo_url: string;
+  wedding_day: string;    wedding_date: string; wedding_date_iso: string;
+  akad_time: string;      resepsi_time: string;
+  akad_venue: string;     akad_address: string;  akad_maps_url: string;
+  resepsi_venue: string;  resepsi_address: string; resepsi_maps_url: string;
+  love_story: string; // JSON string
+}
 
 // ──────────────────────────────────────────────
 // Badge kehadiran
@@ -73,6 +91,30 @@ export default function AdminDashboard() {
   const [wishes, setWishes]         = useState<Wish[]>([]);
   const [wishesLoading, setWishesLoading] = useState(true);
 
+  // ── Settings state ──
+  const EMPTY_SETTINGS: SettingsForm = {
+    bride_nickname: "Mona",    bride_fullname: "Mona Fioni, S.T.",
+    bride_father: "Jhoni Gunawan", bride_mother: "Fivi Sumanti",
+    bride_mother_deceased: "0", bride_photo_url: "",
+    groom_nickname: "Bana",    groom_fullname: "Ikhwani Syahbana, S.T.",
+    groom_father: "Suriansah Taufik", groom_mother: "Nurkhasanah",
+    groom_mother_deceased: "1", groom_photo_url: "",
+    wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
+    wedding_date_iso: "2026-12-11",
+    akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
+    akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "",
+    resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "",
+    love_story: "[]",
+  };
+  const [settingsForm, setSettingsForm]   = useState<SettingsForm>(EMPTY_SETTINGS);
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [settingsSaving,  setSettingsSaving]  = useState(false);
+  const [settingsMsg, setSettingsMsg]         = useState<{ type: "ok"|"err"; text: string } | null>(null);
+  const [loveStory, setLoveStory]             = useState<LoveStoryItem[]>([]);
+  const bridePhotoRef = useRef<HTMLInputElement>(null);
+  const groomPhotoRef = useRef<HTMLInputElement>(null);
+  const [uploadingPhoto, setUploadingPhoto]   = useState<"bride"|"groom"|null>(null);
+
   // ─────────────────────────────────────────
   // Fetch data
   // ─────────────────────────────────────────
@@ -98,8 +140,24 @@ export default function AdminDashboard() {
     }
   }, []);
 
+  const fetchSettings = useCallback(async () => {
+    setSettingsLoading(true);
+    try {
+      const r = await fetch("/api/settings");
+      const d = await r.json();
+      if (d.settings) {
+        const s = d.settings as Record<string, string>;
+        setSettingsForm((prev) => ({ ...prev, ...s }));
+        try { setLoveStory(JSON.parse(s.love_story ?? "[]")); } catch { setLoveStory([]); }
+      }
+    } finally {
+      setSettingsLoading(false);
+    }
+  }, []);
+
   useEffect(() => { fetchPhotos(); }, [fetchPhotos]);
   useEffect(() => { fetchWishes(); }, [fetchWishes]);
+  useEffect(() => { fetchSettings(); }, [fetchSettings]);
 
   // ─────────────────────────────────────────
   // Upload foto
@@ -164,6 +222,67 @@ export default function AdminDashboard() {
     );
     setEditingCaption(null);
   };
+
+  // ─────────────────────────────────────────
+  // Save settings
+  // ─────────────────────────────────────────
+  const handleSaveSettings = async () => {
+    setSettingsSaving(true);
+    setSettingsMsg(null);
+    try {
+      const payload = { ...settingsForm, love_story: JSON.stringify(loveStory) };
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        setSettingsMsg({ type: "err", text: d.error ?? "Gagal menyimpan." });
+      } else {
+        setSettingsMsg({ type: "ok", text: "✓ Settings berhasil disimpan!" });
+        setTimeout(() => setSettingsMsg(null), 3000);
+      }
+    } catch {
+      setSettingsMsg({ type: "err", text: "Gagal menyimpan. Coba lagi." });
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
+
+  // ─────────────────────────────────────────
+  // Upload foto mempelai
+  // ─────────────────────────────────────────
+  const handleUploadCouplePhoto = async (target: "bride" | "groom", file: File) => {
+    setUploadingPhoto(target);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("target", target);
+      const res = await fetch("/api/settings/upload-photo", { method: "POST", body: form });
+      const d   = await res.json();
+      if (res.ok && d.url) {
+        const key = target === "bride" ? "bride_photo_url" : "groom_photo_url";
+        setSettingsForm((prev) => ({ ...prev, [key]: d.url }));
+        setSettingsMsg({ type: "ok", text: `✓ Foto ${target === "bride" ? "mempelai wanita" : "mempelai pria"} berhasil diupload!` });
+        setTimeout(() => setSettingsMsg(null), 3000);
+      } else {
+        setSettingsMsg({ type: "err", text: d.error ?? "Upload gagal." });
+      }
+    } catch {
+      setSettingsMsg({ type: "err", text: "Upload gagal. Coba lagi." });
+    } finally {
+      setUploadingPhoto(null);
+    }
+  };
+
+  // Love story helpers
+  const addStoryItem = () =>
+    setLoveStory((prev) => [...prev, { year: "", title: "", icon: "💙", text: "" }]);
+  const removeStoryItem = (idx: number) =>
+    setLoveStory((prev) => prev.filter((_, i) => i !== idx));
+  const updateStoryItem = (idx: number, field: keyof LoveStoryItem, value: string) =>
+    setLoveStory((prev) => prev.map((item, i) => i === idx ? { ...item, [field]: value } : item));
 
   // ─────────────────────────────────────────
   // Logout
@@ -232,8 +351,9 @@ export default function AdminDashboard() {
         {/* ── Tab nav ── */}
         <div className="flex gap-0 mb-6 border-b border-gray-200">
           {([
-            { key: "galeri", label: "Galeri Foto",   icon: <FaImages /> },
-            { key: "rsvp",   label: "RSVP & Ucapan", icon: <FaUsers /> },
+            { key: "galeri",   label: "Galeri Foto",   icon: <FaImages /> },
+            { key: "rsvp",     label: "RSVP & Ucapan", icon: <FaUsers /> },
+            { key: "settings", label: "Settings",       icon: <FaCog /> },
           ] as const).map((t) => (
             <button
               key={t.key}
@@ -473,6 +593,281 @@ export default function AdminDashboard() {
                     <span className="font-sans text-xs text-gray-400">
                       Total: {wishes.length} tamu
                     </span>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* ══════════════════════════════════
+              Tab: SETTINGS
+              ══════════════════════════════════ */}
+          {tab === "settings" && (
+            <motion.div key="settings"
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              {settingsLoading ? (
+                <div className="flex justify-center py-16">
+                  <FaSpinner className="animate-spin text-blue-600 text-3xl" />
+                </div>
+              ) : (
+                <div className="space-y-8 max-w-3xl">
+
+                  {/* Status message */}
+                  <AnimatePresence>
+                    {settingsMsg && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                        className={`px-4 py-3 font-sans text-sm rounded-xl border ${
+                          settingsMsg.type === "ok"
+                            ? "bg-green-50 border-green-200 text-green-700"
+                            : "bg-red-50 border-red-200 text-red-600"
+                        }`}
+                      >
+                        {settingsMsg.text}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* ── Mempelai Wanita ── */}
+                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>👰 Mempelai Wanita</h3>
+                    <div className="flex items-center gap-4 mb-5">
+                      <div className="relative w-20 h-20 rounded-full overflow-hidden bg-blue-50 flex-shrink-0" style={{ border: "2px solid rgba(74,144,217,0.4)" }}>
+                        {settingsForm.bride_photo_url
+                          ? <Image src={settingsForm.bride_photo_url} alt="Bride" fill className="object-cover" sizes="80px" />
+                          : <div className="w-full h-full flex items-center justify-center text-blue-300 text-2xl">👤</div>}
+                      </div>
+                      <div>
+                        <p className="font-sans text-xs text-gray-500 mb-2">Foto Mempelai Wanita</p>
+                        <input ref={bridePhotoRef} type="file" accept="image/*" className="hidden"
+                          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadCouplePhoto("bride", f); }} />
+                        <button onClick={() => bridePhotoRef.current?.click()} disabled={uploadingPhoto === "bride"}
+                          className="flex items-center gap-2 px-3 py-1.5 font-sans text-xs font-semibold rounded-full disabled:opacity-60"
+                          style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}>
+                          {uploadingPhoto === "bride" ? <FaSpinner className="animate-spin" /> : <FaUpload />}
+                          {uploadingPhoto === "bride" ? "Mengupload..." : "Upload Foto"}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {[
+                        { key: "bride_nickname", label: "Nama Panggilan" },
+                        { key: "bride_fullname",  label: "Nama Lengkap" },
+                        { key: "bride_father",    label: "Nama Ayah" },
+                        { key: "bride_mother",    label: "Nama Ibu" },
+                      ].map(({ key, label }) => (
+                        <div key={key}>
+                          <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
+                          <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                            className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                            style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        </div>
+                      ))}
+                      <div className="flex items-center gap-3 col-span-full">
+                        <input type="checkbox" id="bride_deceased"
+                          checked={settingsForm.bride_mother_deceased === "1"}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, bride_mother_deceased: e.target.checked ? "1" : "0" }))}
+                          className="w-4 h-4 accent-blue-600" />
+                        <label htmlFor="bride_deceased" className="font-sans text-sm text-gray-600">Ibu sudah almarhum/ah</label>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* ── Mempelai Pria ── */}
+                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>🤵 Mempelai Pria</h3>
+                    <div className="flex items-center gap-4 mb-5">
+                      <div className="relative w-20 h-20 rounded-full overflow-hidden bg-blue-50 flex-shrink-0" style={{ border: "2px solid rgba(74,144,217,0.4)" }}>
+                        {settingsForm.groom_photo_url
+                          ? <Image src={settingsForm.groom_photo_url} alt="Groom" fill className="object-cover" sizes="80px" />
+                          : <div className="w-full h-full flex items-center justify-center text-blue-300 text-2xl">👤</div>}
+                      </div>
+                      <div>
+                        <p className="font-sans text-xs text-gray-500 mb-2">Foto Mempelai Pria</p>
+                        <input ref={groomPhotoRef} type="file" accept="image/*" className="hidden"
+                          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadCouplePhoto("groom", f); }} />
+                        <button onClick={() => groomPhotoRef.current?.click()} disabled={uploadingPhoto === "groom"}
+                          className="flex items-center gap-2 px-3 py-1.5 font-sans text-xs font-semibold rounded-full disabled:opacity-60"
+                          style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}>
+                          {uploadingPhoto === "groom" ? <FaSpinner className="animate-spin" /> : <FaUpload />}
+                          {uploadingPhoto === "groom" ? "Mengupload..." : "Upload Foto"}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {[
+                        { key: "groom_nickname", label: "Nama Panggilan" },
+                        { key: "groom_fullname",  label: "Nama Lengkap" },
+                        { key: "groom_father",    label: "Nama Ayah" },
+                        { key: "groom_mother",    label: "Nama Ibu" },
+                      ].map(({ key, label }) => (
+                        <div key={key}>
+                          <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
+                          <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                            className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                            style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        </div>
+                      ))}
+                      <div className="flex items-center gap-3 col-span-full">
+                        <input type="checkbox" id="groom_deceased"
+                          checked={settingsForm.groom_mother_deceased === "1"}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, groom_mother_deceased: e.target.checked ? "1" : "0" }))}
+                          className="w-4 h-4 accent-blue-600" />
+                        <label htmlFor="groom_deceased" className="font-sans text-sm text-gray-600">Ibu sudah almarhum/ah</label>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* ── Tanggal & Waktu ── */}
+                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>📅 Tanggal & Waktu</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {[
+                        { key: "wedding_day",      label: "Hari (mis. Jum'at)" },
+                        { key: "wedding_date",     label: "Tanggal Tampilan" },
+                        { key: "wedding_date_iso", label: "Tanggal ISO Countdown (YYYY-MM-DD)" },
+                        { key: "akad_time",        label: "Jam Akad Nikah" },
+                        { key: "resepsi_time",     label: "Jam Resepsi" },
+                      ].map(({ key, label }) => (
+                        <div key={key}>
+                          <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
+                          <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                            className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                            style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* ── Lokasi Akad ── */}
+                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>🕌 Lokasi Akad Nikah</h3>
+                    <div className="space-y-4">
+                      {[
+                        { key: "akad_venue",    label: "Nama Venue",      textarea: false },
+                        { key: "akad_address",  label: "Alamat Lengkap",  textarea: true  },
+                        { key: "akad_maps_url", label: "Link Google Maps", textarea: false },
+                      ].map(({ key, label, textarea }) => (
+                        <div key={key}>
+                          <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
+                          {textarea ? (
+                            <textarea value={settingsForm[key as keyof SettingsForm]}
+                              onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                              rows={2} className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none resize-none"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          ) : (
+                            <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                              onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                              className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* ── Lokasi Resepsi ── */}
+                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-5" style={{ color: "#1A3A5C" }}>🏛️ Lokasi Resepsi</h3>
+                    <div className="space-y-4">
+                      {[
+                        { key: "resepsi_venue",    label: "Nama Venue",      textarea: false },
+                        { key: "resepsi_address",  label: "Alamat Lengkap",  textarea: true  },
+                        { key: "resepsi_maps_url", label: "Link Google Maps", textarea: false },
+                      ].map(({ key, label, textarea }) => (
+                        <div key={key}>
+                          <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
+                          {textarea ? (
+                            <textarea value={settingsForm[key as keyof SettingsForm]}
+                              onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                              rows={2} className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none resize-none"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          ) : (
+                            <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                              onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                              className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* ── Kisah Pertemuan ── */}
+                  <section className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <div className="flex items-center justify-between mb-5">
+                      <h3 className="font-heading font-semibold text-base" style={{ color: "#1A3A5C" }}>💙 Kisah Pertemuan</h3>
+                      <button onClick={addStoryItem}
+                        className="flex items-center gap-1 px-3 py-1.5 font-sans text-xs font-semibold rounded-full"
+                        style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}>
+                        <FaPlus /> Tambah Momen
+                      </button>
+                    </div>
+                    <div className="space-y-4">
+                      {loveStory.map((item, idx) => (
+                        <div key={idx} className="p-4 rounded-xl relative"
+                          style={{ background: "rgba(74,144,217,0.04)", border: "1px solid rgba(74,144,217,0.15)" }}>
+                          <button onClick={() => removeStoryItem(idx)}
+                            className="absolute top-3 right-3 text-red-400 hover:text-red-600 p-1">
+                            <FaTimes className="text-sm" />
+                          </button>
+                          <div className="grid grid-cols-2 gap-3 mb-3">
+                            <div>
+                              <label className="block font-sans text-xs text-gray-500 mb-1">Tahun</label>
+                              <input type="text" value={item.year}
+                                onChange={(e) => updateStoryItem(idx, "year", e.target.value)}
+                                placeholder="2024"
+                                className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
+                                style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                            </div>
+                            <div>
+                              <label className="block font-sans text-xs text-gray-500 mb-1">Ikon (emoji)</label>
+                              <input type="text" value={item.icon}
+                                onChange={(e) => updateStoryItem(idx, "icon", e.target.value)}
+                                placeholder="💙"
+                                className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
+                                style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                            </div>
+                          </div>
+                          <div className="mb-3">
+                            <label className="block font-sans text-xs text-gray-500 mb-1">Judul</label>
+                            <input type="text" value={item.title}
+                              onChange={(e) => updateStoryItem(idx, "title", e.target.value)}
+                              placeholder="Awal Pertemuan"
+                              className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          </div>
+                          <div>
+                            <label className="block font-sans text-xs text-gray-500 mb-1">Cerita</label>
+                            <textarea value={item.text}
+                              onChange={(e) => updateStoryItem(idx, "text", e.target.value)}
+                              rows={3} placeholder="Ceritakan momen ini..."
+                              className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none resize-none"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          </div>
+                        </div>
+                      ))}
+                      {loveStory.length === 0 && (
+                        <p className="font-sans text-sm text-gray-400 text-center py-4">
+                          Belum ada momen. Klik "Tambah Momen" untuk memulai.
+                        </p>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* ── Tombol Simpan ── */}
+                  <div className="flex justify-end pb-8">
+                    <button onClick={handleSaveSettings} disabled={settingsSaving}
+                      className="flex items-center gap-2 px-8 py-3 font-sans text-sm font-semibold rounded-full text-white disabled:opacity-60 transition-all"
+                      style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", boxShadow: "0 4px 20px rgba(74,144,217,0.4)" }}>
+                      {settingsSaving ? <FaSpinner className="animate-spin" /> : <FaSave />}
+                      {settingsSaving ? "Menyimpan..." : "Simpan Semua Settings"}
+                    </button>
                   </div>
                 </div>
               )}

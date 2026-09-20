@@ -2,110 +2,65 @@
 
 // components/BrideGroomSection.tsx
 // Bagian profil mempelai wanita & pria — tema Soft Blue Elegance
+// Data diambil dari /api/settings
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import FlowerOrnament from "./FlowerOrnament";
+import type { WeddingSettings } from "@/lib/settings";
 
-// ──────────────────────────────────────────────
-// Data Mempelai — sesuaikan di sini
-// ──────────────────────────────────────────────
-const BRIDE = {
-  nickname:    "Mona",
-  fullName:    "Mona Fioni, S.T.",
-  fatherName:  "Jhoni Gunawan",
-  motherName:  "Fivi Sumanti",
-  photo:       "/images/bride.jpg",
-  placeholder: "https://picsum.photos/seed/mona/400/400",
-  instagram:   "monaputri_",
-};
-
-const GROOM = {
-  nickname:    "Bana",
-  fullName:    "Ikhwani Syahbana, S.T.",
-  fatherName:  "Suriansah Taufik",
-  motherName:  "Alm. Nurkhasanah",
-  photo:       "/images/groom.jpg",
-  placeholder: "https://picsum.photos/seed/bana/400/400",
-  instagram:   "banamaulana_",
-};
-// ──────────────────────────────────────────────
+const PLACEHOLDER_BRIDE = "https://picsum.photos/seed/mona/400/400";
+const PLACEHOLDER_GROOM  = "https://picsum.photos/seed/bana/400/400";
 
 const sectionVariants = {
-  hidden: { opacity: 0 },
+  hidden:  { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.3 } },
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 50 },
+  hidden:  { opacity: 0, y: 50 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } },
 };
 
 interface ProfileCardProps {
-  role: "Mempelai Wanita" | "Mempelai Pria";
-  nickname: string;
-  fullName: string;
-  fatherName: string;
-  motherName: string;
-  motherDeceased?: boolean;
-  photo: string;
-  placeholder: string;
-  instagram?: string;
+  role:             "Mempelai Wanita" | "Mempelai Pria";
+  nickname:         string;
+  fullName:         string;
+  fatherName:       string;
+  motherName:       string;
+  motherDeceased?:  boolean;
+  photo:            string;
+  placeholder:      string;
 }
 
 function ProfileCard({
-  role,
-  nickname,
-  fullName,
-  fatherName,
-  motherName,
-  motherDeceased = false,
-  photo,
-  placeholder,
+  role, nickname, fullName, fatherName, motherName,
+  motherDeceased = false, photo, placeholder,
 }: ProfileCardProps) {
-  const [imgSrc, setImgSrc] = useState(photo);
+  const [imgSrc, setImgSrc] = useState(photo || placeholder);
+
+  // Sync saat prop photo berubah (setelah settings dimuat)
+  useEffect(() => {
+    setImgSrc(photo || placeholder);
+  }, [photo, placeholder]);
+
   return (
     <motion.div
       variants={cardVariants}
       className="flex flex-col items-center text-center px-4 w-full"
     >
-      {/* Bingkai foto dengan ornamen sudut */}
+      {/* Bingkai foto bulat dengan ornamen sudut */}
       <div className="relative mb-6">
-        {/* Ornamen sudut bingkai — atas kiri */}
-        <span
-          className="absolute -top-3 -left-3 text-blue-300/60 text-2xl z-10 select-none"
-          aria-hidden
-        >
-          ✦
-        </span>
-        {/* atas kanan */}
-        <span
-          className="absolute -top-3 -right-3 text-blue-300/60 text-2xl z-10 select-none"
-          aria-hidden
-        >
-          ✦
-        </span>
-        {/* bawah kiri */}
-        <span
-          className="absolute -bottom-3 -left-3 text-blue-300/60 text-2xl z-10 select-none"
-          aria-hidden
-        >
-          ✦
-        </span>
-        {/* bawah kanan */}
-        <span
-          className="absolute -bottom-3 -right-3 text-blue-300/60 text-2xl z-10 select-none"
-          aria-hidden
-        >
-          ✦
-        </span>
+        <span className="absolute -top-3 -left-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
+        <span className="absolute -top-3 -right-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
+        <span className="absolute -bottom-3 -left-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
+        <span className="absolute -bottom-3 -right-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
 
-        {/* Frame border double — biru, rounded */}
         <div
           className="p-1 rounded-full"
           style={{
-            border: "2px solid rgba(74,144,217,0.6)",
+            border:    "2px solid rgba(74,144,217,0.6)",
             boxShadow: "0 0 0 6px rgba(74,144,217,0.12), 0 8px 32px rgba(26,58,92,0.18)",
           }}
         >
@@ -124,32 +79,20 @@ function ProfileCard({
         </div>
       </div>
 
-      {/* Label peran */}
-      <p className="font-sans text-blue-500 text-xs tracking-[0.3em] uppercase mb-2">
-        {role}
-      </p>
+      <p className="font-sans text-blue-500 text-xs tracking-[0.3em] uppercase mb-2">{role}</p>
 
-      {/* Nama panggilan — script besar */}
-      <h3
-        className="font-script leading-tight mb-1"
-        style={{ fontSize: "clamp(2.5rem, 8vw, 3.5rem)", color: "#1A3A5C" }}
-      >
+      <h3 className="font-script leading-tight mb-1" style={{ fontSize: "clamp(2.5rem, 8vw, 3.5rem)", color: "#1A3A5C" }}>
         {nickname}
       </h3>
 
-      {/* Garis pemisah biru */}
       <div className="flex items-center gap-2 my-3">
         <div className="h-px w-10 bg-blue-300/40" />
         <span className="text-blue-300/60 text-xs">✦</span>
         <div className="h-px w-10 bg-blue-300/40" />
       </div>
 
-      {/* Nama lengkap */}
-      <p className="font-heading font-semibold text-base mb-3" style={{ color: "#1A3A5C" }}>
-        {fullName}
-      </p>
+      <p className="font-heading font-semibold text-base mb-3" style={{ color: "#1A3A5C" }}>{fullName}</p>
 
-      {/* Putri/Putra dari */}
       <p className="font-sans text-slate-500 text-sm leading-relaxed">
         {role === "Mempelai Wanita" ? "Putri" : "Putra"} dari
       </p>
@@ -165,20 +108,30 @@ function ProfileCard({
 }
 
 export default function BrideGroomSection() {
+  const [settings, setSettings] = useState<WeddingSettings | null>(null);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => setSettings(data.settings ? mapSettings(data.settings) : null))
+      .catch(() => {});
+  }, []);
+
+  // Fallback ke hardcode saat settings belum dimuat
+  const s = settings;
+
   return (
     <section
       id="profile"
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: "linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%)" }}
     >
-      {/* Ornamen bunga sudut — variant sudah dipetakan ke palet biru */}
-      <FlowerOrnament position="top-left"     size="lg" variant="gold" />
-      <FlowerOrnament position="bottom-right" size="lg" variant="gold" />
-      <FlowerOrnament position="top-right"    size="sm" variant="burgundy" />
-      <FlowerOrnament position="bottom-left"  size="sm" variant="burgundy" />
+      <FlowerOrnament position="top-left"     size="lg" variant="blue" />
+      <FlowerOrnament position="bottom-right" size="lg" variant="blue" />
+      <FlowerOrnament position="top-right"    size="sm" variant="navy" />
+      <FlowerOrnament position="bottom-left"  size="sm" variant="navy" />
 
       <div className="relative max-w-4xl mx-auto">
-        {/* Header section */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -186,38 +139,24 @@ export default function BrideGroomSection() {
           transition={{ duration: 0.8 }}
           className="text-center mb-14"
         >
-          {/* Label kecil */}
           <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">
             Bismillahirrahmanirrahim
           </p>
-
-          {/* Heading */}
-          <h2
-            className="font-script mb-4"
-            style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}
-          >
+          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}>
             The Bride & Groom
           </h2>
-
-          {/* Garis dekoratif */}
           <div className="flex items-center justify-center gap-3">
             <div className="h-px w-16 bg-blue-300/40" />
             <span className="text-blue-300/60 text-base">❧</span>
             <div className="h-px w-16 bg-blue-300/40" />
           </div>
-
-          {/* Ayat */}
           <p className="font-serif text-slate-500 text-sm italic mt-5 max-w-md mx-auto leading-relaxed">
             "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu
-            isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa
-            tenteram kepadanya."
+            isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya."
           </p>
-          <p className="font-sans text-blue-500 text-xs mt-2 tracking-wide">
-            — Q.S. Ar-Rum: 21
-          </p>
+          <p className="font-sans text-blue-500 text-xs mt-2 tracking-wide">— Q.S. Ar-Rum: 21</p>
         </motion.div>
 
-        {/* Kartu profil — flex row di desktop dengan pemisah di tengah */}
         <motion.div
           variants={sectionVariants}
           initial="hidden"
@@ -229,17 +168,17 @@ export default function BrideGroomSection() {
           <div className="flex-1 flex justify-center">
             <ProfileCard
               role="Mempelai Wanita"
-              nickname={BRIDE.nickname}
-              fullName={BRIDE.fullName}
-              fatherName={BRIDE.fatherName}
-              motherName={BRIDE.motherName}
-              photo={BRIDE.photo}
-              placeholder={BRIDE.placeholder}
-              instagram={BRIDE.instagram}
+              nickname={s?.bride_nickname        ?? "Mona"}
+              fullName={s?.bride_fullname         ?? "Mona Fioni, S.T."}
+              fatherName={s?.bride_father         ?? "Jhoni Gunawan"}
+              motherName={s?.bride_mother         ?? "Fivi Sumanti"}
+              motherDeceased={s?.bride_mother_deceased ?? false}
+              photo={s?.bride_photo_url           ?? ""}
+              placeholder={PLACEHOLDER_BRIDE}
             />
           </div>
 
-          {/* Pemisah "&" di tengah — hanya di desktop */}
+          {/* Pemisah desktop */}
           <div className="hidden md:flex flex-col items-center justify-center self-stretch px-6 py-8">
             <div className="w-px flex-1 bg-blue-300/40" />
             <span className="font-script text-5xl my-4" style={{ color: "#4A90D9" }}>&amp;</span>
@@ -257,18 +196,49 @@ export default function BrideGroomSection() {
           <div className="flex-1 flex justify-center">
             <ProfileCard
               role="Mempelai Pria"
-              nickname={GROOM.nickname}
-              fullName={GROOM.fullName}
-              fatherName={GROOM.fatherName}
-              motherName={GROOM.motherName}
-              motherDeceased={true}
-              photo={GROOM.photo}
-              placeholder={GROOM.placeholder}
-              instagram={GROOM.instagram}
+              nickname={s?.groom_nickname        ?? "Bana"}
+              fullName={s?.groom_fullname         ?? "Ikhwani Syahbana, S.T."}
+              fatherName={s?.groom_father         ?? "Suriansah Taufik"}
+              motherName={s?.groom_mother         ?? "Nurkhasanah"}
+              motherDeceased={s?.groom_mother_deceased ?? true}
+              photo={s?.groom_photo_url           ?? ""}
+              placeholder={PLACEHOLDER_GROOM}
             />
           </div>
         </motion.div>
       </div>
     </section>
   );
+}
+
+// Konversi raw Record<string,string> dari API ke WeddingSettings
+function mapSettings(raw: Record<string, string>): WeddingSettings {
+  let loveStory = [];
+  try { loveStory = JSON.parse(raw.love_story ?? "[]"); } catch { loveStory = []; }
+  return {
+    bride_nickname:        raw.bride_nickname        ?? "Mona",
+    bride_fullname:        raw.bride_fullname         ?? "Mona Fioni, S.T.",
+    bride_father:          raw.bride_father           ?? "Jhoni Gunawan",
+    bride_mother:          raw.bride_mother           ?? "Fivi Sumanti",
+    bride_mother_deceased: raw.bride_mother_deceased  === "1",
+    bride_photo_url:       raw.bride_photo_url        ?? "",
+    groom_nickname:        raw.groom_nickname         ?? "Bana",
+    groom_fullname:        raw.groom_fullname          ?? "Ikhwani Syahbana, S.T.",
+    groom_father:          raw.groom_father            ?? "Suriansah Taufik",
+    groom_mother:          raw.groom_mother            ?? "Nurkhasanah",
+    groom_mother_deceased: raw.groom_mother_deceased   === "1",
+    groom_photo_url:       raw.groom_photo_url         ?? "",
+    wedding_day:           raw.wedding_day             ?? "Jum'at",
+    wedding_date:          raw.wedding_date            ?? "11 Desember 2026",
+    wedding_date_iso:      raw.wedding_date_iso        ?? "2026-12-11",
+    akad_time:             raw.akad_time               ?? "08.00 – 10.00 WIB",
+    resepsi_time:          raw.resepsi_time            ?? "10.00 – 21.00 WIB",
+    akad_venue:            raw.akad_venue              ?? "Masjid Raya Baiturrahmah",
+    akad_address:          raw.akad_address            ?? "",
+    akad_maps_url:         raw.akad_maps_url           ?? "",
+    resepsi_venue:         raw.resepsi_venue           ?? "Gedung Serbaguna Minang Fantasi",
+    resepsi_address:       raw.resepsi_address         ?? "",
+    resepsi_maps_url:      raw.resepsi_maps_url        ?? "",
+    love_story:            loveStory,
+  };
 }

@@ -17,12 +17,27 @@ interface CoverSectionProps {
 export default function CoverSection({ onOpen }: CoverSectionProps) {
   const searchParams = useSearchParams();
   const [guestName, setGuestName] = useState<string>("");
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible]     = useState(true);
+  const [brideNick,  setBrideNick]  = useState("Mona");
+  const [groomNick,  setGroomNick]  = useState("Bana");
+  const [weddingDate, setWeddingDate] = useState("Jum'at, 11 Desember 2026");
 
   useEffect(() => {
     const to = searchParams.get("to");
     setGuestName(to ? decodeURIComponent(to) : "");
   }, [searchParams]);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        const s = data.settings ?? {};
+        if (s.bride_nickname) setBrideNick(s.bride_nickname);
+        if (s.groom_nickname) setGroomNick(s.groom_nickname);
+        if (s.wedding_day && s.wedding_date) setWeddingDate(`${s.wedding_day}, ${s.wedding_date}`);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleOpen = () => {
     setVisible(false);
@@ -111,7 +126,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               className="font-script text-blue-300 leading-tight text-center"
               style={{ fontSize: "clamp(3rem, 12vw, 5rem)" }}
             >
-              Mona
+              {brideNick}
             </motion.h1>
 
             <motion.p
@@ -130,7 +145,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               className="font-script text-blue-300 leading-tight text-center"
               style={{ fontSize: "clamp(3rem, 12vw, 5rem)" }}
             >
-              Bana
+              {groomNick}
             </motion.h1>
 
             {/* Garis pemisah */}
@@ -148,7 +163,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               transition={{ delay: 1.7, duration: 0.8 }}
               className="font-sans text-blue-100/60 text-xs tracking-[0.25em] uppercase text-center"
             >
-              Jum'at, 11 Desember 2026
+              {weddingDate}
             </motion.p>
           </motion.div>
 

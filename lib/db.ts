@@ -67,3 +67,33 @@ export interface Admin {
 }
 
 export type NewWish = Omit<Wish, "id" | "created_at">;
+
+// ──────────────────────────────────────────────
+// Settings
+// ──────────────────────────────────────────────
+export interface SettingsRow {
+  key: string;
+  value: string;
+  updated_at: string;
+}
+
+/** Ambil semua settings sebagai Record<key, value> */
+export async function getAllSettings(): Promise<Record<string, string>> {
+  const result = await db.execute("SELECT key, value FROM settings");
+  const rows = toRows<{ key: string; value: string }>(result);
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+/** Upsert satu atau banyak settings */
+export async function upsertSettings(entries: Record<string, string>): Promise<void> {
+  for (const [key, value] of Object.entries(entries)) {
+    await db.execute({
+      sql: `INSERT INTO settings (key, value, updated_at)
+            VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+            ON CONFLICT(key) DO UPDATE SET
+              value      = excluded.value,
+              updated_at = excluded.updated_at`,
+      args: [key, value],
+    });
+  }
+}

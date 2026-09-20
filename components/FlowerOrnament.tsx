@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 
 type Position = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 type Size = "sm" | "md" | "lg";
-type Variant = "gold" | "burgundy" | "white";
+type Variant = "gold" | "burgundy" | "white" | "blue" | "navy";
 
 interface FlowerOrnamentProps {
   position: Position;
@@ -34,11 +34,13 @@ export default function FlowerOrnament({
   // Palet biru — nama variant dipertahankan untuk backward-compat,
   // tetapi nilainya sudah dipetakan ke tema Soft Blue Elegance.
   const colors = {
-    gold:     { primary: "#7DB8E8", secondary: "#B8D9F0", accent: "#4A90D9" }, // biru muda
-    burgundy: { primary: "#1A3A5C", secondary: "#2C5282", accent: "#0F2340" }, // navy
-    white:    { primary: "#FFFFFF", secondary: "#E8F4FD", accent: "#B8D9F0" }, // putih/biru pucat
+    gold:     { primary: "#7DB8E8", secondary: "#B8D9F0", accent: "#4A90D9" },
+    burgundy: { primary: "#1A3A5C", secondary: "#2C5282", accent: "#0F2340" },
+    white:    { primary: "#FFFFFF", secondary: "#E8F4FD", accent: "#B8D9F0" },
+    blue:     { primary: "#7DB8E8", secondary: "#B8D9F0", accent: "#4A90D9" },
+    navy:     { primary: "#2C5282", secondary: "#1A3A5C", accent: "#0F2340" },
   };
-  const c = colors[variant];
+  const c = colors[variant] ?? colors.gold;
 
   // Rotasi berdasarkan posisi sudut
   const rotations = {
