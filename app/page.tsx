@@ -4,7 +4,7 @@
 // Halaman utama — merakit semua section undangan pernikahan
 // Tema: Soft Blue Elegance
 
-import { useState, useRef, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import dynamic from "next/dynamic";
 
 // Lazy-load komponen besar agar performa optimal
@@ -51,39 +51,86 @@ function Footer() {
   );
 }
 
-// Tombol navigasi scroll anchor (sticky nav kecil setelah cover dibuka)
+// Tombol navigasi scroll anchor — bottom nav dengan active section indicator
 const NAV_ITEMS = [
-  { href: "#profile", label: "Mempelai" },
-  { href: "#acara",   label: "Acara" },
-  { href: "#kisah",   label: "Kisah" },
-  { href: "#galeri",  label: "Galeri" },
-  { href: "#gift",    label: "Hadiah" },
-  { href: "#rsvp",    label: "RSVP" },
+  { href: "#profile", label: "Mempelai", id: "profile" },
+  { href: "#acara",   label: "Acara",    id: "acara"   },
+  { href: "#kisah",   label: "Kisah",    id: "kisah"   },
+  { href: "#galeri",  label: "Galeri",   id: "galeri"  },
+  { href: "#gift",    label: "Hadiah",   id: "gift"    },
+  { href: "#rsvp",    label: "RSVP",     id: "rsvp"    },
 ];
 
 function StickyNav({ visible }: { visible: boolean }) {
+  const [activeId, setActiveId] = useState<string>("profile");
+
+  useEffect(() => {
+    if (!visible) return;
+
+    // Tunggu DOM sections selesai render setelah cover dismiss
+    const setup = () => {
+      const getActive = () => {
+        const mid = window.innerHeight * 0.4; // titik 40% dari atas layar
+        let current = "profile";
+        for (const { id } of NAV_ITEMS) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= mid) current = id;
+        }
+        setActiveId(current);
+      };
+
+      getActive(); // set awal
+      window.addEventListener("scroll", getActive, { passive: true });
+      return () => window.removeEventListener("scroll", getActive);
+    };
+
+    // Delay 800ms — beri waktu dynamic components render ke DOM
+    const timer = setTimeout(setup, 800);
+    return () => clearTimeout(timer);
+  }, [visible]);
+
   if (!visible) return null;
+
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-30 flex justify-center px-4 py-2"
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex justify-center px-3 py-2"
       style={{
-        background: "rgba(15,35,64,0.92)",
-        backdropFilter: "blur(8px)",
-        borderBottom: "1px solid rgba(74,144,217,0.2)",
+        background:     "rgba(15,35,64,0.92)",
+        backdropFilter: "blur(16px)",
+        border:         "1px solid rgba(74,144,217,0.25)",
+        borderRadius:   "999px",
+        boxShadow:      "0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(74,144,217,0.1)",
+        whiteSpace:     "nowrap",
       }}
     >
-      <ul className="flex items-center gap-1 sm:gap-3">
-        {NAV_ITEMS.map((item) => (
-          <li key={item.href}>
-            <a
-              href={item.href}
-              className="font-sans text-xs tracking-wider px-3 py-1.5 transition-colors duration-200 text-blue-200/60 hover:text-blue-300"
-              style={{ textDecoration: "none" }}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
+      <ul className="flex items-center gap-1 sm:gap-2">
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeId === item.id;
+          return (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                className="relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full transition-all duration-300 font-sans text-xs tracking-wider inline-block"
+                style={{
+                  textDecoration: "none",
+                  color:      isActive ? "#93C5FD" : "rgba(147,197,253,0.45)",
+                  background: isActive ? "rgba(74,144,217,0.18)" : "transparent",
+                  fontWeight: isActive ? 600 : 400,
+                }}
+              >
+                {item.label}
+                {isActive && (
+                  <span
+                    className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
+                    style={{ background: "#4A90D9" }}
+                  />
+                )}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
@@ -124,7 +171,7 @@ export default function WeddingPage() {
           —————————————————————————————————— */}
       <main
         ref={contentRef}
-        className={`w-full${invitationOpened ? " pt-9" : ""}`}
+        className="w-full pb-24"
       >
         {/* Profile Mempelai */}
         <BrideGroomSection />
