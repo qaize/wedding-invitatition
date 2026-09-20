@@ -206,7 +206,9 @@ export default function BrideGroomSection() {
 // Konversi raw Record<string,string> dari API ke WeddingSettings
 function mapSettings(raw: Record<string, string>): WeddingSettings {
   let loveStory = [];
-  try { loveStory = JSON.parse(raw.love_story ?? "[]"); } catch { loveStory = []; }
+  let bankAccounts = [];
+  try { loveStory    = JSON.parse(raw.love_story    ?? "[]"); } catch { loveStory    = []; }
+  try { bankAccounts = JSON.parse(raw.bank_accounts ?? "[]"); } catch { bankAccounts = []; }
   return {
     bride_nickname:        raw.bride_nickname        ?? "Mona",
     bride_fullname:        raw.bride_fullname         ?? "Mona Fioni, S.T.",
@@ -232,5 +234,15 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     resepsi_address:       raw.resepsi_address         ?? "",
     resepsi_maps_url:      raw.resepsi_maps_url        ?? "",
     love_story:            loveStory,
+    bank_accounts:         bankAccounts,
+    gift_recipient:        raw.gift_recipient          ?? "Bana & Mona",
+    gift_address:          raw.gift_address            ?? "",
+    gift_show_bank:        raw.gift_show_bank          !== "0",
+    gift_show_address:     raw.gift_show_address       !== "0",
+    font_family:           raw.font_family             ?? "dancing-script",
+    show_section_kisah:    raw.show_section_kisah      !== "0",
+    show_section_galeri:   raw.show_section_galeri     !== "0",
+    show_section_gift:     raw.show_section_gift       !== "0",
+    show_section_rsvp:     raw.show_section_rsvp       !== "0",
   };
 }
