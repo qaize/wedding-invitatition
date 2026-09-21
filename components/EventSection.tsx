@@ -4,7 +4,7 @@
 // Detail Acara — Akad Nikah & Resepsi — tema Soft Blue Elegance
 // Data venue, tanggal, jam diambil dari /api/settings
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FaMapMarkerAlt, FaCalendarPlus, FaClock, FaCalendarAlt } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
@@ -168,19 +168,23 @@ function WalimahIcon({ size = 56 }: { size?: number }) {
   );
 }
 
-const EVENT_ICONS: Record<string, React.ReactNode> = {
-  akad:    <RingsIcon size={52} />,
-  resepsi: <WalimahIcon size={52} />,
-};
-
 // ──────────────────────────────────────────────
-// Event Card
+// Single Event Card — satu venue, dua waktu
 // ──────────────────────────────────────────────
-function EventCard({ event }: { event: EventData }) {
+function EventCard({
+  day, date, akadTime, resepsiTime,
+  venue, address, mapsUrl,
+  calAkad, calResepsi,
+}: {
+  day: string; date: string;
+  akadTime: string; resepsiTime: string;
+  venue: string; address: string; mapsUrl: string;
+  calAkad: EventData; calResepsi: EventData;
+}) {
   return (
     <motion.div
       variants={cardVariants}
-      className="relative flex flex-col items-center text-center p-8 sm:p-10"
+      className="relative flex flex-col items-center text-center p-8 sm:p-10 max-w-lg mx-auto w-full"
       style={{
         background:   "white",
         borderRadius: "24px",
@@ -193,54 +197,90 @@ function EventCard({ event }: { event: EventData }) {
       <span className="absolute bottom-3 left-4 text-base select-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
       <span className="absolute bottom-3 right-4 text-base select-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
 
-      {/* Icon SVG monokrom */}
-      <div className="mb-5 flex items-center justify-center w-16 h-16 rounded-full"
-        style={{ background: "rgba(var(--rgb-primary),0.08)", border: "1px solid rgba(var(--rgb-primary),0.15)" }}>
-        {EVENT_ICONS[event.id] ?? <span className="text-3xl">{event.icon}</span>}
-      </div>
+      {/* Hari & Tanggal */}
+      <p className="font-sans text-xs tracking-[0.35em] uppercase mb-1" style={{ color: "var(--color-primary)" }}>{day}</p>
+      <h3 className="font-heading font-bold text-2xl sm:text-3xl mb-5" style={{ color: "var(--color-dark-mid)" }}>{date}</h3>
 
-      <p className="font-sans text-xs tracking-[0.35em] uppercase mb-2" style={{ color: "var(--color-primary)" }}>{event.title}</p>
-
-      <div className="flex items-center gap-2 mb-5">
-        <div className="h-px w-8" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
+      <div className="flex items-center gap-2 mb-6 w-full">
+        <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary-light),0.35)" }} />
         <span className="text-xs" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
-        <div className="h-px w-8" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
+        <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary-light),0.35)" }} />
       </div>
 
-      <p className="font-sans text-slate-500 text-xs tracking-widest uppercase mb-1">{event.day}</p>
-      <h3 className="font-heading font-bold text-xl sm:text-2xl mb-3" style={{ color: "var(--color-dark-mid)" }}>{event.date}</h3>
+      {/* Dua baris waktu */}
+      <div className="w-full space-y-3 mb-6">
+        {/* Akad Nikah */}
+        <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl"
+          style={{ background: "rgba(var(--rgb-primary),0.05)", border: "1px solid rgba(var(--rgb-primary),0.12)" }}>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(var(--rgb-primary),0.10)" }}>
+              <RingsIcon size={20} />
+            </div>
+            <span className="font-sans text-xs font-semibold tracking-wide" style={{ color: "var(--color-dark-mid)" }}>Akad Nikah</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-right">
+            <FaClock className="text-xs flex-shrink-0" style={{ color: "var(--color-primary)" }} />
+            <span className="font-sans text-xs" style={{ color: "var(--color-dark-light)" }}>{akadTime}</span>
+          </div>
+        </div>
 
-      <div className="flex items-center gap-2 text-slate-600 mb-4">
-        <FaClock className="text-sm flex-shrink-0" style={{ color: "var(--color-primary)" }} />
-        <span className="font-sans text-sm">{event.time}</span>
+        {/* Resepsi */}
+        <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl"
+          style={{ background: "rgba(var(--rgb-primary),0.05)", border: "1px solid rgba(var(--rgb-primary),0.12)" }}>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(var(--rgb-primary),0.10)" }}>
+              <WalimahIcon size={20} />
+            </div>
+            <span className="font-sans text-xs font-semibold tracking-wide" style={{ color: "var(--color-dark-mid)" }}>Resepsi Pernikahan</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-right">
+            <FaClock className="text-xs flex-shrink-0" style={{ color: "var(--color-primary)" }} />
+            <span className="font-sans text-xs" style={{ color: "var(--color-dark-light)" }}>{resepsiTime}</span>
+          </div>
+        </div>
       </div>
 
-      <div className="w-12 h-px mb-4" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
+      <div className="w-12 h-px mb-5" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
 
+      {/* Venue */}
       <div className="flex items-start gap-2 justify-center mb-2">
         <FaMapMarkerAlt className="text-base flex-shrink-0 mt-0.5" style={{ color: "var(--color-dark-mid)" }} />
-        <p className="font-heading font-semibold text-base leading-snug" style={{ color: "var(--color-dark-mid)" }}>{event.venue}</p>
+        <p className="font-heading font-semibold text-base leading-snug" style={{ color: "var(--color-dark-mid)" }}>{venue}</p>
       </div>
+      <p className="font-sans text-slate-500 text-xs leading-relaxed mb-7 max-w-xs">{address}</p>
 
-      <p className="font-sans text-slate-500 text-xs leading-relaxed mb-6 max-w-xs">{event.address}</p>
-
+      {/* Tombol aksi */}
       <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
         <a
-          href={event.mapsUrl}
+          href={mapsUrl}
           target="_blank" rel="noopener noreferrer"
           className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
           style={{ background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-dark-light) 100%)", color: "#FFFFFF", boxShadow: "0 4px 16px rgba(var(--rgb-primary),0.35)" }}
         >
           <FaMapMarkerAlt className="text-sm" /> Lihat Lokasi
         </a>
-        <a
-          href={buildCalendarUrl(event)}
-          target="_blank" rel="noopener noreferrer"
-          className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
-          style={{ background: "transparent", color: "var(--color-dark-light)", border: "1px solid rgba(var(--rgb-primary),0.6)" }}
-        >
-          <FaCalendarPlus className="text-sm" /> Simpan Kalender
-        </a>
+        <div className="flex gap-2 flex-1">
+          <a
+            href={buildCalendarUrl(calAkad)}
+            target="_blank" rel="noopener noreferrer"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
+            style={{ background: "transparent", color: "var(--color-dark-light)", border: "1px solid rgba(var(--rgb-primary),0.6)" }}
+            title="Simpan Akad ke Kalender"
+          >
+            <FaCalendarPlus className="text-sm" /> Akad
+          </a>
+          <a
+            href={buildCalendarUrl(calResepsi)}
+            target="_blank" rel="noopener noreferrer"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
+            style={{ background: "transparent", color: "var(--color-dark-light)", border: "1px solid rgba(var(--rgb-primary),0.6)" }}
+            title="Simpan Resepsi ke Kalender"
+          >
+            <FaCalendarPlus className="text-sm" /> Resepsi
+          </a>
+        </div>
       </div>
     </motion.div>
   );
@@ -335,31 +375,6 @@ export default function EventSection({ variant = "dark" }: { variant?: SectionVa
   const coupleNames = `${brideNick} & ${groomNick}`;
   const stamps     = buildStamps(dateIso);
 
-  const events: EventData[] = [
-    {
-      id: "akad", title: "Akad Nikah", day, date, time: akadTime, icon: "🕌",
-      venue:       get("akad_venue",   "Masjid Raya Baiturrahmah"),
-      address:     get("akad_address", ""),
-      mapsUrl:     get("akad_maps_url",""),
-      calTitle:    `Akad Nikah ${coupleNames}`,
-      calStart:    stamps.akad.start,
-      calEnd:      stamps.akad.end,
-      calDetails:  `Akad Nikah ${coupleNames}`,
-      calLocation: get("akad_venue",   ""),
-    },
-    {
-      id: "resepsi", title: "Resepsi Pernikahan", day, date, time: resepsiTime, icon: "🏛️",
-      venue:       get("resepsi_venue",   "Gedung Serbaguna Minang Fantasi"),
-      address:     get("resepsi_address", ""),
-      mapsUrl:     get("resepsi_maps_url",""),
-      calTitle:    `Resepsi Pernikahan ${coupleNames}`,
-      calStart:    stamps.resepsi.start,
-      calEnd:      stamps.resepsi.end,
-      calDetails:  `Resepsi Pernikahan ${coupleNames}`,
-      calLocation: get("resepsi_venue",   ""),
-    },
-  ];
-
   return (
     <section
       id="acara"
@@ -394,9 +409,39 @@ export default function EventSection({ variant = "dark" }: { variant?: SectionVa
         <motion.div
           variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.22 } } }}
           initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          className="flex justify-center"
         >
-          {events.map((event) => <EventCard key={event.id} event={event} />)}
+          <EventCard
+            day={day}
+            date={date}
+            akadTime={akadTime}
+            resepsiTime={resepsiTime}
+            venue={get("akad_venue", "Masjid Raya Baiturrahmah")}
+            address={get("akad_address", "")}
+            mapsUrl={get("akad_maps_url", "")}
+            calAkad={{
+              id: "akad", title: "Akad Nikah", day, date, time: akadTime, icon: "🕌",
+              venue:       get("akad_venue",   "Masjid Raya Baiturrahmah"),
+              address:     get("akad_address", ""),
+              mapsUrl:     get("akad_maps_url",""),
+              calTitle:    `Akad Nikah ${coupleNames}`,
+              calStart:    stamps.akad.start,
+              calEnd:      stamps.akad.end,
+              calDetails:  `Akad Nikah ${coupleNames}`,
+              calLocation: get("akad_venue",   ""),
+            }}
+            calResepsi={{
+              id: "resepsi", title: "Resepsi Pernikahan", day, date, time: resepsiTime, icon: "🏛️",
+              venue:       get("resepsi_venue",   "Gedung Serbaguna Minang Fantasi"),
+              address:     get("resepsi_address", ""),
+              mapsUrl:     get("resepsi_maps_url",""),
+              calTitle:    `Resepsi Pernikahan ${coupleNames}`,
+              calStart:    stamps.resepsi.start,
+              calEnd:      stamps.resepsi.end,
+              calDetails:  `Resepsi Pernikahan ${coupleNames}`,
+              calLocation: get("resepsi_venue",   ""),
+            }}
+          />
         </motion.div>
       </div>
     </section>
