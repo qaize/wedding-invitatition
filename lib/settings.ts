@@ -71,6 +71,8 @@ export interface WeddingSettings {
   gift_show_address:     boolean;        // tampilkan bagian alamat
   // Font & Tampilan
   font_family:           string;         // key font, mis. "dancing-script"
+  // Hashtag pernikahan
+  wedding_hashtag:       string;         // mis. "#BanaMona"
   // Visibilitas Section
   show_section_kisah:    boolean;
   show_section_galeri:   boolean;
@@ -156,6 +158,8 @@ const DEFAULTS: Omit<WeddingSettings,
   gift_show_address: "1",
   // Font default
   font_family:       "dancing-script",
+  // Hashtag pernikahan
+  wedding_hashtag:   "#BanaMona",
   // Visibilitas section — semua tampil by default
   show_section_kisah:  "1",
   show_section_galeri: "1",
@@ -226,6 +230,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     gift_show_bank:        get("gift_show_bank") !== "0",
     gift_show_address:     get("gift_show_address") !== "0",
     font_family:           get("font_family") || "dancing-script",
+    wedding_hashtag:       get("wedding_hashtag") || "#BanaMona",
     show_section_kisah:    get("show_section_kisah") !== "0",
     show_section_galeri:   get("show_section_galeri") !== "0",
     show_section_gift:     get("show_section_gift") !== "0",

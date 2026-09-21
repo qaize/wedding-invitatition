@@ -30,7 +30,7 @@ const RSVPSection        = dynamic(() => import("@/components/RSVPSection"), {
 });
 
 // Footer sederhana
-function Footer() {
+function Footer({ hashtag }: { hashtag?: string }) {
   return (
     <footer
       className="py-10 px-4 text-center"
@@ -49,7 +49,12 @@ function Footer() {
         "Dan nikahkanlah orang-orang yang masih membujang di antara kamu, dan juga
         orang-orang yang layak dari hamba sahayamu." — Q.S. An-Nur: 32
       </p>
-      <p className="font-sans text-blue-100/20 text-xs mt-6">
+      {hashtag && (
+        <p className="font-sans text-blue-300/40 text-sm tracking-widest mt-6">
+          {hashtag}
+        </p>
+      )}
+      <p className="font-sans text-blue-100/20 text-xs mt-4">
         Made with ♥ for Mona &amp; Bana
       </p>
     </footer>
@@ -167,6 +172,7 @@ export default function WeddingPage() {
     brideTribe: "Minang",
     groomTribe: "Sasak",
   });
+  const [hashtag, setHashtag] = useState<string>("#BanaMona");
   const contentRef  = useRef<HTMLDivElement>(null);
   const audioRef    = useRef<AudioPlayerHandle>(null);
 
@@ -183,6 +189,7 @@ export default function WeddingPage() {
           brideTribe: s.bride_tribe    || "Minang",
           groomTribe: s.groom_tribe    || "Sasak",
         });
+        setHashtag(s.wedding_hashtag || "#BanaMona");
       })
       .catch(() => setSectionFlags({}));
   }, []);
@@ -296,7 +303,7 @@ export default function WeddingPage() {
         {show("show_section_rsvp") && <RSVPSection variant={variants["rsvp"] ?? "light"} />}
 
         {/* Footer */}
-        <Footer />
+        <Footer hashtag={hashtag} />
       </main>
     </>
   );

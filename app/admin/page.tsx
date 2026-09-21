@@ -109,6 +109,8 @@ interface SettingsForm {
   gift_show_address: string;  // "1" | "0"
   // Font
   font_family: string;
+  // Hashtag pernikahan
+  wedding_hashtag: string;
   // Visibilitas Section
   show_section_kisah:  string;  // "1" | "0"
   show_section_galeri: string;  // "1" | "0"
@@ -187,6 +189,8 @@ export default function AdminDashboard() {
     gift_show_address: "1",
     // Font
     font_family: "dancing-script",
+    // Hashtag
+    wedding_hashtag: "#BanaMona",
     // Visibilitas Section
     show_section_kisah:  "1",
     show_section_galeri: "1",
@@ -1325,6 +1329,25 @@ export default function AdminDashboard() {
                           </button>
                         );
                       })}
+                    </div>
+
+                    {/* Hashtag Pernikahan */}
+                    <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(74,144,217,0.12)" }}>
+                      <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                        Hashtag Pernikahan
+                      </label>
+                      <p className="font-sans text-xs text-gray-400 mb-2">
+                        Ditampilkan di bagian bawah undangan. Contoh: #BanaMona
+                      </p>
+                      <input
+                        type="text"
+                        value={settingsForm.wedding_hashtag}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, wedding_hashtag: e.target.value }))}
+                        placeholder="#BanaMona"
+                        maxLength={80}
+                        className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                        style={{ borderColor: "rgba(0,0,0,0.15)" }}
+                      />
                     </div>
                   </motion.section>
 

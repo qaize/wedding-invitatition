@@ -328,6 +328,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     gift_show_bank:        raw.gift_show_bank          !== "0",
     gift_show_address:     raw.gift_show_address       !== "0",
     font_family:           raw.font_family             ?? "dancing-script",
+    wedding_hashtag:       raw.wedding_hashtag         ?? "#BanaMona",
     show_section_kisah:    raw.show_section_kisah      !== "0",
     show_section_galeri:   raw.show_section_galeri     !== "0",
     show_section_gift:     raw.show_section_gift       !== "0",
