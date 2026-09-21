@@ -135,7 +135,7 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
               color:         c.title,
             }}
           >
-            بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+            بَارَكَ اللهُ لَكُماَ وَبَارَكَ عَلَيْكُماَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
           </motion.p>
 
           {/* Garis pemisah */}
@@ -160,8 +160,8 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
               color:         isLight ? "var(--color-primary-dark)" : "var(--color-primary-light)",
             }}
           >
-            Baarakallaahu laka, wa baaraka &apos;alaika,<br />
-            wa jama&apos;a bainakumaa fii khairin
+            Baarakallaahu lakumaa wa baaraka &apos;alaikumaa<br />
+            wa jama&apos;a baynakumaa fii khair
           </motion.p>
 
           {/* Garis pemisah */}
@@ -185,9 +185,9 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
               color:      c.text,
             }}
           >
-            &ldquo;Semoga Allah memberkahimu,<br />
-            dan senantiasa memberkahimu,<br />
-            serta mengumpulkan kalian berdua dalam kebaikan.&rdquo;
+            &ldquo;Semoga Allah memberkahi kalian berdua,<br />
+            melimpahkan berkah atas kalian,<br />
+            dan menghimpun kalian berdua dalam kebaikan.&rdquo;
           </motion.p>
         </motion.div>
 

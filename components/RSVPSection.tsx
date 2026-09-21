@@ -18,11 +18,14 @@ import { getSectionOrnament } from "@/lib/template-options";
 // ──────────────────────────────────────────────
 // Komponen: Kartu satu ucapan
 // ──────────────────────────────────────────────
-function WishCard({ wish }: { wish: Wish }) {
+function WishCard({ wish, variant = "light" }: { wish: Wish; variant?: SectionVariant }) {
+  const c = SECTION_COLORS[variant];
+  const isDark = variant === "dark";
+
   const attendanceConfig = {
-    hadir:        { icon: <FaCheckCircle className="text-green-500" />,   label: "Hadir",       bg: "bg-green-50 text-green-700 border-green-200" },
-    tidak_hadir:  { icon: <FaTimesCircle className="text-red-400" />,     label: "Tidak Hadir", bg: "bg-red-50 text-red-600 border-red-200" },
-    masih_ragu:   { icon: <FaQuestionCircle className="text-amber-400" />, label: "Masih Ragu", bg: "bg-amber-50 text-amber-700 border-amber-200" },
+    hadir:        { icon: <FaCheckCircle className="text-green-500" />,   label: "Hadir",       bg: isDark ? "bg-green-900/40 text-green-300 border-green-700" : "bg-green-50 text-green-700 border-green-200" },
+    tidak_hadir:  { icon: <FaTimesCircle className="text-red-400" />,     label: "Tidak Hadir", bg: isDark ? "bg-red-900/40 text-red-300 border-red-700"       : "bg-red-50 text-red-600 border-red-200" },
+    masih_ragu:   { icon: <FaQuestionCircle className="text-amber-400" />, label: "Masih Ragu", bg: isDark ? "bg-amber-900/40 text-amber-300 border-amber-700"  : "bg-amber-50 text-amber-700 border-amber-200" },
   };
   const config = attendanceConfig[wish.attendance] ?? attendanceConfig.masih_ragu;
 
@@ -41,10 +44,10 @@ function WishCard({ wish }: { wish: Wish }) {
       transition={{ duration: 0.4, ease: "easeOut" }}
       className="relative p-5 mb-3 last:mb-0 rounded-2xl overflow-hidden"
       style={{
-        background: "white",
-        border: "1px solid rgba(var(--rgb-primary),0.15)",
-        borderLeft: "4px solid var(--color-primary)",
-        boxShadow: "0 4px 24px rgba(var(--rgb-dark-mid),0.08)",
+        background:  c.cardBg,
+        border:      `1px solid ${c.cardBorder}`,
+        borderLeft:  "4px solid var(--color-primary)",
+        boxShadow:   c.cardShadow,
       }}
     >
       <div className="flex items-start gap-3">
@@ -56,15 +59,15 @@ function WishCard({ wish }: { wish: Wish }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="font-heading font-semibold text-sm" style={{ color: "var(--color-dark-mid)" }}>
+            <span className="font-heading font-semibold text-sm" style={{ color: c.title }}>
               {wish.name}
             </span>
             <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-sans border ${config.bg}`}>
               {config.icon} {config.label}
             </span>
           </div>
-          <p className="font-sans text-slate-600 text-sm leading-relaxed break-words">{wish.message}</p>
-          <p className="font-sans text-slate-400 text-xs mt-2">
+          <p className="font-sans text-sm leading-relaxed break-words" style={{ color: c.text }}>{wish.message}</p>
+          <p className="font-sans text-xs mt-2" style={{ color: c.ornament }}>
             {formattedDate} · {formattedTime}
           </p>
         </div>
@@ -446,7 +449,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
         <ScrollReveal direction="up" delay={0.15} duration={0.8} amount={0.1}>
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
-            <h3 className="font-heading font-semibold text-base text-center whitespace-nowrap" style={{ color: "var(--color-dark-mid)" }}>
+            <h3 className="font-heading font-semibold text-base text-center whitespace-nowrap" style={{ color: c.title }}>
               Ucapan dari Tamu
             </h3>
             <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
@@ -457,7 +460,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
               <FaSpinner className="animate-spin text-2xl" style={{ color: "var(--color-primary)" }} />
             </div>
           ) : wishes.length === 0 ? (
-            <p className="font-sans text-slate-400 text-sm text-center py-8 italic">
+            <p className="font-sans text-sm text-center py-8 italic" style={{ color: c.subtitle }}>
               Belum ada ucapan. Jadilah yang pertama! 🌸
             </p>
           ) : (
@@ -466,13 +469,13 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
               style={{ maxHeight: "480px", scrollbarWidth: "thin", scrollbarColor: "rgba(var(--rgb-primary),0.4) transparent" }}
             >
               <div className="space-y-0">
-                {wishes.map((wish) => <WishCard key={wish.id} wish={wish} />)}
+                {wishes.map((wish) => <WishCard key={wish.id} wish={wish} variant={variant} />)}
               </div>
             </div>
           )}
 
           {wishes.length > 0 && (
-            <p className="font-sans text-slate-400 text-xs text-center mt-4">
+            <p className="font-sans text-xs text-center mt-4" style={{ color: c.subtitle }}>
               {wishes.length} ucapan telah diterima
             </p>
           )}

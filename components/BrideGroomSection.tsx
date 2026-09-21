@@ -144,18 +144,20 @@ function ProfileCard({
         <div className="h-px w-10" style={{ background: c.divider }} />
       </div>
 
-      <p className="font-heading font-semibold text-base mb-3" style={{ color: c.title }}>
+      <p className="font-heading font-semibold text-base mb-1" style={{ color: c.title }}>
         {fullName}
-        {childOrder && (
-          <span className="font-sans font-normal text-xs ml-2" style={{ color: c.subtitle }}>
-            (Anak {childOrder})
-          </span>
-        )}
       </p>
 
-      <p className="font-sans text-sm leading-relaxed" style={{ color: c.subtitle }}>
-        {role === "Mempelai Wanita" ? "Putri" : "Putra"} dari
-      </p>
+      {childOrder && (
+        <p className="font-sans text-sm leading-relaxed mt-1" style={{ color: c.subtitle }}>
+          Anak {childOrder} dari
+        </p>
+      )}
+      {!childOrder && (
+        <p className="font-sans text-sm leading-relaxed mt-1" style={{ color: c.subtitle }}>
+          {role === "Mempelai Wanita" ? "Putri" : "Putra"} dari
+        </p>
+      )}
       <p className="font-serif text-sm font-medium mt-1" style={{ color: c.title }}>
         Bapak {fatherName}
       </p>
