@@ -7,6 +7,8 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { FaInstagram, FaFacebook, FaTiktok } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import FlowerOrnament from "./FlowerOrnament";
 import ScrollReveal, { ScrollRevealItem } from "./ScrollReveal";
 import type { WeddingSettings } from "@/lib/settings";
@@ -31,11 +33,18 @@ interface ProfileCardProps {
   placeholder:      string;
   childOrder?:      string;
   variant:          SectionVariant;
+  // Sosial media
+  ig?:              string;
+  fb?:              string;
+  x?:               string;
+  tiktok?:          string;
+  showSocmed?:      boolean;
 }
 
 function ProfileCard({
   role, nickname, fullName, fatherName, motherName,
   motherDeceased = false, photo, placeholder, childOrder, variant,
+  ig, fb, x, tiktok, showSocmed = true,
 }: ProfileCardProps) {
   const [imgSrc, setImgSrc] = useState(photo || placeholder);
   const c = SECTION_COLORS[variant];
@@ -44,6 +53,26 @@ function ProfileCard({
   useEffect(() => {
     setImgSrc(photo || placeholder);
   }, [photo, placeholder]);
+
+  // Daftar sosmed yang diisi + URL builder
+  const socmedList = [
+    {
+      key: "ig",     username: ig,     icon: <FaInstagram />, color: "rgba(131,58,180,0.55)",
+      buildUrl: (u: string) => `https://instagram.com/${u.replace(/^@/, "")}`,
+    },
+    {
+      key: "fb",     username: fb,     icon: <FaFacebook />,  color: "rgba(59,89,152,0.55)",
+      buildUrl: (u: string) => u.startsWith("http") ? u : `https://facebook.com/${u.replace(/^@/, "")}`,
+    },
+    {
+      key: "x",      username: x,      icon: <FaXTwitter />,  color: "rgba(0,0,0,0.45)",
+      buildUrl: (u: string) => `https://x.com/${u.replace(/^@/, "")}`,
+    },
+    {
+      key: "tiktok", username: tiktok, icon: <FaTiktok />,    color: "rgba(0,0,0,0.45)",
+      buildUrl: (u: string) => `https://tiktok.com/@${u.replace(/^@/, "")}`,
+    },
+  ].filter((s) => s.username && s.username.trim() !== "");
 
   return (
     <motion.div
@@ -87,6 +116,25 @@ function ProfileCard({
       <h3 className="font-script leading-tight mb-1" style={{ fontSize: "clamp(2.5rem, 8vw, 3.5rem)", color: c.titleScript }}>
         {nickname}
       </h3>
+
+      {/* Sosial Media — centered, low contrast, di bawah nickname */}
+      {showSocmed && socmedList.length > 0 && (
+        <div className="flex items-center justify-center gap-3 mt-1 mb-2 flex-wrap">
+          {socmedList.map(({ key, username, icon, color, buildUrl }) => (
+            <a
+              key={key}
+              href={buildUrl(username!)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 font-sans text-xs transition-opacity hover:opacity-100"
+              style={{ color: color, opacity: 0.75 }}
+            >
+              <span className="text-[13px]">{icon}</span>
+              <span className="tracking-wide">{username}</span>
+            </a>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center gap-2 my-3">
         <div className="h-px w-10" style={{ background: c.divider }} />
@@ -181,6 +229,11 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
               placeholder={PLACEHOLDER_BRIDE}
               childOrder={s?.bride_child_order}
               variant={variant}
+              ig={s?.bride_ig}
+              fb={s?.bride_fb}
+              x={s?.bride_x}
+              tiktok={s?.bride_tiktok}
+              showSocmed={s?.show_bride_socmed ?? true}
             />
           </ScrollRevealItem>
 
@@ -211,6 +264,11 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
               placeholder={PLACEHOLDER_GROOM}
               childOrder={s?.groom_child_order}
               variant={variant}
+              ig={s?.groom_ig}
+              fb={s?.groom_fb}
+              x={s?.groom_x}
+              tiktok={s?.groom_tiktok}
+              showSocmed={s?.show_groom_socmed ?? true}
             />
           </ScrollRevealItem>
         </ScrollReveal>
@@ -234,6 +292,11 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     bride_photo_url:       raw.bride_photo_url        ?? "",
     bride_tribe:           raw.bride_tribe            ?? "Minang",
     bride_child_order:     raw.bride_child_order      ?? "Pertama",
+    bride_ig:              raw.bride_ig               ?? "",
+    bride_fb:              raw.bride_fb               ?? "",
+    bride_x:               raw.bride_x                ?? "",
+    bride_tiktok:          raw.bride_tiktok           ?? "",
+    show_bride_socmed:     raw.show_bride_socmed      !== "0",
     groom_nickname:        raw.groom_nickname         ?? "Bana",
     groom_fullname:        raw.groom_fullname          ?? "Ikhwani Syahbana, S.T.",
     groom_father:          raw.groom_father            ?? "Suriansah Taufik",
@@ -242,6 +305,11 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     groom_photo_url:       raw.groom_photo_url         ?? "",
     groom_tribe:           raw.groom_tribe            ?? "Sasak",
     groom_child_order:     raw.groom_child_order      ?? "Pertama",
+    groom_ig:              raw.groom_ig               ?? "",
+    groom_fb:              raw.groom_fb               ?? "",
+    groom_x:               raw.groom_x                ?? "",
+    groom_tiktok:          raw.groom_tiktok           ?? "",
+    show_groom_socmed:     raw.show_groom_socmed      !== "0",
     wedding_day:           raw.wedding_day             ?? "Jum'at",
     wedding_date:          raw.wedding_date            ?? "11 Desember 2026",
     wedding_date_iso:      raw.wedding_date_iso        ?? "2026-12-11",

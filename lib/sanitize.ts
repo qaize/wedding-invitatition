@@ -90,8 +90,10 @@ export function sanitizeInt(
 const ALLOWED_SETTINGS_KEYS = new Set([
   "bride_nickname", "bride_fullname", "bride_father", "bride_mother",
   "bride_mother_deceased", "bride_photo_url", "bride_tribe", "bride_child_order",
+  "bride_ig", "bride_fb", "bride_x", "bride_tiktok", "show_bride_socmed",
   "groom_nickname", "groom_fullname", "groom_father", "groom_mother",
   "groom_mother_deceased", "groom_photo_url", "groom_tribe", "groom_child_order",
+  "groom_ig", "groom_fb", "groom_x", "groom_tiktok", "show_groom_socmed",
   "wedding_day", "wedding_date", "wedding_date_iso",
   "akad_time", "akad_venue", "akad_address", "akad_maps_url",
   "resepsi_time", "resepsi_venue", "resepsi_address", "resepsi_maps_url",
@@ -105,8 +107,10 @@ const ALLOWED_SETTINGS_KEYS = new Set([
 const SETTINGS_VALUE_MAX: Record<string, number> = {
   bride_nickname: 80,    bride_fullname: 150,   bride_father: 100,  bride_mother: 100,
   bride_photo_url: 500,  bride_tribe: 80,       bride_child_order: 30,
+  bride_ig: 100,         bride_fb: 200,         bride_x: 100,       bride_tiktok: 100,
   groom_nickname: 80,    groom_fullname: 150,   groom_father: 100,  groom_mother: 100,
   groom_photo_url: 500,  groom_tribe: 80,       groom_child_order: 30,
+  groom_ig: 100,         groom_fb: 200,         groom_x: 100,       groom_tiktok: 100,
   wedding_day: 30,       wedding_date: 50,      wedding_date_iso: 10,
   akad_time: 50,         akad_venue: 200,       akad_address: 300,  akad_maps_url: 500,
   resepsi_time: 50,      resepsi_venue: 200,    resepsi_address: 300, resepsi_maps_url: 500,
@@ -117,6 +121,7 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
 
 const BOOLEAN_KEYS = new Set([
   "bride_mother_deceased", "groom_mother_deceased",
+  "show_bride_socmed", "show_groom_socmed",
   "gift_show_bank", "gift_show_address",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
 ]);

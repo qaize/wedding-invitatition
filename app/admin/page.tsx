@@ -46,7 +46,9 @@ import {
   FaCheckCircle, FaTimesCircle, FaQuestionCircle, FaUsers,
   FaEdit, FaSave, FaTimes, FaCamera, FaCog, FaPlus,
   FaGift, FaUniversity, FaMapMarkerAlt, FaFont, FaEye, FaEyeSlash,
+  FaInstagram, FaFacebook, FaTiktok,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { FONT_OPTIONS } from "@/lib/font-options";
 
 // ──────────────────────────────────────────────
@@ -83,11 +85,17 @@ interface SettingsForm {
   bride_mother_deceased: string; bride_photo_url: string;
   bride_tribe: string;
   bride_child_order: string;
+  // Sosmed mempelai wanita
+  bride_ig: string; bride_fb: string; bride_x: string; bride_tiktok: string;
+  show_bride_socmed: string;  // "1" | "0"
   groom_nickname: string; groom_fullname: string;
   groom_father: string;   groom_mother: string;
   groom_mother_deceased: string; groom_photo_url: string;
   groom_tribe: string;
   groom_child_order: string;
+  // Sosmed mempelai pria
+  groom_ig: string; groom_fb: string; groom_x: string; groom_tiktok: string;
+  show_groom_socmed: string;  // "1" | "0"
   wedding_day: string;    wedding_date: string; wedding_date_iso: string;
   akad_time: string;      resepsi_time: string;
   akad_venue: string;     akad_address: string;  akad_maps_url: string;
@@ -153,11 +161,15 @@ export default function AdminDashboard() {
     bride_mother_deceased: "0", bride_photo_url: "",
     bride_tribe: "Minang",
     bride_child_order: "Pertama",
+    bride_ig: "", bride_fb: "", bride_x: "", bride_tiktok: "",
+    show_bride_socmed: "1",
     groom_nickname: "Bana",    groom_fullname: "Ikhwani Syahbana, S.T.",
     groom_father: "Suriansah Taufik", groom_mother: "Nurkhasanah",
     groom_mother_deceased: "1", groom_photo_url: "",
     groom_tribe: "Sasak",
     groom_child_order: "Pertama",
+    groom_ig: "", groom_fb: "", groom_x: "", groom_tiktok: "",
+    show_groom_socmed: "1",
     wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
     wedding_date_iso: "2026-12-11",
     akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
@@ -852,6 +864,40 @@ export default function AdminDashboard() {
                         <label htmlFor="bride_deceased" className="font-sans text-sm text-gray-600">Ibu sudah almarhum/ah</label>
                       </div>
                     </div>
+
+                    {/* Sosial Media Mempelai Wanita */}
+                    <div className="mt-5 p-4 rounded-xl" style={{ background: "rgba(74,144,217,0.04)", border: "1px solid rgba(74,144,217,0.12)" }}>
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="font-sans text-xs text-gray-500 uppercase tracking-wider">Sosial Media</p>
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, show_bride_socmed: p.show_bride_socmed === "1" ? "0" : "1" }))}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-sans text-xs font-semibold transition-all border ${settingsForm.show_bride_socmed === "1" ? "bg-blue-100 text-blue-700 border-blue-300" : "bg-gray-100 text-gray-500 border-gray-200"}`}
+                        >
+                          {settingsForm.show_bride_socmed === "1" ? <FaEye /> : <FaEyeSlash />}
+                          {settingsForm.show_bride_socmed === "1" ? "Tampil" : "Disembunyikan"}
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[
+                          { key: "bride_ig",     label: "Instagram",  icon: <FaInstagram className="text-pink-500" />,   placeholder: "@username" },
+                          { key: "bride_fb",     label: "Facebook",   icon: <FaFacebook className="text-blue-600" />,    placeholder: "username atau URL" },
+                          { key: "bride_x",      label: "X (Twitter)", icon: <FaXTwitter className="text-gray-800" />,  placeholder: "@username" },
+                          { key: "bride_tiktok", label: "TikTok",     icon: <FaTiktok className="text-gray-800" />,      placeholder: "@username" },
+                        ].map(({ key, label, icon, placeholder }) => (
+                          <div key={key}>
+                            <label className="flex items-center gap-1.5 font-sans text-xs text-gray-500 mb-1">
+                              {icon} {label}
+                            </label>
+                            <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                              onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                              placeholder={placeholder}
+                              className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </motion.section>
 
                   {/* ── Mempelai Pria ── */}
@@ -898,6 +944,40 @@ export default function AdminDashboard() {
                           onChange={(e) => setSettingsForm((p) => ({ ...p, groom_mother_deceased: e.target.checked ? "1" : "0" }))}
                           className="w-4 h-4 accent-blue-600" />
                         <label htmlFor="groom_deceased" className="font-sans text-sm text-gray-600">Ibu sudah almarhum/ah</label>
+                      </div>
+                    </div>
+
+                    {/* Sosial Media Mempelai Pria */}
+                    <div className="mt-5 p-4 rounded-xl" style={{ background: "rgba(74,144,217,0.04)", border: "1px solid rgba(74,144,217,0.12)" }}>
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="font-sans text-xs text-gray-500 uppercase tracking-wider">Sosial Media</p>
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, show_groom_socmed: p.show_groom_socmed === "1" ? "0" : "1" }))}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-sans text-xs font-semibold transition-all border ${settingsForm.show_groom_socmed === "1" ? "bg-blue-100 text-blue-700 border-blue-300" : "bg-gray-100 text-gray-500 border-gray-200"}`}
+                        >
+                          {settingsForm.show_groom_socmed === "1" ? <FaEye /> : <FaEyeSlash />}
+                          {settingsForm.show_groom_socmed === "1" ? "Tampil" : "Disembunyikan"}
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {[
+                          { key: "groom_ig",     label: "Instagram",   icon: <FaInstagram className="text-pink-500" />,  placeholder: "@username" },
+                          { key: "groom_fb",     label: "Facebook",    icon: <FaFacebook className="text-blue-600" />,   placeholder: "username atau URL" },
+                          { key: "groom_x",      label: "X (Twitter)", icon: <FaXTwitter className="text-gray-800" />,  placeholder: "@username" },
+                          { key: "groom_tiktok", label: "TikTok",      icon: <FaTiktok className="text-gray-800" />,     placeholder: "@username" },
+                        ].map(({ key, label, icon, placeholder }) => (
+                          <div key={key}>
+                            <label className="flex items-center gap-1.5 font-sans text-xs text-gray-500 mb-1">
+                              {icon} {label}
+                            </label>
+                            <input type="text" value={settingsForm[key as keyof SettingsForm]}
+                              onChange={(e) => setSettingsForm((p) => ({ ...p, [key]: e.target.value }))}
+                              placeholder={placeholder}
+                              className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                              style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </motion.section>

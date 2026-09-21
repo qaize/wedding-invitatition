@@ -28,6 +28,12 @@ export interface WeddingSettings {
   bride_photo_url:       string;
   bride_tribe:           string;
   bride_child_order:     string;  // mis. "Pertama", "Kedua", "Ketiga", dll
+  // Sosial media mempelai wanita
+  bride_ig:              string;
+  bride_fb:              string;
+  bride_x:               string;
+  bride_tiktok:          string;
+  show_bride_socmed:     boolean; // tampilkan sosmed mempelai wanita
   // Mempelai Pria
   groom_nickname:        string;
   groom_fullname:        string;
@@ -37,6 +43,12 @@ export interface WeddingSettings {
   groom_photo_url:       string;
   groom_tribe:           string;
   groom_child_order:     string;  // mis. "Pertama", "Kedua", "Ketiga", dll
+  // Sosial media mempelai pria
+  groom_ig:              string;
+  groom_fb:              string;
+  groom_x:               string;
+  groom_tiktok:          string;
+  show_groom_socmed:     boolean; // tampilkan sosmed mempelai pria
   // Acara
   wedding_day:           string;
   wedding_date:          string;
@@ -74,7 +86,8 @@ export { FONT_OPTIONS, type FontKey } from "./font-options";
 const DEFAULTS: Omit<WeddingSettings,
   "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
   "bank_accounts" | "gift_show_bank" | "gift_show_address" |
-  "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp"
+  "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp" |
+  "show_bride_socmed" | "show_groom_socmed"
 > & {
   bride_mother_deceased: string;
   groom_mother_deceased: string;
@@ -86,6 +99,8 @@ const DEFAULTS: Omit<WeddingSettings,
   show_section_galeri:   string;
   show_section_gift:     string;
   show_section_rsvp:     string;
+  show_bride_socmed:     string;
+  show_groom_socmed:     string;
 } = {
   bride_nickname:        "Mona",
   bride_fullname:        "Mona Fioni, S.T.",
@@ -95,6 +110,11 @@ const DEFAULTS: Omit<WeddingSettings,
   bride_photo_url:       "",
   bride_tribe:           "Minang",
   bride_child_order:     "Pertama",
+  bride_ig:              "",
+  bride_fb:              "",
+  bride_x:               "",
+  bride_tiktok:          "",
+  show_bride_socmed:     "1",
   groom_nickname:        "Bana",
   groom_fullname:        "Ikhwani Syahbana, S.T.",
   groom_father:          "Suriansah Taufik",
@@ -103,6 +123,11 @@ const DEFAULTS: Omit<WeddingSettings,
   groom_photo_url:       "",
   groom_tribe:           "Sasak",
   groom_child_order:     "Pertama",
+  groom_ig:              "",
+  groom_fb:              "",
+  groom_x:               "",
+  groom_tiktok:          "",
+  show_groom_socmed:     "1",
   wedding_day:           "Jum'at",
   wedding_date:          "11 Desember 2026",
   wedding_date_iso:      "2026-12-11",
@@ -165,6 +190,11 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     bride_photo_url:       get("bride_photo_url"),
     bride_tribe:           get("bride_tribe"),
     bride_child_order:     get("bride_child_order"),
+    bride_ig:              get("bride_ig"),
+    bride_fb:              get("bride_fb"),
+    bride_x:               get("bride_x"),
+    bride_tiktok:          get("bride_tiktok"),
+    show_bride_socmed:     get("show_bride_socmed") !== "0",
     groom_nickname:        get("groom_nickname"),
     groom_fullname:        get("groom_fullname"),
     groom_father:          get("groom_father"),
@@ -173,6 +203,11 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     groom_photo_url:       get("groom_photo_url"),
     groom_tribe:           get("groom_tribe"),
     groom_child_order:     get("groom_child_order"),
+    groom_ig:              get("groom_ig"),
+    groom_fb:              get("groom_fb"),
+    groom_x:               get("groom_x"),
+    groom_tiktok:          get("groom_tiktok"),
+    show_groom_socmed:     get("show_groom_socmed") !== "0",
     wedding_day:           get("wedding_day"),
     wedding_date:          get("wedding_date"),
     wedding_date_iso:      get("wedding_date_iso"),
