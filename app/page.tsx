@@ -52,10 +52,23 @@ function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: stri
         <span className="text-xs" style={{ color: "rgba(var(--rgb-primary-light),0.40)" }}>✦</span>
         <div className="h-px w-12" style={{ background: "rgba(var(--rgb-primary),0.30)" }} />
       </div>
-      <p className="font-serif text-xs italic max-w-xs mx-auto" style={{ color: "rgba(var(--rgb-primary-light),0.30)" }}>
-        "Dan nikahkanlah orang-orang yang masih membujang di antara kamu, dan juga
-        orang-orang yang layak dari hamba sahayamu." — Q.S. An-Nur: 32
+      <p className="font-serif text-xs italic max-w-xs mx-auto" style={{ color: "rgba(var(--rgb-primary-light),0.50)" }}>
+        <span
+          className="block mb-2 not-italic leading-loose"
+          style={{
+            fontFamily:    "'Scheherazade New', serif",
+            fontSize:      "clamp(1rem, 3vw, 1.3rem)",
+            direction:     "rtl",
+            wordSpacing:   "0px",
+            letterSpacing: "0px",
+            color:         "rgba(var(--rgb-primary-light),0.80)",
+          }}
+        >
+          وَاَنْكِحُوا الْاَيَامٰى مِنْكُمْ وَالصّٰلِحِيْنَ مِنْ عِبَادِكُمْ وَاِمَاۤىِٕكُمْۗ اِنْ يَّكُوْنُوْا فُقَرَاۤءَ يُغْنِهِمُ اللّٰهُ مِنْ فَضْلِهٖۗ وَاللّٰهُ وَاسِعٌ عَلِيْمٌ
+        </span>
+        "Nikahkanlah orang-orang yang masih membujang di antara kamu dan juga orang-orang yang layak (menikah) dari hamba-hamba sahayamu. Jika mereka miskin, Allah akan memberi kemampuan kepada mereka dengan karunia-Nya."
       </p>
+      <p className="font-sans text-xs mt-1" style={{ color: "rgba(var(--rgb-primary-light),0.35)" }}>— Q.S. An-Nur: 32</p>
       {hashtag && (
         <p className="font-sans text-sm tracking-widest mt-6" style={{ color: "rgba(var(--rgb-primary-light),0.40)" }}>
           {hashtag}

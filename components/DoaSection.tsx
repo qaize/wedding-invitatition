@@ -130,7 +130,8 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
             style={{
               fontSize:      "clamp(1.5rem, 5vw, 2.2rem)",
               direction:     "rtl",
-              fontFamily:    "'Cormorant Garamond', Georgia, serif",
+              fontFamily:    "'Scheherazade New', serif",
+              wordSpacing:   "0px",
               letterSpacing: "0.02em",
               color:         c.title,
             }}
