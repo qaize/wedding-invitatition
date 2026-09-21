@@ -49,6 +49,8 @@ export interface WeddingSettings {
   groom_x:               string;
   groom_tiktok:          string;
   show_groom_socmed:     boolean; // tampilkan sosmed mempelai pria
+  // Background section mempelai
+  profile_bg_url:        string;
   // Acara
   wedding_day:           string;
   wedding_date:          string;
@@ -135,6 +137,7 @@ const DEFAULTS: Omit<WeddingSettings,
   groom_x:               "",
   groom_tiktok:          "",
   show_groom_socmed:     "1",
+  profile_bg_url:        "",
   wedding_day:           "Jum'at",
   wedding_date:          "11 Desember 2026",
   wedding_date_iso:      "2026-12-11",
@@ -223,6 +226,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     groom_x:               get("groom_x"),
     groom_tiktok:          get("groom_tiktok"),
     show_groom_socmed:     get("show_groom_socmed") !== "0",
+    profile_bg_url:        get("profile_bg_url"),
     wedding_day:           get("wedding_day"),
     wedding_date:          get("wedding_date"),
     wedding_date_iso:      get("wedding_date_iso"),

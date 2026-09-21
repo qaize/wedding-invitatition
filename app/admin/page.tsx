@@ -102,6 +102,8 @@ interface SettingsForm {
   // Sosmed mempelai pria
   groom_ig: string; groom_fb: string; groom_x: string; groom_tiktok: string;
   show_groom_socmed: string;  // "1" | "0"
+  // Background section mempelai
+  profile_bg_url: string;
   wedding_day: string;    wedding_date: string; wedding_date_iso: string;
   akad_time: string;      resepsi_time: string;
   akad_venue: string;     akad_address: string;  akad_maps_url: string;
@@ -184,6 +186,7 @@ export default function AdminDashboard() {
     groom_child_order: "Pertama",
     groom_ig: "", groom_fb: "", groom_x: "", groom_tiktok: "",
     show_groom_socmed: "1",
+    profile_bg_url: "",
     wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
     wedding_date_iso: "2026-12-11",
     akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
@@ -226,7 +229,9 @@ export default function AdminDashboard() {
   ]);
   const bridePhotoRef = useRef<HTMLInputElement>(null);
   const groomPhotoRef = useRef<HTMLInputElement>(null);
-  const [uploadingPhoto, setUploadingPhoto]   = useState<"bride"|"groom"|null>(null);
+  const bgPhotoRef    = useRef<HTMLInputElement>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState<"bride"|"groom"|null>(null);
+  const [uploadingBg,    setUploadingBg]    = useState(false);
 
   // ─────────────────────────────────────────
   // Fetch data
@@ -354,14 +359,16 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const d = await res.json();
       if (!res.ok) {
-        const d = await res.json();
-        setSettingsMsg({ type: "err", text: d.error ?? "Gagal menyimpan." });
+        console.error("[handleSaveSettings] error:", d);
+        setSettingsMsg({ type: "err", text: `Error ${res.status}: ${d.error ?? "Gagal menyimpan."}` });
       } else {
         setSettingsMsg({ type: "ok", text: "✓ Settings berhasil disimpan!" });
         setTimeout(() => setSettingsMsg(null), 3000);
       }
-    } catch {
+    } catch (err) {
+      console.error("[handleSaveSettings] catch:", err);
       setSettingsMsg({ type: "err", text: "Gagal menyimpan. Coba lagi." });
     } finally {
       setSettingsSaving(false);
@@ -430,6 +437,30 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* ── Toast Global — muncul di semua tab ── */}
+      <AnimatePresence>
+        {settingsMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0,  scale: 1    }}
+            exit={{    opacity: 0, y: 16, scale: 0.95  }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-sans text-sm font-medium pointer-events-none"
+            style={{
+              background: settingsMsg.type === "ok"
+                ? "linear-gradient(135deg, #16a34a, #15803d)"
+                : "linear-gradient(135deg, #dc2626, #b91c1c)",
+              color: "white",
+              boxShadow: settingsMsg.type === "ok"
+                ? "0 8px 32px rgba(22,163,74,0.35)"
+                : "0 8px 32px rgba(220,38,38,0.35)",
+            }}
+          >
+            <span className="text-base">{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
+            {settingsMsg.text}
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* ── Top Bar ── */}
       <header
         className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3"
@@ -817,29 +848,6 @@ export default function AdminDashboard() {
                 >
 
                   {/* Toast notifikasi — fixed pojok kanan bawah */}
-                  <AnimatePresence>
-                    {settingsMsg && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 24, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0,  scale: 1    }}
-                        exit={{    opacity: 0, y: 16, scale: 0.95  }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-sans text-sm font-medium pointer-events-none"
-                        style={{
-                          background: settingsMsg.type === "ok"
-                            ? "linear-gradient(135deg, #16a34a, #15803d)"
-                            : "linear-gradient(135deg, #dc2626, #b91c1c)",
-                          color: "white",
-                          boxShadow: settingsMsg.type === "ok"
-                            ? "0 8px 32px rgba(22,163,74,0.35)"
-                            : "0 8px 32px rgba(220,38,38,0.35)",
-                        }}
-                      >
-                        <span className="text-base">{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
-                        {settingsMsg.text}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
 
                   {/* ── Mempelai Wanita ── */}
                   <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
@@ -1001,6 +1009,75 @@ export default function AdminDashboard() {
                               style={{ borderColor: "rgba(0,0,0,0.15)" }} />
                           </div>
                         ))}
+                      </div>
+                    </div>
+                  </motion.section>
+
+                  {/* ── Background Section Mempelai ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-2" style={{ color: "#1A3A5C" }}>🖼️ Background Section Mempelai</h3>
+                    <p className="font-sans text-xs text-gray-400 mb-5">Gambar background tipis di belakang profil mempelai. Disarankan gambar ilustrasi atau bertekstur ringan.</p>
+                    <div className="flex items-center gap-4">
+                      {/* Preview */}
+                      <div
+                        className="relative w-28 h-16 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center"
+                        style={{ background: "rgba(74,144,217,0.06)", border: "1.5px dashed rgba(74,144,217,0.35)" }}
+                      >
+                        {settingsForm.profile_bg_url ? (
+                          <Image src={settingsForm.profile_bg_url} alt="Background" fill className="object-cover" sizes="112px" />
+                        ) : (
+                          <span className="font-sans text-xs text-blue-300 text-center px-2">Belum ada gambar</span>
+                        )}
+                      </div>
+                      {/* Tombol upload & hapus */}
+                      <div className="flex flex-col gap-2">
+                        <input
+                          ref={bgPhotoRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            setUploadingBg(true);
+                            try {
+                              const form = new FormData();
+                              form.append("file", f);
+                              const res = await fetch("/api/settings/upload-bg", { method: "POST", body: form });
+                              const d   = await res.json();
+                              if (res.ok && d.url) {
+                                setSettingsForm((p) => ({ ...p, profile_bg_url: d.url }));
+                                setSettingsMsg({ type: "ok", text: "✓ Background berhasil diupload!" });
+                                setTimeout(() => setSettingsMsg(null), 3000);
+                              } else {
+                                setSettingsMsg({ type: "err", text: d.error ?? "Upload gagal." });
+                              }
+                            } catch {
+                              setSettingsMsg({ type: "err", text: "Upload gagal. Coba lagi." });
+                            } finally {
+                              setUploadingBg(false);
+                              if (bgPhotoRef.current) bgPhotoRef.current.value = "";
+                            }
+                          }}
+                        />
+                        <button
+                          onClick={() => bgPhotoRef.current?.click()}
+                          disabled={uploadingBg}
+                          className="flex items-center gap-2 px-3 py-1.5 font-sans text-xs font-semibold rounded-full disabled:opacity-60"
+                          style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}
+                        >
+                          {uploadingBg ? <FaSpinner className="animate-spin" /> : <FaUpload />}
+                          {uploadingBg ? "Mengupload..." : "Upload Gambar"}
+                        </button>
+                        {settingsForm.profile_bg_url && (
+                          <button
+                            onClick={() => setSettingsForm((p) => ({ ...p, profile_bg_url: "" }))}
+                            className="flex items-center gap-2 px-3 py-1.5 font-sans text-xs font-semibold rounded-full"
+                            style={{ background: "rgba(220,38,38,0.06)", color: "#dc2626", border: "1px solid rgba(220,38,38,0.2)" }}
+                          >
+                            <FaTrash /> Hapus
+                          </button>
+                        )}
                       </div>
                     </div>
                   </motion.section>
@@ -1404,28 +1481,6 @@ export default function AdminDashboard() {
                   initial="initial"
                   animate="animate"
                 >
-                  {/* Toast notifikasi (reuse) */}
-                  <AnimatePresence>
-                    {settingsMsg && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 24, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0,  scale: 1    }}
-                        exit={{    opacity: 0, y: 16, scale: 0.95  }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-sans text-sm font-medium pointer-events-none"
-                        style={{
-                          background: settingsMsg.type === "ok"
-                            ? "linear-gradient(135deg, #16a34a, #15803d)"
-                            : "linear-gradient(135deg, #dc2626, #b91c1c)",
-                          color: "white",
-                        }}
-                      >
-                        <span>{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
-                        {settingsMsg.text}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
                   {/* ── PILIH TEMA WARNA ── */}
                   <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
