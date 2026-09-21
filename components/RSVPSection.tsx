@@ -185,7 +185,7 @@ export default function RSVPSection() {
           <div className="flex justify-center mb-3">
             <FaHeart className="text-xl" style={{ color: "#4A90D9" }} />
           </div>
-          <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">RSVP &amp; Ucapan</p>
+          <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">Konfirmasi &amp; Ucapan</p>
           <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}>
             Konfirmasi & Doa
           </h2>

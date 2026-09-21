@@ -361,7 +361,7 @@ export default function EventSection() {
 
       <div className="relative max-w-5xl mx-auto">
         <ScrollReveal direction="up" duration={0.85} className="text-center mb-4">
-          <p className="font-sans text-blue-300/70 text-xs tracking-[0.4em] uppercase mb-3">Save the Date</p>
+          <p className="font-sans text-blue-300/70 text-xs tracking-[0.4em] uppercase mb-3">Tandai Tanggalnya</p>
           <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#93C5FD" }}>
             Detail Acara
           </h2>

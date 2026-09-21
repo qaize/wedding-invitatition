@@ -81,10 +81,12 @@ interface SettingsForm {
   bride_father: string;   bride_mother: string;
   bride_mother_deceased: string; bride_photo_url: string;
   bride_tribe: string;
+  bride_child_order: string;
   groom_nickname: string; groom_fullname: string;
   groom_father: string;   groom_mother: string;
   groom_mother_deceased: string; groom_photo_url: string;
   groom_tribe: string;
+  groom_child_order: string;
   wedding_day: string;    wedding_date: string; wedding_date_iso: string;
   akad_time: string;      resepsi_time: string;
   akad_venue: string;     akad_address: string;  akad_maps_url: string;
@@ -149,10 +151,12 @@ export default function AdminDashboard() {
     bride_father: "Jhoni Gunawan", bride_mother: "Fivi Sumanti",
     bride_mother_deceased: "0", bride_photo_url: "",
     bride_tribe: "Minang",
+    bride_child_order: "Pertama",
     groom_nickname: "Bana",    groom_fullname: "Ikhwani Syahbana, S.T.",
     groom_father: "Suriansah Taufik", groom_mother: "Nurkhasanah",
     groom_mother_deceased: "1", groom_photo_url: "",
     groom_tribe: "Sasak",
+    groom_child_order: "Pertama",
     wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
     wedding_date_iso: "2026-12-11",
     akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
@@ -804,6 +808,7 @@ export default function AdminDashboard() {
                         { key: "bride_father",    label: "Nama Ayah" },
                         { key: "bride_mother",    label: "Nama Ibu" },
                         { key: "bride_tribe",     label: "Suku" },
+                        { key: "bride_child_order", label: "Anak Ke (mis. Pertama)" },
                       ].map(({ key, label }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
@@ -851,6 +856,7 @@ export default function AdminDashboard() {
                         { key: "groom_father",    label: "Nama Ayah" },
                         { key: "groom_mother",    label: "Nama Ibu" },
                         { key: "groom_tribe",     label: "Suku" },
+                        { key: "groom_child_order", label: "Anak Ke (mis. Pertama)" },
                       ].map(({ key, label }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>

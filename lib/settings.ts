@@ -27,6 +27,7 @@ export interface WeddingSettings {
   bride_mother_deceased: boolean;
   bride_photo_url:       string;
   bride_tribe:           string;
+  bride_child_order:     string;  // mis. "Pertama", "Kedua", "Ketiga", dll
   // Mempelai Pria
   groom_nickname:        string;
   groom_fullname:        string;
@@ -35,6 +36,7 @@ export interface WeddingSettings {
   groom_mother_deceased: boolean;
   groom_photo_url:       string;
   groom_tribe:           string;
+  groom_child_order:     string;  // mis. "Pertama", "Kedua", "Ketiga", dll
   // Acara
   wedding_day:           string;
   wedding_date:          string;
@@ -92,6 +94,7 @@ const DEFAULTS: Omit<WeddingSettings,
   bride_mother_deceased: "0",
   bride_photo_url:       "",
   bride_tribe:           "Minang",
+  bride_child_order:     "Pertama",
   groom_nickname:        "Bana",
   groom_fullname:        "Ikhwani Syahbana, S.T.",
   groom_father:          "Suriansah Taufik",
@@ -99,6 +102,7 @@ const DEFAULTS: Omit<WeddingSettings,
   groom_mother_deceased: "1",
   groom_photo_url:       "",
   groom_tribe:           "Sasak",
+  groom_child_order:     "Pertama",
   wedding_day:           "Jum'at",
   wedding_date:          "11 Desember 2026",
   wedding_date_iso:      "2026-12-11",
@@ -160,6 +164,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     bride_mother_deceased: get("bride_mother_deceased") === "1",
     bride_photo_url:       get("bride_photo_url"),
     bride_tribe:           get("bride_tribe"),
+    bride_child_order:     get("bride_child_order"),
     groom_nickname:        get("groom_nickname"),
     groom_fullname:        get("groom_fullname"),
     groom_father:          get("groom_father"),
@@ -167,6 +172,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     groom_mother_deceased: get("groom_mother_deceased") === "1",
     groom_photo_url:       get("groom_photo_url"),
     groom_tribe:           get("groom_tribe"),
+    groom_child_order:     get("groom_child_order"),
     wedding_day:           get("wedding_day"),
     wedding_date:          get("wedding_date"),
     wedding_date_iso:      get("wedding_date_iso"),

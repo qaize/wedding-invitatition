@@ -103,7 +103,7 @@ export default function WeddingGiftSection() {
             className="font-script text-white mb-4"
             style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)" }}
           >
-            Wedding Gift
+            Hadiah Pernikahan
           </h2>
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="h-px w-16" style={{ background: "#4A90D9" }} />

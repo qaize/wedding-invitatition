@@ -97,7 +97,7 @@ export default function GallerySection() {
             <FaImages className="text-base" style={{ color: "#4A90D9" }} />
           </div>
           <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">
-            Our Moments
+            Momen Kami
           </p>
           <h2
             className="font-script mb-4"

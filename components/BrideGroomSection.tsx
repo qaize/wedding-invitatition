@@ -28,11 +28,12 @@ interface ProfileCardProps {
   motherDeceased?:  boolean;
   photo:            string;
   placeholder:      string;
+  childOrder?:      string;
 }
 
 function ProfileCard({
   role, nickname, fullName, fatherName, motherName,
-  motherDeceased = false, photo, placeholder,
+  motherDeceased = false, photo, placeholder, childOrder,
 }: ProfileCardProps) {
   const [imgSrc, setImgSrc] = useState(photo || placeholder);
 
@@ -90,7 +91,14 @@ function ProfileCard({
         <div className="h-px w-10 bg-blue-300/40" />
       </div>
 
-      <p className="font-heading font-semibold text-base mb-3" style={{ color: "#1A3A5C" }}>{fullName}</p>
+      <p className="font-heading font-semibold text-base mb-3" style={{ color: "#1A3A5C" }}>
+        {fullName}
+        {childOrder && (
+          <span className="font-sans font-normal text-xs ml-2" style={{ color: "#94a3b8" }}>
+            (Anak {childOrder})
+          </span>
+        )}
+      </p>
 
       <p className="font-sans text-slate-500 text-sm leading-relaxed">
         {role === "Mempelai Wanita" ? "Putri" : "Putra"} dari
@@ -136,7 +144,7 @@ export default function BrideGroomSection() {
             Bismillahirrahmanirrahim
           </p>
           <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}>
-            The Bride & Groom
+            Kedua Mempelai
           </h2>
           <div className="flex items-center justify-center gap-3">
             <div className="h-px w-16 bg-blue-300/40" />
@@ -167,6 +175,7 @@ export default function BrideGroomSection() {
               motherDeceased={s?.bride_mother_deceased ?? false}
               photo={s?.bride_photo_url           ?? ""}
               placeholder={PLACEHOLDER_BRIDE}
+              childOrder={s?.bride_child_order}
             />
           </ScrollRevealItem>
 
@@ -195,6 +204,7 @@ export default function BrideGroomSection() {
               motherDeceased={s?.groom_mother_deceased ?? true}
               photo={s?.groom_photo_url           ?? ""}
               placeholder={PLACEHOLDER_GROOM}
+              childOrder={s?.groom_child_order}
             />
           </ScrollRevealItem>
         </ScrollReveal>
@@ -217,6 +227,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     bride_mother_deceased: raw.bride_mother_deceased  === "1",
     bride_photo_url:       raw.bride_photo_url        ?? "",
     bride_tribe:           raw.bride_tribe            ?? "Minang",
+    bride_child_order:     raw.bride_child_order      ?? "Pertama",
     groom_nickname:        raw.groom_nickname         ?? "Bana",
     groom_fullname:        raw.groom_fullname          ?? "Ikhwani Syahbana, S.T.",
     groom_father:          raw.groom_father            ?? "Suriansah Taufik",
@@ -224,6 +235,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     groom_mother_deceased: raw.groom_mother_deceased   === "1",
     groom_photo_url:       raw.groom_photo_url         ?? "",
     groom_tribe:           raw.groom_tribe            ?? "Sasak",
+    groom_child_order:     raw.groom_child_order      ?? "Pertama",
     wedding_day:           raw.wedding_day             ?? "Jum'at",
     wedding_date:          raw.wedding_date            ?? "11 Desember 2026",
     wedding_date_iso:      raw.wedding_date_iso        ?? "2026-12-11",
