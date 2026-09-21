@@ -195,19 +195,6 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
-      {/* Background ilustrasi rumah adat — tipis, blend dengan tema */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:    `url('${s?.profile_bg_url || "/images/bg-mempelai.jpg"}')`,
-          backgroundSize:     "cover",
-          backgroundPosition: "center bottom",
-          backgroundRepeat:   "no-repeat",
-          opacity:            variant === "dark" ? 0.06 : 0.08,
-          mixBlendMode:       variant === "dark" ? "screen" : "multiply",
-          filter:             variant === "dark" ? "invert(1) hue-rotate(180deg)" : "none",
-        }}
-      />
       <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       <FlowerOrnament position="top-left"     size="lg" variant="blue" />
       <FlowerOrnament position="bottom-right" size="lg" variant="blue" />

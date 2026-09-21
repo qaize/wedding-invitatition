@@ -5,8 +5,8 @@
 export type SectionVariant = "light" | "dark";
 
 export const SECTION_BG = {
-  light: "var(--gradient-soft)",
-  dark:  "var(--gradient-dark)",
+  light: "var(--section-bg-light)",
+  dark:  "var(--section-bg-dark)",
 } as const;
 
 export const SECTION_COLORS = {

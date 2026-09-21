@@ -193,6 +193,7 @@ export default function WeddingPage() {
     groomTribe: "Sasak",
   });
   const [hashtag, setHashtag] = useState<string>("#BanaMona");
+  const [profileBgUrl, setProfileBgUrl] = useState<string>("/images/bg-mempelai.jpg");
   const [templateConfig, setTemplateConfig] = useState({
     ornamentStyle:   "classic",
     petalIntensity:  "medium",
@@ -215,6 +216,7 @@ export default function WeddingPage() {
           groomTribe: s.groom_tribe    || "Sasak",
         });
         setHashtag(s.wedding_hashtag || "#BanaMona");
+        setProfileBgUrl(s.profile_bg_url || "/images/bg-mempelai.jpg");
         setTemplateConfig({
           ornamentStyle:   s.ornament_style   || "classic",
           petalIntensity:  s.petal_intensity  || "medium",
@@ -311,6 +313,22 @@ export default function WeddingPage() {
         );
       })()}
 
+      {/* ── Fixed background layer — gambar dari settings, di bawah semua section ── */}
+      <div
+        aria-hidden="true"
+        style={{
+          position:           "fixed",
+          inset:              0,
+          zIndex:             0,
+          backgroundImage:    `url('${profileBgUrl}')`,
+          backgroundSize:     "cover",
+          backgroundPosition: "center",
+          backgroundRepeat:   "no-repeat",
+          opacity:            0.5,
+          pointerEvents:      "none",
+        }}
+      />
+
       {/* ──────────────────────────────────────
           Konten utama undangan
           —————————————————————————————————— */}
@@ -318,6 +336,8 @@ export default function WeddingPage() {
         ref={contentRef}
         className="w-full"
         style={{
+          position:   "relative",
+          zIndex:     1,
           visibility: invitationOpened ? "visible" : "hidden",
           opacity:    invitationOpened ? 1 : 0,
         }}

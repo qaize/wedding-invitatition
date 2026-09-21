@@ -51,6 +51,9 @@
     --rgb-dark:                 15,35,64;
     --rgb-dark-mid:             26,58,92;
     --rgb-primary-light:        125,184,232;
+    /* Section backgrounds — transparan agar fixed bg layer tembus */
+    --section-bg-light:         linear-gradient(180deg, rgba(240,247,255,0.88) 0%, rgba(232,244,253,0.88) 100%);
+    --section-bg-dark:          linear-gradient(180deg, rgba(15,35,64,0.90) 0%, rgba(26,58,92,0.90) 50%, rgba(44,82,130,0.90) 100%);
   }
 
   html {

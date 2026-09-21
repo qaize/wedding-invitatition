@@ -236,6 +236,11 @@ export function buildThemeCSSVars(colors: ThemeColors): string {
   const darkMidRGB      = hexToRgb(colors.darkMid);
   const primaryLightRGB = hexToRgb(colors.primaryLight);
 
+  // Soft RGB untuk section bg transparan
+  const softRGB    = hexToRgb(colors.soft);
+  const softMidRGB = hexToRgb(colors.softMid);
+  const darkLightRGB = hexToRgb(colors.darkLight);
+
   return `
     --color-primary:            ${colors.primary};
     --color-primary-light:      ${colors.primaryLight};
@@ -260,5 +265,7 @@ export function buildThemeCSSVars(colors: ThemeColors): string {
     --rgb-dark:                 ${darkRGB};
     --rgb-dark-mid:             ${darkMidRGB};
     --rgb-primary-light:        ${primaryLightRGB};
+    --section-bg-light:         linear-gradient(180deg, rgba(${softRGB},0.88) 0%, rgba(${softMidRGB},0.88) 100%);
+    --section-bg-dark:          linear-gradient(180deg, rgba(${darkRGB},0.90) 0%, rgba(${darkMidRGB},0.90) 50%, rgba(${darkLightRGB},0.90) 100%);
   `.trim();
 }
