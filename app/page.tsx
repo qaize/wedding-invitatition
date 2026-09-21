@@ -8,6 +8,11 @@ import { useState, useEffect, useRef, Suspense, useMemo } from "react";
 import dynamic from "next/dynamic";
 import type { AudioPlayerHandle } from "@/components/AudioPlayer";
 import FloatingPetals from "@/components/FloatingPetals";
+import {
+  getPetalIntensity,
+  getOrnamentStyle,
+  getSectionOrnament,
+} from "@/lib/template-options";
 
 const WeddingIntro = dynamic(() => import("@/components/WeddingIntro"), { ssr: false });
 
@@ -19,43 +24,45 @@ const CoverSection     = dynamic(() => import("@/components/CoverSection"), {
 const AudioPlayer      = dynamic(() => import("@/components/AudioPlayer"), {
   ssr: false,
 });
-const BrideGroomSection  = dynamic(() => import("@/components/BrideGroomSection"));
-const EventSection       = dynamic(() => import("@/components/EventSection"));
-const LoveStorySection   = dynamic(() => import("@/components/LoveStorySection"));
-const GallerySection     = dynamic(() => import("@/components/GallerySection"));
-const DoaSection         = dynamic(() => import("@/components/DoaSection"));
-const WeddingGiftSection = dynamic(() => import("@/components/WeddingGiftSection"));
+const BrideGroomSection  = dynamic(() => import("@/components/BrideGroomSection"), { ssr: false });
+const EventSection       = dynamic(() => import("@/components/EventSection"),       { ssr: false });
+const LoveStorySection   = dynamic(() => import("@/components/LoveStorySection"),   { ssr: false });
+const GallerySection     = dynamic(() => import("@/components/GallerySection"),     { ssr: false });
+const DoaSection         = dynamic(() => import("@/components/DoaSection"),         { ssr: false });
+const WeddingGiftSection = dynamic(() => import("@/components/WeddingGiftSection"), { ssr: false });
 const RSVPSection        = dynamic(() => import("@/components/RSVPSection"), {
   ssr: false,
 });
 
 // Footer sederhana
-function Footer({ hashtag }: { hashtag?: string }) {
+function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: string; brideNick?: string; groomNick?: string; weddingDate?: string }) {
   return (
     <footer
-      className="py-10 px-4 text-center"
-      style={{ background: "#0F2340" }}
+      className="pt-10 pb-28 px-4 text-center"
+      style={{ background: "var(--color-dark)" }}
     >
-      <p className="font-script text-blue-300 text-3xl mb-2">Mona &amp; Bana</p>
-      <p className="font-sans text-blue-100/40 text-xs tracking-widest uppercase mb-4">
-        11 Desember 2026
+      <p className="font-script text-3xl mb-2" style={{ color: "var(--color-primary-light)" }}>
+        {brideNick ?? "Mona"} &amp; {groomNick ?? "Bana"}
+      </p>
+      <p className="font-sans text-xs tracking-widest uppercase mb-4" style={{ color: "rgba(var(--rgb-primary-light),0.40)" }}>
+        {weddingDate ?? "11 Desember 2026"}
       </p>
       <div className="flex items-center justify-center gap-3 mb-4">
-        <div className="h-px w-12 bg-blue-400/30" />
-        <span className="text-blue-300/40 text-xs">✦</span>
-        <div className="h-px w-12 bg-blue-400/30" />
+        <div className="h-px w-12" style={{ background: "rgba(var(--rgb-primary),0.30)" }} />
+        <span className="text-xs" style={{ color: "rgba(var(--rgb-primary-light),0.40)" }}>✦</span>
+        <div className="h-px w-12" style={{ background: "rgba(var(--rgb-primary),0.30)" }} />
       </div>
-      <p className="font-serif text-blue-100/30 text-xs italic max-w-xs mx-auto">
+      <p className="font-serif text-xs italic max-w-xs mx-auto" style={{ color: "rgba(var(--rgb-primary-light),0.30)" }}>
         "Dan nikahkanlah orang-orang yang masih membujang di antara kamu, dan juga
         orang-orang yang layak dari hamba sahayamu." — Q.S. An-Nur: 32
       </p>
       {hashtag && (
-        <p className="font-sans text-blue-300/40 text-sm tracking-widest mt-6">
+        <p className="font-sans text-sm tracking-widest mt-6" style={{ color: "rgba(var(--rgb-primary-light),0.40)" }}>
           {hashtag}
         </p>
       )}
-      <p className="font-sans text-blue-100/20 text-xs mt-4">
-        Made with ♥ for Mona &amp; Bana
+      <p className="font-sans text-xs mt-4" style={{ color: "rgba(var(--rgb-primary-light),0.20)" }}>
+        Made with ♥ for {brideNick ?? "Mona"} &amp; {groomNick ?? "Bana"}
       </p>
     </footer>
   );
@@ -123,11 +130,11 @@ function StickyNav({ visible }: { visible: boolean }) {
     <nav
       className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex justify-center px-3 py-2"
       style={{
-        background:     "rgba(15,35,64,0.92)",
+        background:     "rgba(var(--rgb-dark),0.92)",
         backdropFilter: "blur(16px)",
-        border:         "1px solid rgba(74,144,217,0.25)",
+        border:         "1px solid rgba(var(--rgb-primary),0.25)",
         borderRadius:   "999px",
-        boxShadow:      "0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(74,144,217,0.1)",
+        boxShadow:      "0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px rgba(var(--rgb-primary),0.1)",
         whiteSpace:     "nowrap",
       }}
     >
@@ -141,8 +148,8 @@ function StickyNav({ visible }: { visible: boolean }) {
                 className="relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full transition-all duration-300 font-sans text-xs tracking-wider inline-block"
                 style={{
                   textDecoration: "none",
-                  color:      isActive ? "#93C5FD" : "rgba(147,197,253,0.45)",
-                  background: isActive ? "rgba(74,144,217,0.18)" : "transparent",
+                  color:      isActive ? "var(--color-primary-light)" : "rgba(var(--rgb-primary-light),0.50)",
+                  background: isActive ? "rgba(var(--rgb-primary),0.18)" : "transparent",
                   fontWeight: isActive ? 600 : 400,
                 }}
               >
@@ -150,7 +157,7 @@ function StickyNav({ visible }: { visible: boolean }) {
                 {isActive && (
                   <span
                     className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
-                    style={{ background: "#4A90D9" }}
+                    style={{ background: "var(--color-primary)" }}
                   />
                 )}
               </a>
@@ -173,6 +180,11 @@ export default function WeddingPage() {
     groomTribe: "Sasak",
   });
   const [hashtag, setHashtag] = useState<string>("#BanaMona");
+  const [templateConfig, setTemplateConfig] = useState({
+    ornamentStyle:   "classic",
+    petalIntensity:  "medium",
+    sectionOrnament: "corner",
+  });
   const contentRef  = useRef<HTMLDivElement>(null);
   const audioRef    = useRef<AudioPlayerHandle>(null);
 
@@ -190,6 +202,11 @@ export default function WeddingPage() {
           groomTribe: s.groom_tribe    || "Sasak",
         });
         setHashtag(s.wedding_hashtag || "#BanaMona");
+        setTemplateConfig({
+          ornamentStyle:   s.ornament_style   || "classic",
+          petalIntensity:  s.petal_intensity  || "medium",
+          sectionOrnament: s.section_ornament || "corner",
+        });
       })
       .catch(() => setSectionFlags({}));
   }, []);
@@ -267,15 +284,26 @@ export default function WeddingPage() {
         src="/audio/background-music.mp3"
       />
 
-      {/* Kelopak bunga melayang — background konten */}
-      <FloatingPetals count={14} mode="fixed" />
+      {/* Kelopak bunga melayang — kepadatan dari settings petal_intensity */}
+      {(() => {
+        const petalCfg = getPetalIntensity(templateConfig.petalIntensity);
+        if (petalCfg.count === 0) return null;
+        return (
+          <FloatingPetals
+            count={petalCfg.count}
+            sizeMin={petalCfg.sizeMin}
+            sizeMax={petalCfg.sizeMax}
+            mode="fixed"
+          />
+        );
+      })()}
 
       {/* ──────────────────────────────────────
           Konten utama undangan
           —————————————————————————————————— */}
       <main
         ref={contentRef}
-        className="w-full pb-24"
+        className="w-full"
         style={{
           visibility: invitationOpened ? "visible" : "hidden",
           opacity:    invitationOpened ? 1 : 0,
@@ -303,7 +331,12 @@ export default function WeddingPage() {
         {show("show_section_rsvp") && <RSVPSection variant={variants["rsvp"] ?? "light"} />}
 
         {/* Footer */}
-        <Footer hashtag={hashtag} />
+        <Footer
+          hashtag={hashtag}
+          brideNick={introData.brideName}
+          groomNick={introData.groomName}
+          weddingDate={sectionFlags?.wedding_date}
+        />
       </main>
     </>
   );

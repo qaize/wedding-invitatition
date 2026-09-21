@@ -28,7 +28,7 @@ function Divider() {
       <motion.span
         initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.0, duration: 0.5 }}
-        className="text-blue-300/70 text-xs"
+        className="text-xs" style={{ color: "rgba(var(--rgb-primary-light),0.70)" }}
       >✦</motion.span>
       <motion.div
         initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
@@ -69,14 +69,14 @@ export default function WeddingIntro({
           transition={{ duration: 0.5, ease: "easeInOut" }}
           className="fixed inset-0 z-[60] flex items-center justify-center overflow-hidden"
           style={{
-            background: "linear-gradient(160deg, #0a1a2e 0%, #0F2340 50%, #1A3A5C 100%)",
+            background: "var(--gradient-dark)",
           }}
         >
           {/* Glow background kiri & kanan */}
           <div className="absolute top-1/2 left-0 -translate-y-1/2 w-64 h-64 rounded-full pointer-events-none"
-            style={{ background: "radial-gradient(circle, rgba(74,144,217,0.12) 0%, transparent 70%)", filter: "blur(40px)" }} />
+            style={{ background: "radial-gradient(circle, var(--color-glow-soft) 0%, transparent 70%)", filter: "blur(40px)" }} />
           <div className="absolute top-1/2 right-0 -translate-y-1/2 w-64 h-64 rounded-full pointer-events-none"
-            style={{ background: "radial-gradient(circle, rgba(125,184,232,0.10) 0%, transparent 70%)", filter: "blur(40px)" }} />
+            style={{ background: "radial-gradient(circle, var(--color-glow-soft) 0%, transparent 70%)", filter: "blur(40px)" }} />
 
           {/* Konten utama */}
           <div className="relative flex flex-col items-center px-10 text-center select-none"
@@ -87,7 +87,7 @@ export default function WeddingIntro({
               initial={{ opacity: 0, y: -16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.7 }}
-              className="font-sans text-blue-300/60 text-xs tracking-[0.35em] uppercase mb-6"
+              className="font-sans text-xs tracking-[0.35em] uppercase mb-6" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}
             >
               Bersatunya Dua Budaya
             </motion.p>
@@ -100,8 +100,8 @@ export default function WeddingIntro({
               className="flex flex-col items-center"
             >
               <span
-                className="font-script text-blue-200 leading-none"
-                style={{ fontSize: "clamp(2.2rem, 10vw, 3.8rem)" }}
+                className="font-script leading-none"
+                style={{ color: "color-mix(in srgb, var(--color-primary-light) 70%, white)", fontSize: "clamp(2.2rem, 10vw, 3.8rem)" }}
               >
                 {brideName}
               </span>
@@ -109,7 +109,8 @@ export default function WeddingIntro({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7, duration: 0.6 }}
-                className="font-sans text-blue-300/70 text-xs tracking-[0.3em] uppercase mt-1"
+                className="font-sans text-xs tracking-[0.3em] uppercase mt-1"
+                style={{ color: "rgba(var(--rgb-primary-light),0.70)" }}
               >
                 Suku {brideTribe}
               </motion.span>
@@ -125,8 +126,8 @@ export default function WeddingIntro({
               className="my-2"
             >
               <span
-                className="font-script text-blue-400/80"
-                style={{ fontSize: "clamp(1.8rem, 7vw, 2.8rem)" }}
+                className="font-script"
+                style={{ color: "rgba(var(--rgb-primary),0.80)", fontSize: "clamp(1.8rem, 7vw, 2.8rem)" }}
               >
                 &amp;
               </span>
@@ -142,8 +143,8 @@ export default function WeddingIntro({
               className="flex flex-col items-center"
             >
               <span
-                className="font-script text-blue-200 leading-none"
-                style={{ fontSize: "clamp(2.2rem, 10vw, 3.8rem)" }}
+                className="font-script leading-none"
+                style={{ color: "color-mix(in srgb, var(--color-primary-light) 70%, white)", fontSize: "clamp(2.2rem, 10vw, 3.8rem)" }}
               >
                 {groomName}
               </span>
@@ -151,7 +152,8 @@ export default function WeddingIntro({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.4, duration: 0.6 }}
-                className="font-sans text-blue-300/70 text-xs tracking-[0.3em] uppercase mt-1"
+                className="font-sans text-xs tracking-[0.3em] uppercase mt-1"
+                style={{ color: "rgba(var(--rgb-primary-light),0.70)" }}
               >
                 Suku {groomTribe}
               </motion.span>
@@ -162,7 +164,7 @@ export default function WeddingIntro({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.8, duration: 0.7 }}
-              className="font-serif text-blue-100/30 text-xs italic mt-8 tracking-wide"
+              className="font-serif text-xs italic mt-8 tracking-wide" style={{ color: "rgba(var(--rgb-primary-light),0.30)" }}
             >
               Dua hati, dua budaya, satu ikatan
             </motion.p>
@@ -170,7 +172,7 @@ export default function WeddingIntro({
             {/* Progress bar tipis di bawah */}
             <motion.div
               className="absolute bottom-[-40px] left-1/2 -translate-x-1/2 h-0.5 rounded-full"
-              style={{ background: "rgba(74,144,217,0.5)", width: 80 }}
+              style={{ background: "rgba(var(--rgb-primary),0.5)", width: 80 }}
               initial={{ scaleX: 0, originX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 0.3, duration: 2.8, ease: "linear" }}
@@ -181,3 +183,4 @@ export default function WeddingIntro({
     </AnimatePresence>
   );
 }
+

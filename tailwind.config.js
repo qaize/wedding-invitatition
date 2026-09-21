@@ -8,6 +8,22 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // ─── Tema dinamis via CSS variables ──────────────────────────
+        // Mengikuti warna tema yang dipilih di admin settings.
+        // Gunakan: text-theme-primary, bg-theme-dark, border-theme-soft, dsb.
+        theme: {
+          primary:      "var(--color-primary)",
+          "primary-lt": "var(--color-primary-light)",
+          "primary-dk": "var(--color-primary-dark)",
+          dark:         "var(--color-dark)",
+          "dark-mid":   "var(--color-dark-mid)",
+          "dark-lt":    "var(--color-dark-light)",
+          soft:         "var(--color-soft)",
+          "soft-mid":   "var(--color-soft-mid)",
+          "soft-lt":    "var(--color-soft-light)",
+        },
+
+        // ─── Static colors (backward compat / admin UI) ───────────────
         blue: {
           50:  "#F0F7FF",
           100: "#E8F4FD",
@@ -81,7 +97,7 @@ module.exports = {
         "slide-up":  "slideUp 0.8s ease-out forwards",
         "float":     "float 3s ease-in-out infinite",
         "spin-slow": "spin 8s linear infinite",
-        "pulse-blue": "pulseBlue 2s ease-in-out infinite",
+        "pulse-theme": "pulseTheme 2s ease-in-out infinite",
       },
       keyframes: {
         fadeIn: {
@@ -96,22 +112,29 @@ module.exports = {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%":      { transform: "translateY(-8px)" },
         },
-        pulseBlue: {
-          "0%, 100%": { boxShadow: "0 0 0 0 rgba(74,144,217,0.4)" },
-          "50%":      { boxShadow: "0 0 0 10px rgba(74,144,217,0)" },
+        pulseTheme: {
+          "0%, 100%": { boxShadow: "0 0 0 0 var(--color-glow)" },
+          "50%":      { boxShadow: "0 0 0 10px transparent" },
         },
       },
       backgroundImage: {
+        "theme-gradient":    "var(--gradient-primary)",
+        "theme-dark":        "var(--gradient-dark)",
+        "theme-soft":        "var(--gradient-soft)",
+        // Static fallbacks
         "blue-gradient":  "linear-gradient(135deg, #4A90D9 0%, #7DB8E8 50%, #4A90D9 100%)",
         "navy-gradient":  "linear-gradient(180deg, #0F2340 0%, #1A3A5C 50%, #2C5282 100%)",
         "soft-gradient":  "linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%)",
       },
       boxShadow: {
-        "blue":     "0 4px 24px rgba(74,144,217,0.25)",
-        "blue-lg":  "0 8px 40px rgba(74,144,217,0.35)",
+        "theme":     "0 4px 24px var(--color-glow)",
+        "theme-lg":  "0 8px 40px var(--color-glow-strong)",
         "card":     "0 2px 20px rgba(26,58,92,0.08)",
         "elegant":  "0 4px 32px rgba(26,58,92,0.12)",
-        "soft":     "0 2px 16px rgba(74,144,217,0.12)",
+        "soft":     "0 2px 16px var(--color-glow-soft)",
+        // Static fallbacks
+        "blue":     "0 4px 24px rgba(74,144,217,0.25)",
+        "blue-lg":  "0 8px 40px rgba(74,144,217,0.35)",
       },
     },
   },

@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import FontProvider from "@/components/FontProvider";
+import ThemeProvider from "@/components/ThemeProvider";
 
 // ──────────────────────────────────────────────
 // SEO Metadata
@@ -62,7 +63,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor:   "#0F2340",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0F2340" },
+    { media: "(prefers-color-scheme: dark)",  color: "#0F2340" },
+  ],
 };
 
 // ──────────────────────────────────────────────
@@ -80,8 +84,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       </head>
-      <body className="min-h-screen" style={{ background: "#0F2340" }}>
+      <body className="min-h-screen" style={{ background: "var(--color-dark)" }}>
         <FontProvider />
+        <ThemeProvider />
         {children}
       </body>
     </html>

@@ -5,7 +5,10 @@
 // Sumber: HR. Ahmad, Abu Dawud, At-Tirmidzi, An-Nasa'i, Ibnu Majah, Ibnu Hibban (sahih)
 
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 const fadeUp = {
   hidden:  { opacity: 0, y: 32 },
@@ -17,23 +20,33 @@ const fadeUp = {
 
 export default function DoaSection({ variant = "light" }: { variant?: SectionVariant }) {
   const c = SECTION_COLORS[variant];
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
   const isLight = variant === "light";
 
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        setSectionOrnamentKey((data.settings?.section_ornament) || "corner");
+      })
+      .catch(() => {});
+  }, []);
   return (
     <section
       id="doa"
       className="relative py-24 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-[#4A90D9]/8 blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[#4A90D9]/6 blur-3xl" />
-        <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-[#7DB8E8]/8 blur-3xl" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.08)" }} />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.06)" }} />
+        <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary-light),0.08)" }} />
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
-            backgroundImage: `radial-gradient(circle, ${isLight ? "#1A3A5C" : "#7DB8E8"} 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(circle, ${isLight ? "var(--color-dark-mid)" : "var(--color-primary-light)"} 1px, transparent 1px)`,
             backgroundSize:  "32px 32px",
           }}
         />
@@ -95,10 +108,10 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
                 pos === "bottom-left"  ? "bottom-4 left-4"  : "bottom-4 right-4"
               }`}
               style={{
-                borderTop:    pos.includes("top")    ? "1.5px solid #4A90D9" : undefined,
-                borderBottom: pos.includes("bottom") ? "1.5px solid #4A90D9" : undefined,
-                borderLeft:   pos.includes("left")   ? "1.5px solid #4A90D9" : undefined,
-                borderRight:  pos.includes("right")  ? "1.5px solid #4A90D9" : undefined,
+                borderTop:    pos.includes("top")    ? "1.5px solid var(--color-primary)" : undefined,
+                borderBottom: pos.includes("bottom") ? "1.5px solid var(--color-primary)" : undefined,
+                borderLeft:   pos.includes("left")   ? "1.5px solid var(--color-primary)" : undefined,
+                borderRight:  pos.includes("right")  ? "1.5px solid var(--color-primary)" : undefined,
                 borderRadius: pos === "top-left"    ? "4px 0 0 0" :
                               pos === "top-right"   ? "0 4px 0 0" :
                               pos === "bottom-left" ? "0 0 0 4px" : "0 0 4px 0",
@@ -127,9 +140,9 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
 
           {/* Garis pemisah */}
           <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="h-px flex-1" style={{ background: "rgba(74,144,217,0.2)" }} />
-            <span className="text-xs" style={{ color: "#4A90D9" }}>✦</span>
-            <div className="h-px flex-1" style={{ background: "rgba(74,144,217,0.2)" }} />
+            <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary),0.2)" }} />
+            <span className="text-xs" style={{ color: "var(--color-primary)" }}>✦</span>
+            <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary),0.2)" }} />
           </div>
 
           {/* Tulisan Latin */}
@@ -144,7 +157,7 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
               fontSize:      "clamp(0.95rem, 3vw, 1.2rem)",
               letterSpacing: "0.06em",
               lineHeight:    "1.9",
-              color:         isLight ? "#2C72C0" : "#7DB8E8",
+              color:         isLight ? "var(--color-primary-dark)" : "var(--color-primary-light)",
             }}
           >
             Baarakallaahu laka, wa baaraka &apos;alaika,<br />
@@ -153,9 +166,9 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
 
           {/* Garis pemisah */}
           <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="h-px flex-1" style={{ background: "rgba(74,144,217,0.2)" }} />
-            <span className="text-xs" style={{ color: "#4A90D9" }}>✦</span>
-            <div className="h-px flex-1" style={{ background: "rgba(74,144,217,0.2)" }} />
+            <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary),0.2)" }} />
+            <span className="text-xs" style={{ color: "var(--color-primary)" }}>✦</span>
+            <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary),0.2)" }} />
           </div>
 
           {/* Terjemahan */}
@@ -195,3 +208,6 @@ export default function DoaSection({ variant = "light" }: { variant?: SectionVar
     </section>
   );
 }
+
+
+

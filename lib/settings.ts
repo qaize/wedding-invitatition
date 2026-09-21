@@ -71,6 +71,10 @@ export interface WeddingSettings {
   gift_show_address:     boolean;        // tampilkan bagian alamat
   // Font & Tampilan
   font_family:           string;         // key font, mis. "dancing-script"
+  color_theme:           string;         // key tema, mis. "blue" | "burgundy" | "maroon" | "black" | "grey"
+  ornament_style:        string;         // "minimal" | "classic" | "blooming" | "petals"
+  petal_intensity:       string;         // "none" | "light" | "medium" | "heavy"
+  section_ornament:      string;         // "none" | "corner" | "full"
   // Hashtag pernikahan
   wedding_hashtag:       string;         // mis. "#BanaMona"
   // Visibilitas Section
@@ -84,6 +88,7 @@ export interface WeddingSettings {
 // Pilihan font undangan terbaik
 // ──────────────────────────────────────────────
 export { FONT_OPTIONS, type FontKey } from "./font-options";
+export { THEME_OPTIONS, type ThemeKey, getThemeByKey } from "./theme-options";
 
 const DEFAULTS: Omit<WeddingSettings,
   "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
@@ -158,6 +163,12 @@ const DEFAULTS: Omit<WeddingSettings,
   gift_show_address: "1",
   // Font default
   font_family:       "dancing-script",
+  // Tema warna default
+  color_theme:       "blue",
+  // Ornamen & animasi default
+  ornament_style:    "classic",
+  petal_intensity:   "medium",
+  section_ornament:  "corner",
   // Hashtag pernikahan
   wedding_hashtag:   "#BanaMona",
   // Visibilitas section — semua tampil by default
@@ -230,6 +241,10 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     gift_show_bank:        get("gift_show_bank") !== "0",
     gift_show_address:     get("gift_show_address") !== "0",
     font_family:           get("font_family") || "dancing-script",
+    color_theme:           get("color_theme") || "blue",
+    ornament_style:        get("ornament_style") || "classic",
+    petal_intensity:       get("petal_intensity") || "medium",
+    section_ornament:      get("section_ornament") || "corner",
     wedding_hashtag:       get("wedding_hashtag") || "#BanaMona",
     show_section_kisah:    get("show_section_kisah") !== "0",
     show_section_galeri:   get("show_section_galeri") !== "0",

@@ -11,6 +11,8 @@ import "yet-another-react-lightbox/styles.css";
 import { FaExpand, FaImages, FaSpinner } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 interface Photo {
   id: number;
@@ -47,6 +49,7 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
   const [photoIndex, setPhotoIndex] = useState(0);
   const [visible, setVisible]       = useState(true);
   const c = SECTION_COLORS[variant];
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
 
   useEffect(() => {
     // Cek flag visibilitas dari settings
@@ -55,6 +58,10 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
       .then((data) => {
         const s: Record<string, string> = data.settings ?? {};
         setVisible(s.show_section_galeri !== "0");
+      
+        // Baca section_ornament
+        const s2 = data.settings ?? {};
+        setSectionOrnamentKey(s2.section_ornament || "corner");
       })
       .catch(() => {});
   }, []);
@@ -86,12 +93,13 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-blue-400/10 blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-blue-300/10 blur-3xl" />
+        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary-light),0.10)" }} />
         <div className="absolute inset-0 opacity-[0.04]"
-          style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+          style={{ backgroundImage: "radial-gradient(circle, var(--color-primary) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-5xl mx-auto">
@@ -122,7 +130,7 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
         {/* Loading state */}
         {loading ? (
           <div className="flex justify-center py-16">
-            <FaSpinner className="animate-spin text-3xl" style={{ color: "#4A90D9" }} />
+            <FaSpinner className="animate-spin text-3xl" style={{ color: "var(--color-primary)" }} />
           </div>
         ) : (
           <motion.div
@@ -143,8 +151,8 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
                   className="group relative overflow-hidden cursor-pointer rounded-xl"
                   style={{
                     gridRow:   isTall ? "span 2" : "span 1",
-                    border:    "1px solid rgba(74,144,217,0.2)",
-                    boxShadow: "0 2px 16px rgba(26,58,92,0.08)",
+                    border:    "1px solid rgba(var(--rgb-primary),0.2)",
+                    boxShadow: "0 2px 16px rgba(var(--rgb-dark-mid),0.08)",
                   }}
                 >
                   <Image
@@ -156,7 +164,7 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
                   />
 
                   {/* Overlay hover — navy/biru */}
-                  <div className="absolute inset-0 transition-all duration-300 flex flex-col items-center justify-center gap-2 bg-transparent group-hover:bg-[rgba(15,35,64,0.55)]">
+                  <div className="absolute inset-0 transition-all duration-300 flex flex-col items-center justify-center gap-2 bg-transparent group-hover:bg-[rgba(var(--rgb-dark),0.55)]">
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center gap-1">
                       <FaExpand className="text-xl drop-shadow-lg" style={{ color: "#93C5FD" }} />
                       {photo.caption && (
@@ -168,7 +176,7 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
                   </div>
 
                   {/* Border hover biru */}
-                  <div className="absolute inset-0 rounded-xl border-2 border-transparent transition-all duration-300 pointer-events-none group-hover:border-[rgba(74,144,217,0.6)]" />
+                  <div className="absolute inset-0 rounded-xl border-2 border-transparent transition-all duration-300 pointer-events-none group-hover:border-[rgba(var(--rgb-primary),0.6)]" />
                 </motion.div>
               );
             })}
@@ -189,3 +197,7 @@ export default function GallerySection({ variant = "dark" }: { variant?: Section
     </section>
   );
 }
+
+
+
+

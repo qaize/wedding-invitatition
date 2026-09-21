@@ -100,6 +100,10 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "love_story", "bank_accounts",
   "gift_recipient", "gift_address", "gift_show_bank", "gift_show_address",
   "font_family",
+  "color_theme",
+  "ornament_style",
+  "petal_intensity",
+  "section_ornament",
   "wedding_hashtag",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
 ]);
@@ -117,7 +121,8 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
   resepsi_time: 50,      resepsi_venue: 200,    resepsi_address: 300, resepsi_maps_url: 500,
   love_story: 8000,      bank_accounts: 2000,
   gift_recipient: 150,   gift_address: 300,
-  font_family: 80,       wedding_hashtag: 80,
+  font_family: 80,       color_theme: 20,       ornament_style: 20,
+  petal_intensity: 20,   section_ornament: 20,  wedding_hashtag: 80,
 };
 
 const BOOLEAN_KEYS = new Set([

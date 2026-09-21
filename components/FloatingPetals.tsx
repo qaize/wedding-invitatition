@@ -63,23 +63,24 @@ interface FloatingPetalsProps {
   className?: string;
 }
 
-// Palet default — biru elegan
+// Palet default — menggunakan CSS variables tema agar warna mengikuti tema yang dipilih
+// Catatan: FloatingPetals dirender client-side setelah ThemeProvider inject vars
 const DEFAULT_COLORS = [
-  "rgba(125,184,232,0.45)",
-  "rgba(184,217,240,0.40)",
-  "rgba(74,144,217,0.35)",
+  "rgba(var(--rgb-primary-light),0.45)",
+  "rgba(var(--rgb-primary-light),0.40)",
+  "rgba(var(--rgb-primary),0.35)",
   "rgba(255,255,255,0.30)",
-  "rgba(147,197,253,0.38)",
+  "rgba(var(--rgb-primary-light),0.38)",
 ];
 
 // Palet cover — lebih terang & opaque untuk efek ramai
 const COVER_COLORS = [
-  "rgba(125,184,232,0.70)",
-  "rgba(184,217,240,0.65)",
-  "rgba(74,144,217,0.60)",
+  "rgba(var(--rgb-primary-light),0.70)",
+  "rgba(var(--rgb-primary-light),0.65)",
+  "rgba(var(--rgb-primary),0.60)",
   "rgba(255,255,255,0.55)",
-  "rgba(147,197,253,0.68)",
-  "rgba(190,230,255,0.60)",
+  "rgba(var(--rgb-primary-light),0.68)",
+  "rgba(var(--rgb-primary-light),0.60)",
 ];
 
 export default function FloatingPetals({

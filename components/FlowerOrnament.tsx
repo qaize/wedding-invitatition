@@ -31,14 +31,14 @@ export default function FlowerOrnament({
   const sizes = { sm: 60, md: 100, lg: 150 };
   const px = sizes[size];
 
-  // Palet biru — nama variant dipertahankan untuk backward-compat,
-  // tetapi nilainya sudah dipetakan ke tema Soft Blue Elegance.
+  // Palet warna — semua variant dipetakan ke CSS variables tema
+  // sehingga ornamen selalu selaras dengan warna yang dipilih admin.
   const colors = {
-    gold:     { primary: "#7DB8E8", secondary: "#B8D9F0", accent: "#4A90D9" },
-    burgundy: { primary: "#1A3A5C", secondary: "#2C5282", accent: "#0F2340" },
-    white:    { primary: "#FFFFFF", secondary: "#E8F4FD", accent: "#B8D9F0" },
-    blue:     { primary: "#7DB8E8", secondary: "#B8D9F0", accent: "#4A90D9" },
-    navy:     { primary: "#2C5282", secondary: "#1A3A5C", accent: "#0F2340" },
+    gold:     { primary: "var(--color-primary-light)", secondary: "var(--color-soft-mid)",   accent: "var(--color-primary)" },
+    burgundy: { primary: "var(--color-dark-mid)",      secondary: "var(--color-dark-light)", accent: "var(--color-dark)"    },
+    white:    { primary: "#FFFFFF",                    secondary: "var(--color-soft-mid)",   accent: "var(--color-primary-light)" },
+    blue:     { primary: "var(--color-primary-light)", secondary: "var(--color-soft-mid)",   accent: "var(--color-primary)" },
+    navy:     { primary: "var(--color-dark-light)",    secondary: "var(--color-dark-mid)",   accent: "var(--color-dark)"    },
   };
   const c = colors[variant] ?? colors.gold;
 

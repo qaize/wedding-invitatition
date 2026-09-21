@@ -13,6 +13,8 @@ import FlowerOrnament from "./FlowerOrnament";
 import ScrollReveal, { ScrollRevealItem } from "./ScrollReveal";
 import type { WeddingSettings } from "@/lib/settings";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 const PLACEHOLDER_BRIDE = "https://picsum.photos/seed/mona/400/400";
 const PLACEHOLDER_GROOM  = "https://picsum.photos/seed/bana/400/400";
@@ -92,12 +94,12 @@ function ProfileCard({
         <div
           className="p-1 rounded-full"
           style={{
-            border:    "2px solid rgba(74,144,217,0.6)",
-            boxShadow: "0 0 0 6px rgba(74,144,217,0.12), 0 8px 32px rgba(26,58,92,0.18)",
+            border:    "2px solid rgba(var(--rgb-primary),0.6)",
+            boxShadow: "0 0 0 6px rgba(var(--rgb-primary),0.12), 0 8px 32px rgba(var(--rgb-dark-mid),0.18)",
           }}
         >
-          <div className="rounded-full" style={{ border: "1px solid rgba(74,144,217,0.3)" }}>
-            <div className="relative w-56 h-56 sm:w-64 sm:h-64 overflow-hidden bg-blue-50 rounded-full">
+          <div className="rounded-full" style={{ border: "1px solid rgba(var(--rgb-primary),0.3)" }}>
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64 overflow-hidden rounded-full" style={{ background: "var(--color-soft-mid)" }}>
               <Image
                 src={imgSrc}
                 alt={`Foto ${nickname}`}
@@ -167,12 +169,18 @@ function ProfileCard({
 
 export default function BrideGroomSection({ variant = "light" }: { variant?: SectionVariant }) {
   const [settings, setSettings] = useState<WeddingSettings | null>(null);
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
   const c = SECTION_COLORS[variant];
 
   useEffect(() => {
     fetch("/api/settings")
       .then((r) => r.json())
-      .then((data) => setSettings(data.settings ? mapSettings(data.settings) : null))
+      .then((data) => {
+      if (data.settings) {
+        setSettings(mapSettings(data.settings));
+        setSectionOrnamentKey(data.settings.section_ornament || "corner");
+      }
+    })
       .catch(() => {});
   }, []);
 
@@ -185,6 +193,7 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       <FlowerOrnament position="top-left"     size="lg" variant="blue" />
       <FlowerOrnament position="bottom-right" size="lg" variant="blue" />
       <FlowerOrnament position="top-right"    size="sm" variant="navy" />
@@ -328,6 +337,10 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     gift_show_bank:        raw.gift_show_bank          !== "0",
     gift_show_address:     raw.gift_show_address       !== "0",
     font_family:           raw.font_family             ?? "dancing-script",
+    color_theme:           raw.color_theme             ?? "blue",
+    ornament_style:        raw.ornament_style          ?? "classic",
+    petal_intensity:       raw.petal_intensity         ?? "medium",
+    section_ornament:      raw.section_ornament        ?? "corner",
     wedding_hashtag:       raw.wedding_hashtag         ?? "#BanaMona",
     show_section_kisah:    raw.show_section_kisah      !== "0",
     show_section_galeri:   raw.show_section_galeri     !== "0",
@@ -335,3 +348,6 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     show_section_rsvp:     raw.show_section_rsvp       !== "0",
   };
 }
+
+
+

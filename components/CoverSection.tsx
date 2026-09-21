@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import FlowerOrnament from "./FlowerOrnament";
 import BloomingFlowers from "./BloomingFlowers";
 import FloatingPetals from "./FloatingPetals";
+import { getOrnamentStyle } from "@/lib/template-options";
 
 interface CoverSectionProps {
   onOpen: () => void; // dipanggil saat tamu klik "Buka Undangan"
@@ -23,6 +24,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
   const [brideNick,  setBrideNick]  = useState("Mona");
   const [groomNick,  setGroomNick]  = useState("Bana");
   const [weddingDate, setWeddingDate] = useState("Jum'at, 11 Desember 2026");
+  const [ornamentKey, setOrnamentKey] = useState("classic");
 
   useEffect(() => {
     const to = searchParams.get("to");
@@ -37,9 +39,12 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
         if (s.bride_nickname) setBrideNick(s.bride_nickname);
         if (s.groom_nickname) setGroomNick(s.groom_nickname);
         if (s.wedding_day && s.wedding_date) setWeddingDate(`${s.wedding_day}, ${s.wedding_date}`);
+        if (s.ornament_style) setOrnamentKey(s.ornament_style);
       })
       .catch(() => {});
   }, []);
+
+  const ornamentCfg = getOrnamentStyle(ornamentKey);
 
   const handleOpen = () => {
     setVisible(false);
@@ -56,24 +61,30 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
           transition={{ duration: 0.8, ease: "easeInOut" }}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
           style={{
-            background: "linear-gradient(160deg, #0F2340 0%, #1A3A5C 55%, #2C5282 100%)",
+            background: "var(--gradient-dark)",
           }}
         >
           {/* Ornamen latar — lingkaran biru blur */}
-          <div className="absolute top-[-80px] left-[-80px] w-72 h-72 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
-          <div className="absolute bottom-[-60px] right-[-60px] w-80 h-80 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
+          <div className="absolute top-[-80px] left-[-80px] w-72 h-72 rounded-full blur-3xl pointer-events-none" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
+          <div className="absolute bottom-[-60px] right-[-60px] w-80 h-80 rounded-full blur-3xl pointer-events-none" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
 
-          {/* Bunga mekar + berputar di background cover */}
-          <BloomingFlowers count={12} />
+          {/* Bunga mekar + berputar di background cover — sesuai ornament_style */}
+          {ornamentCfg.showBloomingFlowers && (
+            <BloomingFlowers count={ornamentCfg.bloomingCount} />
+          )}
 
-          {/* Kelopak jatuh — sama seperti di konten */}
+          {/* Kelopak jatuh di cover */}
           <FloatingPetals count={20} mode="absolute" />
 
-          {/* Ornamen bunga SVG di 4 sudut */}
-          <FlowerOrnament position="top-left"     size="lg" variant="gold"    animate={false} />
-          <FlowerOrnament position="top-right"    size="lg" variant="gold"    animate={false} />
-          <FlowerOrnament position="bottom-left"  size="lg" variant="gold"    animate={false} />
-          <FlowerOrnament position="bottom-right" size="lg" variant="gold"    animate={false} />
+          {/* Ornamen bunga SVG di 4 sudut — sesuai ornament_style */}
+          {ornamentCfg.showFlowerOrnament && (
+            <>
+              <FlowerOrnament position="top-left"     size="lg" variant="gold"    animate={false} />
+              <FlowerOrnament position="top-right"    size="lg" variant="gold"    animate={false} />
+              <FlowerOrnament position="bottom-left"  size="lg" variant="gold"    animate={false} />
+              <FlowerOrnament position="bottom-right" size="lg" variant="gold"    animate={false} />
+            </>
+          )}
 
           {/* Border ornamen tengah */}
           <motion.div
@@ -82,25 +93,25 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
             transition={{ delay: 0.2, duration: 1.2, ease: "easeOut" }}
             className="relative flex flex-col items-center px-8 py-10 mx-6"
             style={{
-              border: "1px solid rgba(74,144,217,0.4)",
-              boxShadow: "0 0 60px rgba(74,144,217,0.15), inset 0 0 40px rgba(15,35,64,0.3)",
+              border: "1px solid var(--color-glow)",
+              boxShadow: "0 0 60px var(--color-glow-soft), inset 0 0 40px rgba(var(--rgb-dark),0.3)",
               borderRadius: "16px",
               maxWidth: "420px",
               width: "100%",
             }}
           >
             {/* Sudut dekorasi box */}
-            <span className="absolute -top-2 -left-2 text-blue-300 text-lg">✦</span>
-            <span className="absolute -top-2 -right-2 text-blue-300 text-lg">✦</span>
-            <span className="absolute -bottom-2 -left-2 text-blue-300 text-lg">✦</span>
-            <span className="absolute -bottom-2 -right-2 text-blue-300 text-lg">✦</span>
+            <span className="absolute -top-2 -left-2 text-lg" style={{ color: "var(--color-primary-light)" }}>✦</span>
+            <span className="absolute -top-2 -right-2 text-lg" style={{ color: "var(--color-primary-light)" }}>✦</span>
+            <span className="absolute -bottom-2 -left-2 text-lg" style={{ color: "var(--color-primary-light)" }}>✦</span>
+            <span className="absolute -bottom-2 -right-2 text-lg" style={{ color: "var(--color-primary-light)" }}>✦</span>
 
             {/* Bismillah */}
             <motion.p
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.8 }}
-              className="text-blue-300/80 text-sm font-sans tracking-[0.25em] uppercase mb-4"
+              className="text-sm font-sans tracking-[0.25em] uppercase mb-4" style={{ color: "rgba(var(--rgb-primary-light),0.80)" }}
             >
               بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ
             </motion.p>
@@ -110,7 +121,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 0.7, duration: 0.8 }}
-              className="w-24 h-px bg-blue-400/60 mb-6"
+              className="w-24 h-px mb-6" style={{ background: "rgba(var(--rgb-primary),0.60)" }}
             />
 
             {/* "The Wedding Of" */}
@@ -118,7 +129,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8, duration: 0.8 }}
-              className="font-sans text-blue-100/70 text-xs tracking-[0.35em] uppercase mb-3"
+              className="font-sans text-xs tracking-[0.35em] uppercase mb-3" style={{ color: "rgba(var(--rgb-primary-light),0.70)" }}
             >
               The Wedding Of
             </motion.p>
@@ -128,8 +139,8 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.0, duration: 1 }}
-              className="font-script text-blue-300 leading-tight text-center"
-              style={{ fontSize: "clamp(3rem, 12vw, 5rem)" }}
+              className="font-script leading-tight text-center"
+              style={{ color: "var(--color-primary-light)", fontSize: "clamp(3rem, 12vw, 5rem)" }}
             >
               {brideNick}
             </motion.h1>
@@ -138,7 +149,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.3, duration: 0.8 }}
-              className="font-serif text-blue-100/60 text-lg my-1 tracking-widest"
+              className="font-serif text-lg my-1 tracking-widest" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}
             >
               &amp;
             </motion.p>
@@ -147,8 +158,8 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.4, duration: 1 }}
-              className="font-script text-blue-300 leading-tight text-center"
-              style={{ fontSize: "clamp(3rem, 12vw, 5rem)" }}
+              className="font-script leading-tight text-center"
+              style={{ color: "var(--color-primary-light)", fontSize: "clamp(3rem, 12vw, 5rem)" }}
             >
               {groomNick}
             </motion.h1>
@@ -158,7 +169,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 1.6, duration: 0.8 }}
-              className="w-24 h-px bg-blue-400/60 mt-5 mb-5"
+              className="w-24 h-px mt-5 mb-5" style={{ background: "rgba(var(--rgb-primary),0.60)" }}
             />
 
             {/* Tanggal */}
@@ -166,7 +177,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.7, duration: 0.8 }}
-              className="font-sans text-blue-100/60 text-xs tracking-[0.25em] uppercase text-center"
+              className="font-sans text-xs tracking-[0.25em] uppercase text-center" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}
             >
               {weddingDate}
             </motion.p>
@@ -180,13 +191,13 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               transition={{ delay: 1.8, duration: 0.8 }}
               className="mt-8 px-8 text-center max-w-sm"
             >
-              <p className="font-sans text-blue-100/50 text-xs tracking-widest uppercase mb-1">
+              <p className="font-sans text-xs tracking-widest uppercase mb-1" style={{ color: "rgba(var(--rgb-primary-light),0.50)" }}>
                 Kepada Yth.
               </p>
-              <p className="font-serif text-blue-300 text-lg leading-snug">
+              <p className="font-serif text-lg leading-snug" style={{ color: "var(--color-primary-light)" }}>
                 Bapak / Ibu / Saudara/i
               </p>
-              <p className="font-heading text-blue-200 text-xl font-semibold mt-1">
+              <p className="font-heading text-xl font-semibold mt-1" style={{ color: "color-mix(in srgb, var(--color-primary-light) 70%, white)" }}>
                 {guestName}
               </p>
             </motion.div>
@@ -197,19 +208,19 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 2.0, duration: 0.8 }}
-            whileHover={{ scale: 1.05, boxShadow: "0 8px 30px rgba(74,144,217,0.5)" }}
+            whileHover={{ scale: 1.05, boxShadow: "0 8px 30px rgba(var(--rgb-primary),0.5)" }}
             whileTap={{ scale: 0.97 }}
             onClick={handleOpen}
             className="mt-10 px-10 py-3 font-sans text-sm tracking-[0.2em] uppercase transition-all duration-300"
             style={{
-              background: "linear-gradient(135deg, #4A90D9 0%, #7DB8E8 50%, #4A90D9 100%)",
+              background: "var(--gradient-primary)",
               color: "white",
               border: "none",
               borderRadius: "99px",
               fontWeight: 600,
               letterSpacing: "0.2em",
               cursor: "pointer",
-              boxShadow: "0 4px 20px rgba(74,144,217,0.35)",
+              boxShadow: "0 4px 20px var(--color-glow)",
             }}
           >
             ✦ Buka Undangan ✦
@@ -225,7 +236,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
             <motion.div
               animate={{ y: [0, 8, 0] }}
               transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-              className="text-blue-300/40 text-xl"
+              className="text-xl" style={{ color: "rgba(var(--rgb-primary-light),0.40)" }}
             >
               ❧
             </motion.div>
@@ -235,3 +246,4 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
     </AnimatePresence>
   );
 }
+

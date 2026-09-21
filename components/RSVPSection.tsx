@@ -12,6 +12,8 @@ import type { Wish } from "@/lib/db";
 import FlowerOrnament from "./FlowerOrnament";
 import ScrollReveal from "./ScrollReveal";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 // ──────────────────────────────────────────────
 // Komponen: Kartu satu ucapan
@@ -40,21 +42,21 @@ function WishCard({ wish }: { wish: Wish }) {
       className="relative p-5 mb-3 last:mb-0 rounded-2xl overflow-hidden"
       style={{
         background: "white",
-        border: "1px solid rgba(74,144,217,0.15)",
-        borderLeft: "4px solid #4A90D9",
-        boxShadow: "0 4px 24px rgba(26,58,92,0.08)",
+        border: "1px solid rgba(var(--rgb-primary),0.15)",
+        borderLeft: "4px solid var(--color-primary)",
+        boxShadow: "0 4px 24px rgba(var(--rgb-dark-mid),0.08)",
       }}
     >
       <div className="flex items-start gap-3">
         <div
           className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-sm font-heading font-bold text-white"
-          style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)" }}
+          style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-dark-light))" }}
         >
           {wish.name.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="font-heading font-semibold text-sm" style={{ color: "#1A3A5C" }}>
+            <span className="font-heading font-semibold text-sm" style={{ color: "var(--color-dark-mid)" }}>
               {wish.name}
             </span>
             <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-sans border ${config.bg}`}>
@@ -91,6 +93,7 @@ const GUEST_LIMIT = 10;
 export default function RSVPSection({ variant = "light" }: { variant?: SectionVariant }) {
   const searchParams = useSearchParams();
   const c = SECTION_COLORS[variant];
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
   const [form, setForm]         = useState<FormState>(EMPTY_FORM);
   const [wishes, setWishes]     = useState<Wish[]>([]);
   const [loading, setLoading]   = useState(false);
@@ -114,6 +117,10 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
       .then((data) => {
         const s: Record<string, string> = data.settings ?? {};
         setVisible(s.show_section_rsvp !== "0");
+      
+        // Baca section_ornament
+        const s2 = data.settings ?? {};
+        setSectionOrnamentKey(s2.section_ornament || "corner");
       })
       .catch(() => {});
   }, []);
@@ -185,6 +192,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       <FlowerOrnament position="top-left"     size="md" variant="gold" />
       <FlowerOrnament position="bottom-right" size="md" variant="gold" />
 
@@ -217,17 +225,17 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
           className="relative p-6 sm:p-8 mb-10 rounded-3xl"
           style={{
             background:  "white",
-            border:      "1px solid rgba(74,144,217,0.15)",
-            boxShadow:   "0 4px 24px rgba(26,58,92,0.08)",
+            border:      "1px solid rgba(var(--rgb-primary),0.15)",
+            boxShadow:   "0 4px 24px rgba(var(--rgb-dark-mid),0.08)",
           }}
         >
           {/* Sudut dekorasi */}
-          <span className="absolute top-3 left-4 text-blue-300/60 text-base select-none pointer-events-none">✦</span>
-          <span className="absolute top-3 right-4 text-blue-300/60 text-base select-none pointer-events-none">✦</span>
-          <span className="absolute bottom-3 left-4 text-blue-300/60 text-base select-none pointer-events-none">✦</span>
-          <span className="absolute bottom-3 right-4 text-blue-300/60 text-base select-none pointer-events-none">✦</span>
+          <span className="absolute top-3 left-4 text-base select-none pointer-events-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+          <span className="absolute top-3 right-4 text-base select-none pointer-events-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+          <span className="absolute bottom-3 left-4 text-base select-none pointer-events-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+          <span className="absolute bottom-3 right-4 text-base select-none pointer-events-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
 
-          <h3 className="font-heading font-semibold text-lg text-center mb-6" style={{ color: "#1A3A5C" }}>
+          <h3 className="font-heading font-semibold text-lg text-center mb-6" style={{ color: "var(--color-dark-mid)" }}>
             Kirim Ucapan &amp; Konfirmasi
           </h3>
 
@@ -235,7 +243,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
             {/* Nama */}
             <div>
               <label htmlFor="rsvp-name" className="block font-sans text-xs tracking-widest uppercase text-slate-500 mb-1.5">
-                Nama Lengkap <span className="text-blue-500">*</span>
+                Nama Lengkap <span style={{ color: "var(--color-primary)" }}>*</span>
               </label>
               <input
                 id="rsvp-name"
@@ -246,16 +254,16 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                 maxLength={150}
                 required
                 className="w-full px-4 py-3 font-sans text-sm text-slate-700 bg-white transition-colors duration-200 focus:outline-none"
-                style={{ border: "1px solid rgba(74,144,217,0.25)", borderRadius: "12px" }}
-                onFocus={(e) => { e.target.style.borderColor = "#4A90D9"; e.target.style.boxShadow = "0 0 0 3px rgba(74,144,217,0.15)"; }}
-                onBlur={(e)  => { e.target.style.borderColor = "rgba(74,144,217,0.25)"; e.target.style.boxShadow = "none"; }}
+                style={{ border: "1px solid rgba(var(--rgb-primary),0.25)", borderRadius: "12px" }}
+                onFocus={(e) => { e.target.style.borderColor = "var(--color-primary)"; e.target.style.boxShadow = "0 0 0 3px rgba(var(--rgb-primary),0.15)"; }}
+                onBlur={(e)  => { e.target.style.borderColor = "rgba(var(--rgb-primary),0.25)"; e.target.style.boxShadow = "none"; }}
               />
             </div>
 
             {/* Konfirmasi kehadiran */}
             <div>
               <p className="font-sans text-xs tracking-widest uppercase text-slate-500 mb-2">
-                Konfirmasi Kehadiran <span className="text-blue-500">*</span>
+                Konfirmasi Kehadiran <span style={{ color: "var(--color-primary)" }}>*</span>
               </p>
               <div className="space-y-2">
                 {attendanceOptions.map((opt) => {
@@ -265,8 +273,8 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                       key={opt.value}
                       className="flex items-center gap-3 p-3 cursor-pointer transition-all duration-200 rounded-xl select-none"
                       style={{
-                        border:     `1px solid ${isSelected ? "rgba(74,144,217,0.6)" : "rgba(74,144,217,0.15)"}`,
-                        background: isSelected ? "rgba(74,144,217,0.06)" : "transparent",
+                        border:     `1px solid ${isSelected ? "rgba(var(--rgb-primary),0.6)" : "rgba(var(--rgb-primary),0.15)"}`,
+                        background: isSelected ? "rgba(var(--rgb-primary),0.06)" : "transparent",
                       }}
                     >
                       <input
@@ -286,8 +294,8 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                       <span
                         className="flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors duration-150"
                         style={{
-                          borderColor: isSelected ? "#4A90D9" : "#cbd5e1",
-                          background:  isSelected ? "#4A90D9" : "white",
+                          borderColor: isSelected ? "var(--color-primary)" : "#cbd5e1",
+                          background:  isSelected ? "var(--color-primary)" : "white",
                         }}
                       >
                         {isSelected && <span className="w-2 h-2 rounded-full bg-white block" />}
@@ -305,7 +313,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
             {form.attendance === "hadir" && (
               <div>
                 <p className="font-sans text-xs tracking-widest uppercase text-slate-500 mb-2">
-                  Jumlah Tamu yang Hadir <span className="text-blue-500">*</span>
+                  Jumlah Tamu yang Hadir <span style={{ color: "var(--color-primary)" }}>*</span>
                 </p>
                 <div className="flex items-center gap-4">
                   <button
@@ -313,12 +321,12 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                     onClick={() => setForm((f) => ({ ...f, guest_count: Math.max(1, f.guest_count - 1) }))}
                     disabled={form.guest_count <= 1}
                     className="w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center transition-all duration-150 active:scale-90 disabled:opacity-30"
-                    style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}
+                    style={{ background: "rgba(var(--rgb-primary),0.1)", color: "var(--color-dark-mid)", border: "1px solid rgba(var(--rgb-primary),0.3)" }}
                     aria-label="Kurangi tamu"
                   >
                     −
                   </button>
-                  <span className="font-heading font-bold text-2xl w-8 text-center" style={{ color: "#1A3A5C" }}>
+                  <span className="font-heading font-bold text-2xl w-8 text-center" style={{ color: "var(--color-dark-mid)" }}>
                     {form.guest_count}
                   </span>
                   <button
@@ -326,7 +334,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                     onClick={() => setForm((f) => ({ ...f, guest_count: f.guest_count >= GUEST_LIMIT ? f.guest_count : f.guest_count + 1 }))}
                     disabled={form.guest_count >= GUEST_LIMIT}
                     className="w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center transition-all duration-150 active:scale-90 disabled:opacity-30"
-                    style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}
+                    style={{ background: "rgba(var(--rgb-primary),0.1)", color: "var(--color-dark-mid)", border: "1px solid rgba(var(--rgb-primary),0.3)" }}
                     aria-label="Tambah tamu"
                   >
                     +
@@ -339,7 +347,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
             {/* Pesan ucapan */}
             <div>
               <label htmlFor="rsvp-message" className="block font-sans text-xs tracking-widest uppercase text-slate-500 mb-1.5">
-                Ucapan & Doa <span className="text-blue-500">*</span>
+                Ucapan & Doa <span style={{ color: "var(--color-primary)" }}>*</span>
               </label>
 
               {/* Quick chat — pilihan ucapan cepat */}
@@ -361,10 +369,10 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                     className="px-3 py-1.5 font-sans text-xs rounded-full transition-all duration-150 active:scale-95 hover:shadow-sm"
                     style={{
                       background: form.message === text
-                        ? "rgba(74,144,217,0.15)"
-                        : "rgba(74,144,217,0.06)",
-                      border: `1px solid ${form.message === text ? "rgba(74,144,217,0.5)" : "rgba(74,144,217,0.2)"}`,
-                      color: "#1A3A5C",
+                        ? "rgba(var(--rgb-primary),0.15)"
+                        : "rgba(var(--rgb-primary),0.06)",
+                      border: `1px solid ${form.message === text ? "rgba(var(--rgb-primary),0.5)" : "rgba(var(--rgb-primary),0.2)"}`,
+                      color: "var(--color-dark-mid)",
                     }}
                   >
                     {label}
@@ -381,9 +389,9 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                 maxLength={1000}
                 required
                 className="w-full px-4 py-3 font-sans text-sm text-slate-700 bg-white resize-none transition-colors duration-200 focus:outline-none"
-                style={{ border: "1px solid rgba(74,144,217,0.25)", borderRadius: "12px" }}
-                onFocus={(e) => { e.target.style.borderColor = "#4A90D9"; e.target.style.boxShadow = "0 0 0 3px rgba(74,144,217,0.15)"; }}
-                onBlur={(e)  => { e.target.style.borderColor = "rgba(74,144,217,0.25)"; e.target.style.boxShadow = "none"; }}
+                style={{ border: "1px solid rgba(var(--rgb-primary),0.25)", borderRadius: "12px" }}
+                onFocus={(e) => { e.target.style.borderColor = "var(--color-primary)"; e.target.style.boxShadow = "0 0 0 3px rgba(var(--rgb-primary),0.15)"; }}
+                onBlur={(e)  => { e.target.style.borderColor = "rgba(var(--rgb-primary),0.25)"; e.target.style.boxShadow = "none"; }}
               />
               <p className="font-sans text-slate-400 text-xs mt-1 text-right">{form.message.length}/1000</p>
             </div>
@@ -421,9 +429,9 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
               disabled={loading}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-full font-sans text-sm font-semibold tracking-[0.15em] uppercase transition-all duration-200 disabled:opacity-60 active:scale-95"
               style={{
-                background: loading ? "rgba(74,144,217,0.6)" : "linear-gradient(135deg, #4A90D9 0%, #2C5282 100%)",
+                background: loading ? "rgba(var(--rgb-primary),0.6)" : "linear-gradient(135deg, var(--color-primary) 0%, var(--color-dark-light) 100%)",
                 color: "#FFFFFF",
-                boxShadow: loading ? "none" : "0 4px 20px rgba(74,144,217,0.35)",
+                boxShadow: loading ? "none" : "0 4px 20px rgba(var(--rgb-primary),0.35)",
               }}
             >
               {loading
@@ -437,16 +445,16 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
         {/* ── Daftar Ucapan ── */}
         <ScrollReveal direction="up" delay={0.15} duration={0.8} amount={0.1}>
           <div className="flex items-center gap-3 mb-5">
-            <div className="h-px flex-1 bg-blue-300/40" />
-            <h3 className="font-heading font-semibold text-base text-center whitespace-nowrap" style={{ color: "#1A3A5C" }}>
+            <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
+            <h3 className="font-heading font-semibold text-base text-center whitespace-nowrap" style={{ color: "var(--color-dark-mid)" }}>
               Ucapan dari Tamu
             </h3>
-            <div className="h-px flex-1 bg-blue-300/40" />
+            <div className="h-px flex-1" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
           </div>
 
           {fetching ? (
             <div className="flex justify-center py-10">
-              <FaSpinner className="animate-spin text-2xl" style={{ color: "#4A90D9" }} />
+              <FaSpinner className="animate-spin text-2xl" style={{ color: "var(--color-primary)" }} />
             </div>
           ) : wishes.length === 0 ? (
             <p className="font-sans text-slate-400 text-sm text-center py-8 italic">
@@ -455,7 +463,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
           ) : (
             <div
               className="overflow-y-auto pr-2"
-              style={{ maxHeight: "480px", scrollbarWidth: "thin", scrollbarColor: "rgba(74,144,217,0.4) transparent" }}
+              style={{ maxHeight: "480px", scrollbarWidth: "thin", scrollbarColor: "rgba(var(--rgb-primary),0.4) transparent" }}
             >
               <div className="space-y-0">
                 {wishes.map((wish) => <WishCard key={wish.id} wish={wish} />)}
@@ -473,3 +481,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
     </section>
   );
 }
+
+
+
+

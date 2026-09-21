@@ -9,6 +9,8 @@ import { FaHeart } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
 import type { LoveStoryItem } from "@/lib/settings";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 const DEFAULT_STORY: LoveStoryItem[] = [
   { year: "2019", title: "Awal Pertemuan",    icon: "🌱", text: "Kami pertama kali bertemu di sebuah acara kampus di Padang. Sebuah percakapan singkat yang ternyata menjadi awal dari segalanya." },
@@ -21,6 +23,7 @@ export default function LoveStorySection({ variant = "light" }: { variant?: Sect
   const [story, setStory]   = useState<LoveStoryItem[]>(DEFAULT_STORY);
   const [visible, setVisible] = useState(true);
   const c = SECTION_COLORS[variant];
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
 
   useEffect(() => {
     fetch("/api/settings")
@@ -31,6 +34,10 @@ export default function LoveStorySection({ variant = "light" }: { variant?: Sect
         if (s.love_story) {
           try { setStory(JSON.parse(s.love_story)); } catch { /* pakai default */ }
         }
+      
+        // Baca section_ornament
+        const s2 = data.settings ?? {};
+        setSectionOrnamentKey(s2.section_ornament || "corner");
       })
       .catch(() => {});
   }, []);
@@ -43,9 +50,10 @@ export default function LoveStorySection({ variant = "light" }: { variant?: Sect
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#1A3A5C]/5 blur-3xl" />
-        <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-[#4A90D9]/10 blur-3xl" />
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-5 blur-3xl pointer-events-none" style={{ background: "var(--color-dark-mid)" }} />
+        <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full opacity-10 blur-3xl pointer-events-none" style={{ background: "var(--color-primary)" }} />
       </div>
 
       <div className="relative max-w-2xl mx-auto">
@@ -81,7 +89,7 @@ export default function LoveStorySection({ variant = "light" }: { variant?: Sect
               >
                 <div
                   className="absolute left-0 top-0 w-10 h-10 rounded-full flex items-center justify-center text-base"
-                  style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", border: "2px solid #B8D9F0", boxShadow: "0 2px 12px rgba(74,144,217,0.3)" }}
+                  style={{ background: "var(--gradient-primary)", border: "2px solid var(--color-primary-light)", boxShadow: "0 2px 12px var(--color-glow)" }}
                 >
                   <span>{item.icon}</span>
                 </div>
@@ -106,3 +114,6 @@ export default function LoveStorySection({ variant = "light" }: { variant?: Sect
     </section>
   );
 }
+
+
+

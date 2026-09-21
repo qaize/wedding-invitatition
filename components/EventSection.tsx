@@ -9,6 +9,8 @@ import { motion } from "framer-motion";
 import { FaMapMarkerAlt, FaCalendarPlus, FaClock, FaCalendarAlt } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 // ──────────────────────────────────────────────
 // Types
@@ -67,18 +69,18 @@ function RingsIcon({ size = 56 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       {/* Shadow / glow halus di bawah */}
-      <ellipse cx="32" cy="52" rx="18" ry="3" fill="#4A90D9" opacity="0.12" />
+      <ellipse cx="32" cy="52" rx="18" ry="3" fill="var(--color-primary)" opacity="0.12" />
 
       {/* ── Cincin kanan (dirender dulu = di belakang) ── */}
       {/* Band cincin kanan */}
-      <circle cx="38" cy="30" r="13" stroke="#4A90D9" strokeWidth="3.5" fill="none" />
+      <circle cx="38" cy="30" r="13" stroke="var(--color-primary)" strokeWidth="3.5" fill="none" />
       {/* Highlight band kanan */}
       <circle cx="38" cy="30" r="13" stroke="url(#ringShineR)" strokeWidth="1" fill="none" opacity="0.5" />
       {/* Batu permata kanan — diamond shape */}
-      <polygon points="38,10 41.5,14 38,17.5 34.5,14" fill="#4A90D9" opacity="0.9" />
+      <polygon points="38,10 41.5,14 38,17.5 34.5,14" fill="var(--color-primary)" opacity="0.9" />
       <polygon points="38,10 41.5,14 38,12.5" fill="white" opacity="0.35" />
       {/* Kilau kecil band kanan */}
-      <circle cx="48" cy="24" r="1.2" fill="#4A90D9" opacity="0.4" />
+      <circle cx="48" cy="24" r="1.2" fill="var(--color-primary)" opacity="0.4" />
 
       {/* Overlap mask — bagian cincin kiri yang lewat di depan cincin kanan */}
       {/* Dirender sebagai arc putih untuk efek interlock */}
@@ -87,18 +89,18 @@ function RingsIcon({ size = 56 }: { size?: number }) {
 
       {/* ── Cincin kiri (di depan) ── */}
       {/* Band cincin kiri */}
-      <circle cx="26" cy="30" r="13" stroke="#4A90D9" strokeWidth="3.5" fill="none" />
+      <circle cx="26" cy="30" r="13" stroke="var(--color-primary)" strokeWidth="3.5" fill="none" />
       {/* Highlight band kiri */}
       <circle cx="26" cy="30" r="13" stroke="url(#ringShineL)" strokeWidth="1" fill="none" opacity="0.5" />
       {/* Batu permata kiri — diamond shape */}
-      <polygon points="26,10 29.5,14 26,17.5 22.5,14" fill="#4A90D9" opacity="0.9" />
+      <polygon points="26,10 29.5,14 26,17.5 22.5,14" fill="var(--color-primary)" opacity="0.9" />
       <polygon points="26,10 29.5,14 26,12.5" fill="white" opacity="0.35" />
       {/* Kilau kecil band kiri */}
-      <circle cx="16" cy="24" r="1.2" fill="#4A90D9" opacity="0.4" />
+      <circle cx="16" cy="24" r="1.2" fill="var(--color-primary)" opacity="0.4" />
 
       {/* Titik sparkle kecil di atas */}
       <path d="M32 5 L32.5 7 L34 7.5 L32.5 8 L32 10 L31.5 8 L30 7.5 L31.5 7 Z"
-        fill="#4A90D9" opacity="0.5" />
+        fill="var(--color-primary)" opacity="0.5" />
 
       <defs>
         <linearGradient id="ringShineL" x1="0" y1="0" x2="1" y2="1">
@@ -119,49 +121,49 @@ function WalimahIcon({ size = 56 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       {/* Shadow bawah */}
-      <ellipse cx="32" cy="58" rx="16" ry="2.5" fill="#4A90D9" opacity="0.12" />
+      <ellipse cx="32" cy="58" rx="16" ry="2.5" fill="var(--color-primary)" opacity="0.12" />
 
       {/* ── Kubah masjid utama ── */}
       {/* Badan kubah */}
       <path d="M20 36 Q20 22 32 18 Q44 22 44 36 Z"
-        fill="#4A90D9" opacity="0.15" />
+        fill="var(--color-primary)" opacity="0.15" />
       <path d="M20 36 Q20 22 32 18 Q44 22 44 36"
-        stroke="#4A90D9" strokeWidth="2.2" fill="none" strokeLinejoin="round" />
+        stroke="var(--color-primary)" strokeWidth="2.2" fill="none" strokeLinejoin="round" />
 
       {/* Menara kiri */}
-      <rect x="14" y="28" width="5" height="14" rx="1" fill="#4A90D9" opacity="0.7" />
-      <path d="M14 28 Q16.5 23 19 28Z" fill="#4A90D9" opacity="0.9" />
+      <rect x="14" y="28" width="5" height="14" rx="1" fill="var(--color-primary)" opacity="0.7" />
+      <path d="M14 28 Q16.5 23 19 28Z" fill="var(--color-primary)" opacity="0.9" />
 
       {/* Menara kanan */}
-      <rect x="45" y="28" width="5" height="14" rx="1" fill="#4A90D9" opacity="0.7" />
-      <path d="M45 28 Q47.5 23 50 28Z" fill="#4A90D9" opacity="0.9" />
+      <rect x="45" y="28" width="5" height="14" rx="1" fill="var(--color-primary)" opacity="0.7" />
+      <path d="M45 28 Q47.5 23 50 28Z" fill="var(--color-primary)" opacity="0.9" />
 
       {/* Pintu utama */}
       <path d="M27 42 L27 36 Q32 32 37 36 L37 42 Z"
-        fill="#4A90D9" opacity="0.25" />
+        fill="var(--color-primary)" opacity="0.25" />
       <path d="M27 42 L27 36 Q32 32 37 36 L37 42"
-        stroke="#4A90D9" strokeWidth="1.8" fill="none" />
+        stroke="var(--color-primary)" strokeWidth="1.8" fill="none" />
 
       {/* Lantai / alas */}
-      <rect x="12" y="42" width="40" height="3" rx="1.5" fill="#4A90D9" opacity="0.6" />
+      <rect x="12" y="42" width="40" height="3" rx="1.5" fill="var(--color-primary)" opacity="0.6" />
 
       {/* ── Bulan sabit di puncak ── */}
       <g transform="translate(32, 13)">
         {/* Bulan sabit */}
         <path d="M0 -6 A6 6 0 1 1 0 6 A4 4 0 1 0 0 -6Z"
-          fill="#4A90D9" />
+          fill="var(--color-primary)" />
         {/* Bintang kecil di samping bulan */}
         <path d="M8 -3 L8.6 -1.2 L10.5 -1.2 L9 -0.1 L9.6 1.7 L8 0.6 L6.4 1.7 L7 -0.1 L5.5 -1.2 L7.4 -1.2 Z"
-          fill="#4A90D9" opacity="0.85" transform="scale(0.85)" />
+          fill="var(--color-primary)" opacity="0.85" transform="scale(0.85)" />
       </g>
 
       {/* Jendela kecil kiri & kanan */}
-      <ellipse cx="23" cy="33" rx="2" ry="2.5" fill="none" stroke="#4A90D9" strokeWidth="1.3" opacity="0.6" />
-      <ellipse cx="41" cy="33" rx="2" ry="2.5" fill="none" stroke="#4A90D9" strokeWidth="1.3" opacity="0.6" />
+      <ellipse cx="23" cy="33" rx="2" ry="2.5" fill="none" stroke="var(--color-primary)" strokeWidth="1.3" opacity="0.6" />
+      <ellipse cx="41" cy="33" rx="2" ry="2.5" fill="none" stroke="var(--color-primary)" strokeWidth="1.3" opacity="0.6" />
 
       {/* Sparkle kecil di kiri atas */}
       <path d="M8 10 L8.4 11.6 L10 12 L8.4 12.4 L8 14 L7.6 12.4 L6 12 L7.6 11.6 Z"
-        fill="#4A90D9" opacity="0.4" />
+        fill="var(--color-primary)" opacity="0.4" />
     </svg>
   );
 }
@@ -182,42 +184,42 @@ function EventCard({ event }: { event: EventData }) {
       style={{
         background:   "white",
         borderRadius: "24px",
-        border:       "1px solid rgba(74,144,217,0.15)",
-        boxShadow:    "0 4px 24px rgba(26,58,92,0.08)",
+        border:       "1px solid rgba(var(--rgb-primary),0.15)",
+        boxShadow:    "0 4px 24px rgba(var(--rgb-dark-mid),0.08)",
       }}
     >
-      <span className="absolute top-3 left-4 text-blue-300/60 text-base select-none">✦</span>
-      <span className="absolute top-3 right-4 text-blue-300/60 text-base select-none">✦</span>
-      <span className="absolute bottom-3 left-4 text-blue-300/60 text-base select-none">✦</span>
-      <span className="absolute bottom-3 right-4 text-blue-300/60 text-base select-none">✦</span>
+      <span className="absolute top-3 left-4 text-base select-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+      <span className="absolute top-3 right-4 text-base select-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+      <span className="absolute bottom-3 left-4 text-base select-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+      <span className="absolute bottom-3 right-4 text-base select-none" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
 
       {/* Icon SVG monokrom */}
       <div className="mb-5 flex items-center justify-center w-16 h-16 rounded-full"
-        style={{ background: "rgba(74,144,217,0.08)", border: "1px solid rgba(74,144,217,0.15)" }}>
+        style={{ background: "rgba(var(--rgb-primary),0.08)", border: "1px solid rgba(var(--rgb-primary),0.15)" }}>
         {EVENT_ICONS[event.id] ?? <span className="text-3xl">{event.icon}</span>}
       </div>
 
-      <p className="font-sans text-blue-500 text-xs tracking-[0.35em] uppercase mb-2">{event.title}</p>
+      <p className="font-sans text-xs tracking-[0.35em] uppercase mb-2" style={{ color: "var(--color-primary)" }}>{event.title}</p>
 
       <div className="flex items-center gap-2 mb-5">
-        <div className="h-px w-8 bg-blue-300/40" />
-        <span className="text-blue-300/60 text-xs">✦</span>
-        <div className="h-px w-8 bg-blue-300/40" />
+        <div className="h-px w-8" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
+        <span className="text-xs" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}>✦</span>
+        <div className="h-px w-8" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
       </div>
 
       <p className="font-sans text-slate-500 text-xs tracking-widest uppercase mb-1">{event.day}</p>
-      <h3 className="font-heading font-bold text-xl sm:text-2xl mb-3" style={{ color: "#1A3A5C" }}>{event.date}</h3>
+      <h3 className="font-heading font-bold text-xl sm:text-2xl mb-3" style={{ color: "var(--color-dark-mid)" }}>{event.date}</h3>
 
       <div className="flex items-center gap-2 text-slate-600 mb-4">
-        <FaClock className="text-sm flex-shrink-0" style={{ color: "#4A90D9" }} />
+        <FaClock className="text-sm flex-shrink-0" style={{ color: "var(--color-primary)" }} />
         <span className="font-sans text-sm">{event.time}</span>
       </div>
 
-      <div className="w-12 h-px bg-blue-300/40 mb-4" />
+      <div className="w-12 h-px mb-4" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
 
       <div className="flex items-start gap-2 justify-center mb-2">
-        <FaMapMarkerAlt className="text-base flex-shrink-0 mt-0.5" style={{ color: "#1A3A5C" }} />
-        <p className="font-heading font-semibold text-base leading-snug" style={{ color: "#1A3A5C" }}>{event.venue}</p>
+        <FaMapMarkerAlt className="text-base flex-shrink-0 mt-0.5" style={{ color: "var(--color-dark-mid)" }} />
+        <p className="font-heading font-semibold text-base leading-snug" style={{ color: "var(--color-dark-mid)" }}>{event.venue}</p>
       </div>
 
       <p className="font-sans text-slate-500 text-xs leading-relaxed mb-6 max-w-xs">{event.address}</p>
@@ -227,7 +229,7 @@ function EventCard({ event }: { event: EventData }) {
           href={event.mapsUrl}
           target="_blank" rel="noopener noreferrer"
           className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
-          style={{ background: "linear-gradient(135deg, #4A90D9 0%, #2C5282 100%)", color: "#FFFFFF", boxShadow: "0 4px 16px rgba(74,144,217,0.35)" }}
+          style={{ background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-dark-light) 100%)", color: "#FFFFFF", boxShadow: "0 4px 16px rgba(var(--rgb-primary),0.35)" }}
         >
           <FaMapMarkerAlt className="text-sm" /> Lihat Lokasi
         </a>
@@ -235,7 +237,7 @@ function EventCard({ event }: { event: EventData }) {
           href={buildCalendarUrl(event)}
           target="_blank" rel="noopener noreferrer"
           className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
-          style={{ background: "transparent", color: "#2C5282", border: "1px solid rgba(74,144,217,0.6)" }}
+          style={{ background: "transparent", color: "var(--color-dark-light)", border: "1px solid rgba(var(--rgb-primary),0.6)" }}
         >
           <FaCalendarPlus className="text-sm" /> Simpan Kalender
         </a>
@@ -272,12 +274,12 @@ function CountdownTimer({ dateIso, variant }: { dateIso: string; variant: Sectio
   if (!mounted) return null;
 
   const isLight = variant === "light";
-  const boxBg     = isLight ? "rgba(26,58,92,0.08)"  : "rgba(15,35,64,0.85)";
-  const boxBorder = isLight ? "rgba(74,144,217,0.3)"  : "rgba(74,144,217,0.5)";
-  const boxShadow = isLight ? "0 2px 12px rgba(26,58,92,0.1)" : "0 2px 16px rgba(0,0,0,0.25)";
-  const numColor  = isLight ? "#1A3A5C"              : "#93C5FD";
-  const lblColor  = isLight ? "#4A90D9"              : "rgba(184,217,240,0.7)";
-  const sepColor  = isLight ? "#4A90D9"              : "#4A90D9";
+  const boxBg     = isLight ? "rgba(var(--rgb-dark-mid),0.08)"  : "rgba(var(--rgb-dark),0.85)";
+  const boxBorder = isLight ? "rgba(var(--rgb-primary),0.3)"  : "rgba(var(--rgb-primary),0.5)";
+  const boxShadow = isLight ? "0 2px 12px rgba(var(--rgb-dark-mid),0.1)" : "0 2px 16px rgba(0,0,0,0.25)";
+  const numColor  = isLight ? "var(--color-dark-mid)"         : "var(--color-primary-light)";
+  const lblColor  = isLight ? "var(--color-primary)"           : "rgba(var(--rgb-primary-light),0.70)";
+  const sepColor  = isLight ? "var(--color-primary)"           : "var(--color-primary)";
 
   const units = [
     { label: "Hari",   value: timeLeft.days },
@@ -312,6 +314,7 @@ function CountdownTimer({ dateIso, variant }: { dateIso: string; variant: Sectio
 export default function EventSection({ variant = "dark" }: { variant?: SectionVariant }) {
   const [raw, setRaw] = useState<Record<string, string> | null>(null);
   const c = SECTION_COLORS[variant];
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
 
   useEffect(() => {
     fetch("/api/settings")
@@ -363,10 +366,11 @@ export default function EventSection({ variant = "dark" }: { variant?: SectionVa
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl" />
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
+        <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle, var(--color-primary) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-5xl mx-auto">
@@ -398,3 +402,7 @@ export default function EventSection({ variant = "dark" }: { variant?: SectionVa
     </section>
   );
 }
+
+
+
+

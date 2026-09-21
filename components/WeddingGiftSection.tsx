@@ -8,6 +8,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaGift, FaRegCopy, FaCheck, FaMapMarkerAlt, FaUniversity } from "react-icons/fa";
 import type { BankAccount } from "@/lib/settings";
 import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import SectionOrnamentLayer from "./SectionOrnamentLayer";
+import { getSectionOrnament } from "@/lib/template-options";
 
 const DEFAULT_BANKS: BankAccount[] = [
   { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
@@ -41,6 +43,7 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
     showAddress:  true,
   });
   const c = SECTION_COLORS[variant];
+  const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
 
   useEffect(() => {
     fetch("/api/settings")
@@ -56,6 +59,7 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
           showBank:     s.gift_show_bank    !== "0",
           showAddress:  s.gift_show_address !== "0",
         });
+        setSectionOrnamentKey(s.section_ornament || "corner");
       })
       .catch(() => {});
   }, []);
@@ -77,12 +81,13 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
+      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#4A90D9]/10 blur-3xl" />
-        <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-[#7DB8E8]/10 blur-3xl" />
+        <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
+        <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary-light),0.10)" }} />
         <div className="absolute inset-0 opacity-[0.04]"
-          style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+          style={{ backgroundImage: "radial-gradient(circle, var(--color-primary) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-2xl mx-auto">
@@ -122,7 +127,7 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
             onClick={() => setIsOpen((v) => !v)}
             className="inline-flex items-center gap-2 px-6 py-2.5 font-sans text-xs tracking-[0.2em] uppercase font-semibold rounded-full transition-all duration-200 active:scale-95"
             style={{
-              background: isOpen ? "rgba(74,144,217,0.18)" : c.cardBg,
+              background: isOpen ? "rgba(var(--rgb-primary),0.18)" : c.cardBg,
               border:     `1px solid ${c.cardBorder}`,
               color:      c.subtitle,
             }}
@@ -178,7 +183,7 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
                         type="button"
                         onClick={() => handleCopy(acc.id, acc.number)}
                         className="flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
-                        style={{ background: "#4A90D9", border: "1px solid rgba(125,184,232,0.5)" }}
+                        style={{ background: "var(--color-primary)", border: "1px solid rgba(var(--rgb-primary-light),0.5)" }}
                       >
                         {copiedId === acc.id ? <><FaCheck /> Tersalin</> : <><FaRegCopy /> Salin No. Rekening</>}
                       </button>
@@ -212,7 +217,7 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
                         type="button"
                         onClick={() => handleCopy("address", gift.address)}
                         className="mt-3 flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
-                        style={{ background: "#4A90D9", border: "1px solid rgba(125,184,232,0.5)" }}
+                        style={{ background: "var(--color-primary)", border: "1px solid rgba(var(--rgb-primary-light),0.5)" }}
                       >
                         {copiedId === "address" ? <><FaCheck /> Tersalin</> : <><FaRegCopy /> Salin Alamat</>}
                       </button>
@@ -227,3 +232,6 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
     </section>
   );
 }
+
+
+

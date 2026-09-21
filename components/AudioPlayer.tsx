@@ -99,9 +99,9 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
                 transition={{ duration: 0.3 }}
                 className="font-sans text-xs tracking-wide px-3 py-1.5"
                 style={{
-                  background:   "rgba(26,58,92,0.9)",
+                  background:   "rgba(var(--rgb-dark-mid),0.9)",
                   color:        "#B8D9F0",
-                  border:       "1px solid rgba(74,144,217,0.4)",
+                  border:       "1px solid rgba(var(--rgb-primary),0.4)",
                   borderRadius: "12px",
                   whiteSpace:   "nowrap",
                 }}
@@ -125,10 +125,10 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
             aria-label={isPlaying ? "Jeda musik" : "Putar musik"}
             className="relative flex items-center justify-center w-14 h-14 rounded-full shadow-lg focus:outline-none"
             style={{
-              background: "linear-gradient(135deg, #4A90D9, #2C72C0)",
+              background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
               boxShadow: isPlaying
-                ? "0 0 0 0 rgba(74,144,217,0.5), 0 6px 24px rgba(74,144,217,0.4)"
-                : "0 6px 24px rgba(74,144,217,0.3)",
+                ? "0 0 0 0 rgba(var(--rgb-primary),0.5), 0 6px 24px rgba(var(--rgb-primary),0.4)"
+                : "0 6px 24px rgba(var(--rgb-primary),0.3)",
             }}
           >
             {/* Ripple saat playing */}
@@ -138,13 +138,13 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
                   className="absolute inset-0 rounded-full"
                   animate={{ scale: [1, 1.6], opacity: [0.5, 0] }}
                   transition={{ repeat: Infinity, duration: 1.5, ease: "easeOut" }}
-                  style={{ background: "rgba(74,144,217,0.4)" }}
+                  style={{ background: "rgba(var(--rgb-primary),0.4)" }}
                 />
                 <motion.span
                   className="absolute inset-0 rounded-full"
                   animate={{ scale: [1, 1.9], opacity: [0.3, 0] }}
                   transition={{ repeat: Infinity, duration: 1.5, delay: 0.4, ease: "easeOut" }}
-                  style={{ background: "rgba(74,144,217,0.3)" }}
+                  style={{ background: "rgba(var(--rgb-primary),0.3)" }}
                 />
               </>
             )}

@@ -22,6 +22,35 @@
   :root {
     /* Default font script — akan di-override oleh FontProvider dari settings */
     --font-script: 'Dancing Script', cursive;
+
+    /* ─── Default Theme: Blue Elegance ───────────────────────────
+       Semua nilai ini di-override oleh ThemeProvider saat mount
+       berdasarkan color_theme yang tersimpan di settings.
+    ─────────────────────────────────────────────────────────── */
+    --color-primary:            #4A90D9;
+    --color-primary-light:      #7DB8E8;
+    --color-primary-dark:       #2C72C0;
+    --color-dark:               #0F2340;
+    --color-dark-mid:           #1A3A5C;
+    --color-dark-light:         #2C5282;
+    --color-soft:               #F0F7FF;
+    --color-soft-mid:           #E8F4FD;
+    --color-soft-light:         #FAFCFF;
+    --color-text-on-dark:       rgba(255,255,255,0.88);
+    --color-text-on-dark-muted: rgba(255,255,255,0.45);
+    --color-scrollbar:          rgba(74,144,217,0.35);
+    --color-scrollbar-hover:    rgba(74,144,217,0.60);
+    --gradient-primary:         linear-gradient(135deg, #4A90D9 0%, #2C72C0 100%);
+    --gradient-dark:            linear-gradient(180deg, #0F2340 0%, #1A3A5C 50%, #2C5282 100%);
+    --gradient-soft:            linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%);
+    --color-glow:               rgba(74,144,217,0.35);
+    --color-glow-strong:        rgba(74,144,217,0.55);
+    --color-glow-soft:          rgba(74,144,217,0.12);
+    /* RGB channels untuk rgba() dinamis */
+    --rgb-primary:              74,144,217;
+    --rgb-dark:                 15,35,64;
+    --rgb-dark-mid:             26,58,92;
+    --rgb-primary-light:        125,184,232;
   }
 
   html {
@@ -32,7 +61,9 @@
   }
 
   body {
-    @apply font-sans bg-blue-50 text-navy;
+    @apply font-sans;
+    background: var(--color-soft);
+    color: var(--color-dark-mid);
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -40,7 +71,7 @@
   img { max-width: 100%; height: auto; }
 
   :focus-visible {
-    outline: 2px solid #4A90D9;
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
@@ -49,15 +80,15 @@
     html { scroll-behavior: smooth; }
   }
 
-  /* Scrollbar tipis biru */
+  /* Scrollbar tipis mengikuti tema */
   ::-webkit-scrollbar       { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: rgba(74,144,217,0.35);
+    background: var(--color-scrollbar);
     border-radius: 99px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(74,144,217,0.6);
+    background: var(--color-scrollbar-hover);
   }
 
   h1, h2, h3, h4, h5, h6 { @apply font-serif; }
@@ -67,56 +98,56 @@
   /* Card melengkung putih */
   .card-soft {
     @apply bg-white rounded-3xl p-6;
-    box-shadow: 0 2px 20px rgba(26,58,92,0.08);
-    border: 1px solid rgba(74,144,217,0.12);
+    box-shadow: 0 2px 20px var(--color-glow-soft);
+    border: 1px solid var(--color-glow-soft);
   }
 
-  /* Tombol utama biru */
+  /* Tombol utama — ikut tema */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-8 py-3
            font-sans font-semibold tracking-wide rounded-full
            transition-all duration-200 active:scale-95;
-    background: linear-gradient(135deg, #4A90D9 0%, #2C72C0 100%);
+    background: var(--gradient-primary);
     color: white;
-    box-shadow: 0 4px 20px rgba(74,144,217,0.35);
+    box-shadow: 0 4px 20px var(--color-glow);
   }
   .btn-primary:hover {
-    box-shadow: 0 6px 28px rgba(74,144,217,0.5);
+    box-shadow: 0 6px 28px var(--color-glow-strong);
     transform: translateY(-1px);
   }
 
-  /* Tombol outline */
+  /* Tombol outline — ikut tema */
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2 px-8 py-3
            font-sans font-semibold tracking-wide rounded-full
            transition-all duration-200 active:scale-95;
     background: transparent;
-    color: #4A90D9;
-    border: 1.5px solid #4A90D9;
+    color: var(--color-primary);
+    border: 1.5px solid var(--color-primary);
   }
-  .btn-outline:hover { background: rgba(74,144,217,0.06); }
+  .btn-outline:hover { background: var(--color-glow-soft); }
 
   /* Section title */
   .section-title {
     @apply font-script text-center;
     font-size: clamp(2.5rem, 8vw, 4rem);
-    color: #1A3A5C;
+    color: var(--color-dark-mid);
   }
 
-  /* Divider tipis biru */
+  /* Divider tipis mengikuti tema */
   .divider-blue {
     @apply flex items-center justify-center gap-3 my-4;
   }
   .divider-blue::before, .divider-blue::after {
     content: '';
     @apply flex-1 h-px;
-    background: rgba(74,144,217,0.3);
+    background: var(--color-glow);
   }
 }
 
 @layer utilities {
   .text-gradient-blue {
-    background: linear-gradient(135deg, #4A90D9, #1A5498);
+    background: var(--gradient-primary);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -126,12 +157,20 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
+
+  /* Helper colors via CSS vars — dapat dipakai dengan style={{}} atau class overrides */
+  .bg-theme-soft    { background: var(--color-soft); }
+  .bg-theme-dark    { background: var(--color-dark); }
+  .bg-theme-primary { background: var(--color-primary); }
+  .text-theme       { color: var(--color-primary); }
+  .text-theme-dark  { color: var(--color-dark-mid); }
+  .border-theme     { border-color: var(--color-primary); }
 }
 
 /* Yet Another React Lightbox */
 .yarl__container { background: rgba(10, 25, 45, 0.97) !important; }
-.yarl__button    { color: #7DB8E8 !important; }
-.yarl__button:hover { color: #B8D9F0 !important; }
+.yarl__button    { color: var(--color-primary-light) !important; }
+.yarl__button:hover { color: var(--color-soft-mid) !important; }
 
 /* Floating Petals animation keyframes */
 @keyframes petalFall {
@@ -151,3 +190,144 @@
 .font-script {
   font-family: var(--font-script) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   TEMA OVERRIDE — Tailwind blue classes → CSS variables
+   Semua text-blue-*, bg-blue-*, border-blue-* di halaman undangan
+   mengikuti tema yang dipilih. Dikecualikan di [data-page="admin"].
+   ═══════════════════════════════════════════════════════════════ */
+:root:not([data-page="admin"]) {
+  /* Remap Tailwind blue palette ke warna tema */
+  --tw-text-blue-50:    var(--color-soft-light);
+  --tw-text-blue-100:   var(--color-soft-mid);
+  --tw-text-blue-200:   color-mix(in srgb, var(--color-primary-light) 60%, white);
+  --tw-text-blue-300:   var(--color-primary-light);
+  --tw-text-blue-400:   color-mix(in srgb, var(--color-primary) 75%, var(--color-primary-light));
+  --tw-text-blue-500:   var(--color-primary);
+  --tw-text-blue-600:   var(--color-primary-dark);
+  --tw-text-blue-700:   var(--color-dark-light);
+  --tw-text-blue-800:   var(--color-dark-mid);
+  --tw-text-blue-900:   var(--color-dark);
+}
+
+/* text-blue-* */
+:root:not([data-page="admin"]) .text-blue-50  { color: var(--color-soft-light) !important; }
+:root:not([data-page="admin"]) .text-blue-100 { color: var(--color-soft-mid)   !important; }
+:root:not([data-page="admin"]) .text-blue-200 { color: color-mix(in srgb, var(--color-primary-light) 60%, white) !important; }
+:root:not([data-page="admin"]) .text-blue-300 { color: var(--color-primary-light) !important; }
+:root:not([data-page="admin"]) .text-blue-400 { color: color-mix(in srgb, var(--color-primary) 75%, var(--color-primary-light)) !important; }
+:root:not([data-page="admin"]) .text-blue-500 { color: var(--color-primary)      !important; }
+:root:not([data-page="admin"]) .text-blue-600 { color: var(--color-primary-dark)  !important; }
+:root:not([data-page="admin"]) .text-blue-700 { color: var(--color-dark-light)    !important; }
+:root:not([data-page="admin"]) .text-blue-800 { color: var(--color-dark-mid)      !important; }
+:root:not([data-page="admin"]) .text-blue-900 { color: var(--color-dark)          !important; }
+
+/* bg-blue-* */
+:root:not([data-page="admin"]) .bg-blue-50  { background-color: var(--color-soft-light)   !important; }
+:root:not([data-page="admin"]) .bg-blue-100 { background-color: var(--color-soft-mid)     !important; }
+:root:not([data-page="admin"]) .bg-blue-200 { background-color: var(--color-soft)         !important; }
+:root:not([data-page="admin"]) .bg-blue-300 { background-color: var(--color-primary-light) !important; }
+:root:not([data-page="admin"]) .bg-blue-400 { background-color: color-mix(in srgb, var(--color-primary) 75%, var(--color-primary-light)) !important; }
+:root:not([data-page="admin"]) .bg-blue-500 { background-color: var(--color-primary)      !important; }
+:root:not([data-page="admin"]) .bg-blue-600 { background-color: var(--color-primary-dark) !important; }
+:root:not([data-page="admin"]) .bg-blue-700 { background-color: var(--color-dark-light)   !important; }
+:root:not([data-page="admin"]) .bg-blue-800 { background-color: var(--color-dark-mid)     !important; }
+:root:not([data-page="admin"]) .bg-blue-900 { background-color: var(--color-dark)         !important; }
+
+/* border-blue-* */
+:root:not([data-page="admin"]) .border-blue-100 { border-color: var(--color-soft-mid)       !important; }
+:root:not([data-page="admin"]) .border-blue-200 { border-color: var(--color-soft)           !important; }
+:root:not([data-page="admin"]) .border-blue-300 { border-color: var(--color-primary-light)  !important; }
+:root:not([data-page="admin"]) .border-blue-400 { border-color: color-mix(in srgb, var(--color-primary) 75%, var(--color-primary-light)) !important; }
+:root:not([data-page="admin"]) .border-blue-500 { border-color: var(--color-primary)        !important; }
+:root:not([data-page="admin"]) .border-blue-600 { border-color: var(--color-primary-dark)   !important; }
+
+/* Opacity variants — bg dengan /10, /30, /40, /60 */
+:root:not([data-page="admin"]) .bg-blue-300\/10  { background-color: rgba(var(--rgb-primary-light), 0.10) !important; }
+:root:not([data-page="admin"]) .bg-blue-400\/10  { background-color: rgba(var(--rgb-primary), 0.10)       !important; }
+:root:not([data-page="admin"]) .bg-blue-400\/30  { background-color: rgba(var(--rgb-primary), 0.30)       !important; }
+:root:not([data-page="admin"]) .bg-blue-300\/40  { background-color: rgba(var(--rgb-primary-light), 0.40) !important; }
+:root:not([data-page="admin"]) .bg-blue-400\/60  { background-color: rgba(var(--rgb-primary), 0.60)       !important; }
+:root:not([data-page="admin"]) .bg-blue-300\/50  { background-color: rgba(var(--rgb-primary-light), 0.50) !important; }
+
+/* text dengan opacity variants */
+:root:not([data-page="admin"]) .text-blue-100\/20  { color: rgba(var(--rgb-primary-light), 0.20) !important; }
+:root:not([data-page="admin"]) .text-blue-100\/30  { color: rgba(var(--rgb-primary-light), 0.30) !important; }
+:root:not([data-page="admin"]) .text-blue-100\/40  { color: rgba(var(--rgb-primary-light), 0.40) !important; }
+:root:not([data-page="admin"]) .text-blue-100\/50  { color: rgba(var(--rgb-primary-light), 0.50) !important; }
+:root:not([data-page="admin"]) .text-blue-100\/60  { color: rgba(var(--rgb-primary-light), 0.60) !important; }
+:root:not([data-page="admin"]) .text-blue-100\/70  { color: rgba(var(--rgb-primary-light), 0.70) !important; }
+:root:not([data-page="admin"]) .text-blue-200\/40  { color: rgba(var(--rgb-primary-light), 0.40) !important; }
+:root:not([data-page="admin"]) .text-blue-300\/40  { color: rgba(var(--rgb-primary-light), 0.40) !important; }
+:root:not([data-page="admin"]) .text-blue-300\/60  { color: rgba(var(--rgb-primary-light), 0.60) !important; }
+:root:not([data-page="admin"]) .text-blue-300\/70  { color: rgba(var(--rgb-primary-light), 0.70) !important; }
+:root:not([data-page="admin"]) .text-blue-300\/80  { color: rgba(var(--rgb-primary-light), 0.80) !important; }
+:root:not([data-page="admin"]) .text-blue-400\/60  { color: rgba(var(--rgb-primary), 0.60) !important; }
+:root:not([data-page="admin"]) .text-blue-400\/80  { color: rgba(var(--rgb-primary), 0.80) !important; }
+
+/* Accent: text-blue-500 di atas background gelap = warna primary */
+:root:not([data-page="admin"]) .accent-blue-600   { accent-color: var(--color-primary-dark) !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   TEMA OVERRIDE — Tailwind blue classes → CSS variables
+   Semua class text-blue-*, bg-blue-*, border-blue-* di komponen
+   undangan akan mengikuti warna tema yang dipilih admin.
+   Admin page (/admin) sengaja dikecualikan agar tetap konsisten biru.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Scope hanya ke halaman undangan (bukan admin) */
+body:not(.admin-page) .text-blue-50   { color: var(--color-soft-light) !important; }
+body:not(.admin-page) .text-blue-100  { color: var(--color-soft-mid)   !important; }
+body:not(.admin-page) .text-blue-200  { color: color-mix(in srgb, var(--color-primary-light) 70%, white) !important; }
+body:not(.admin-page) .text-blue-300  { color: var(--color-primary-light) !important; }
+body:not(.admin-page) .text-blue-400  { color: color-mix(in srgb, var(--color-primary) 70%, var(--color-primary-light)) !important; }
+body:not(.admin-page) .text-blue-500  { color: var(--color-primary)      !important; }
+body:not(.admin-page) .text-blue-600  { color: var(--color-primary-dark)  !important; }
+body:not(.admin-page) .text-blue-700  { color: var(--color-dark-light)    !important; }
+body:not(.admin-page) .text-blue-800  { color: var(--color-dark-mid)      !important; }
+body:not(.admin-page) .text-blue-900  { color: var(--color-dark)          !important; }
+
+body:not(.admin-page) .bg-blue-50    { background-color: var(--color-soft-light) !important; }
+body:not(.admin-page) .bg-blue-100   { background-color: var(--color-soft-mid)   !important; }
+body:not(.admin-page) .bg-blue-200   { background-color: var(--color-soft)       !important; }
+body:not(.admin-page) .bg-blue-300   { background-color: var(--color-primary-light) !important; }
+body:not(.admin-page) .bg-blue-400   { background-color: color-mix(in srgb, var(--color-primary) 70%, var(--color-primary-light)) !important; }
+body:not(.admin-page) .bg-blue-500   { background-color: var(--color-primary)    !important; }
+body:not(.admin-page) .bg-blue-600   { background-color: var(--color-primary-dark) !important; }
+body:not(.admin-page) .bg-blue-700   { background-color: var(--color-dark-light)  !important; }
+body:not(.admin-page) .bg-blue-800   { background-color: var(--color-dark-mid)    !important; }
+body:not(.admin-page) .bg-blue-900   { background-color: var(--color-dark)        !important; }
+
+body:not(.admin-page) .border-blue-100  { border-color: var(--color-soft-mid)      !important; }
+body:not(.admin-page) .border-blue-200  { border-color: var(--color-soft)          !important; }
+body:not(.admin-page) .border-blue-300  { border-color: var(--color-primary-light) !important; }
+body:not(.admin-page) .border-blue-400  { border-color: color-mix(in srgb, var(--color-primary) 70%, var(--color-primary-light)) !important; }
+body:not(.admin-page) .border-blue-500  { border-color: var(--color-primary)       !important; }
+body:not(.admin-page) .border-blue-600  { border-color: var(--color-primary-dark)  !important; }
+
+/* opacity variants — pakai opacity modifier */
+body:not(.admin-page) .bg-blue-400\/10 { background-color: rgba(var(--rgb-primary), 0.10) !important; }
+body:not(.admin-page) .bg-blue-400\/\[0\.05\] { background-color: rgba(var(--rgb-primary), 0.05) !important; }
+body:not(.admin-page) .bg-blue-300\/10 { background-color: rgba(var(--rgb-primary-light), 0.10) !important; }
+
+/* Divider/line helpers yang umum dipakai */
+body:not(.admin-page) .bg-blue-300\/40 { background-color: rgba(var(--rgb-primary-light), 0.40) !important; }
+body:not(.admin-page) .bg-blue-300\/50 { background-color: rgba(var(--rgb-primary-light), 0.50) !important; }
+body:not(.admin-page) .bg-blue-400\/30 { background-color: rgba(var(--rgb-primary), 0.30) !important; }
+body:not(.admin-page) .bg-blue-400\/60 { background-color: rgba(var(--rgb-primary), 0.60) !important; }
+
+/* text dengan opacity */
+body:not(.admin-page) .text-blue-100\/40  { color: rgba(var(--rgb-primary-light), 0.40) !important; }
+body:not(.admin-page) .text-blue-100\/50  { color: rgba(var(--rgb-primary-light), 0.50) !important; }
+body:not(.admin-page) .text-blue-100\/60  { color: rgba(var(--rgb-primary-light), 0.60) !important; }
+body:not(.admin-page) .text-blue-100\/70  { color: rgba(var(--rgb-primary-light), 0.70) !important; }
+body:not(.admin-page) .text-blue-100\/20  { color: rgba(var(--rgb-primary-light), 0.20) !important; }
+body:not(.admin-page) .text-blue-100\/30  { color: rgba(var(--rgb-primary-light), 0.30) !important; }
+body:not(.admin-page) .text-blue-200\/40  { color: rgba(var(--rgb-primary-light), 0.40) !important; }
+body:not(.admin-page) .text-blue-300\/40  { color: rgba(var(--rgb-primary-light), 0.40) !important; }
+body:not(.admin-page) .text-blue-300\/60  { color: rgba(var(--rgb-primary-light), 0.60) !important; }
+body:not(.admin-page) .text-blue-300\/70  { color: rgba(var(--rgb-primary-light), 0.70) !important; }
+body:not(.admin-page) .text-blue-300\/80  { color: rgba(var(--rgb-primary-light), 0.80) !important; }
+body:not(.admin-page) .text-blue-400\/60  { color: rgba(var(--rgb-primary), 0.60) !important; }
+body:not(.admin-page) .text-blue-400\/80  { color: rgba(var(--rgb-primary), 0.80) !important; }
+body:not(.admin-page) .text-blue-400\/\[0\.8\] { color: rgba(var(--rgb-primary), 0.80) !important; }

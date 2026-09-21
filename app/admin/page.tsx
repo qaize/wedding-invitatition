@@ -46,10 +46,16 @@ import {
   FaCheckCircle, FaTimesCircle, FaQuestionCircle, FaUsers,
   FaEdit, FaSave, FaTimes, FaCamera, FaCog, FaPlus,
   FaGift, FaUniversity, FaMapMarkerAlt, FaFont, FaEye, FaEyeSlash,
-  FaInstagram, FaFacebook, FaTiktok,
+  FaInstagram, FaFacebook, FaTiktok, FaPalette, FaMagic,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FONT_OPTIONS } from "@/lib/font-options";
+import { THEME_OPTIONS } from "@/lib/theme-options";
+import {
+  ORNAMENT_STYLE_OPTIONS,
+  PETAL_INTENSITY_OPTIONS,
+  SECTION_ORNAMENT_OPTIONS,
+} from "@/lib/template-options";
 
 // ──────────────────────────────────────────────
 // Types
@@ -72,7 +78,7 @@ interface Wish {
   created_at: string;
 }
 
-type Tab = "galeri" | "rsvp" | "settings";
+type Tab = "galeri" | "rsvp" | "settings" | "tema";
 
 // ──────────────────────────────────────────────
 // Settings types
@@ -109,6 +115,12 @@ interface SettingsForm {
   gift_show_address: string;  // "1" | "0"
   // Font
   font_family: string;
+  // Tema Warna
+  color_theme: string;
+  // Ornamen & Animasi
+  ornament_style:   string;  // "minimal" | "classic" | "blooming" | "grand"
+  petal_intensity:  string;  // "none" | "light" | "medium" | "heavy"
+  section_ornament: string;  // "none" | "corner" | "full"
   // Hashtag pernikahan
   wedding_hashtag: string;
   // Visibilitas Section
@@ -189,6 +201,12 @@ export default function AdminDashboard() {
     gift_show_address: "1",
     // Font
     font_family: "dancing-script",
+    // Tema Warna
+    color_theme: "blue",
+    // Ornamen & Animasi
+    ornament_style:   "classic",
+    petal_intensity:  "medium",
+    section_ornament: "corner",
     // Hashtag
     wedding_hashtag: "#BanaMona",
     // Visibilitas Section
@@ -471,11 +489,12 @@ export default function AdminDashboard() {
         </motion.div>
 
         {/* ── Tab nav ── */}
-        <div className="flex gap-0 mb-6 border-b border-gray-200">
+        <div className="flex gap-0 mb-6 border-b border-gray-200 overflow-x-auto">
           {([
-            { key: "galeri",   label: "Galeri Foto",   icon: <FaImages /> },
-            { key: "rsvp",     label: "RSVP & Ucapan", icon: <FaUsers /> },
-            { key: "settings", label: "Konten",       icon: <FaCog /> },
+            { key: "galeri",   label: "Galeri Foto",     icon: <FaImages /> },
+            { key: "rsvp",     label: "RSVP & Ucapan",   icon: <FaUsers /> },
+            { key: "settings", label: "Konten",           icon: <FaCog /> },
+            { key: "tema",     label: "Tema & Template",  icon: <FaPalette /> },
           ] as const).map((t) => (
             <button
               key={t.key}
@@ -1289,7 +1308,7 @@ export default function AdminDashboard() {
                   {/* ── Font & Tampilan ── */}
                   <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                     <h3 className="font-heading font-semibold text-base mb-5 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
-                      <FaFont className="text-blue-500" /> Font & Tampilan
+                      <FaFont className="text-blue-500" /> Font & Hashtag
                     </h3>
                     <p className="font-sans text-xs text-gray-500 mb-4">Pilih font script untuk nama &amp; judul di undangan. Klik untuk preview.</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1302,7 +1321,6 @@ export default function AdminDashboard() {
                             onClick={() => setSettingsForm((p) => ({ ...p, font_family: opt.key }))}
                             className={`text-left p-4 rounded-xl border-2 transition-all duration-200 ${isSelected ? "border-blue-500 bg-blue-50" : "border-transparent bg-gray-50 hover:border-blue-200 hover:bg-blue-50/50"}`}
                           >
-                            {/* Preview teks dengan font yang sesungguhnya via inline style */}
                             <p
                               className="text-2xl mb-1 leading-tight"
                               style={{
@@ -1332,7 +1350,7 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Hashtag Pernikahan */}
-                    <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(74,144,217,0.12)" }}>
+                    <div className="mt-6 pt-5" style={{ borderTop: "1px solid rgba(0,0,0,0.08)" }}>
                       <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">
                         Hashtag Pernikahan
                       </label>
@@ -1358,6 +1376,319 @@ export default function AdminDashboard() {
                       style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", boxShadow: "0 4px 20px rgba(74,144,217,0.4)" }}>
                       {settingsSaving ? <FaSpinner className="animate-spin" /> : <FaSave />}
                       {settingsSaving ? "Menyimpan..." : "Simpan Semua Settings"}
+                    </button>
+                  </motion.div>
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+
+          {/* ══════════════════════════════════
+              Tab: TEMA & TEMPLATE
+              ══════════════════════════════════ */}
+          {tab === "tema" && (
+            <motion.div key="tema"
+              variants={tabVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              {settingsLoading ? (
+                <div className="flex justify-center py-16">
+                  <FaSpinner className="animate-spin text-blue-600 text-3xl" />
+                </div>
+              ) : (
+                <motion.div
+                  className="space-y-8 max-w-3xl"
+                  variants={containerVariants}
+                  initial="initial"
+                  animate="animate"
+                >
+                  {/* Toast notifikasi (reuse) */}
+                  <AnimatePresence>
+                    {settingsMsg && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0,  scale: 1    }}
+                        exit={{    opacity: 0, y: 16, scale: 0.95  }}
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-sans text-sm font-medium pointer-events-none"
+                        style={{
+                          background: settingsMsg.type === "ok"
+                            ? "linear-gradient(135deg, #16a34a, #15803d)"
+                            : "linear-gradient(135deg, #dc2626, #b91c1c)",
+                          color: "white",
+                        }}
+                      >
+                        <span>{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
+                        {settingsMsg.text}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* ── PILIH TEMA WARNA ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      <FaPalette className="text-blue-500" /> Tema Warna
+                    </h3>
+                    <p className="font-sans text-xs text-gray-400 mb-5">
+                      Pilih palet warna untuk seluruh tampilan undangan. Perubahan diterapkan setelah simpan &amp; refresh.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {THEME_OPTIONS.map((theme) => {
+                        const isActive = settingsForm.color_theme === theme.key;
+                        return (
+                          <button
+                            key={theme.key}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, color_theme: theme.key }))}
+                            className={`text-left p-4 rounded-xl border-2 transition-all duration-200 ${
+                              isActive ? "border-blue-500 bg-blue-50" : "border-transparent bg-gray-50 hover:border-gray-300"
+                            }`}
+                          >
+                            {/* Mini preview */}
+                            <div className="flex items-center gap-2 mb-2.5">
+                              {/* Swatch lingkaran */}
+                              {theme.swatch.map((hex, i) => (
+                                <span key={i} className="inline-block w-6 h-6 rounded-full border border-black/10 flex-shrink-0"
+                                  style={{ background: hex }} />
+                              ))}
+                              {/* Bar preview gradient */}
+                              <div className="flex-1 h-3 rounded-full ml-1 overflow-hidden border border-black/5">
+                                <div className="w-full h-full" style={{ background: `linear-gradient(90deg, ${theme.swatch[0]}, ${theme.swatch[1]})` }} />
+                              </div>
+                            </div>
+                            <p className="font-sans text-sm font-semibold" style={{ color: isActive ? "#1A3A5C" : "#444" }}>
+                              {theme.label}
+                            </p>
+                            <p className="font-sans text-xs text-gray-400 mt-0.5">{theme.desc}</p>
+                            {isActive && (
+                              <span className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+
+                  {/* ── ORNAMEN COVER ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      <FaMagic className="text-blue-500" /> Ornamen Cover
+                    </h3>
+                    <p className="font-sans text-xs text-gray-400 mb-5">
+                      Gaya ornamen bunga di layar pembuka undangan.
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {ORNAMENT_STYLE_OPTIONS.map((opt) => {
+                        const isActive = settingsForm.ornament_style === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, ornament_style: opt.key }))}
+                            className={`flex flex-col items-center text-center p-4 rounded-xl border-2 transition-all duration-200 gap-2 ${
+                              isActive ? "border-blue-500 bg-blue-50" : "border-transparent bg-gray-50 hover:border-gray-300"
+                            }`}
+                          >
+                            {/* Mini preview — animasi SVG bunga */}
+                            <div
+                              className="w-14 h-14 rounded-xl flex items-center justify-center relative overflow-hidden"
+                              style={{ background: isActive ? "rgba(74,144,217,0.12)" : "rgba(0,0,0,0.04)" }}
+                            >
+                              {/* Ornamen sudut kecil */}
+                              {opt.showFlowerOrnament && (
+                                <>
+                                  <span className="absolute top-1 left-1 text-[10px]" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.7 }}>✿</span>
+                                  <span className="absolute top-1 right-1 text-[10px]" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.7 }}>✿</span>
+                                  <span className="absolute bottom-1 left-1 text-[10px]" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.7 }}>✿</span>
+                                  <span className="absolute bottom-1 right-1 text-[10px]" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.7 }}>✿</span>
+                                </>
+                              )}
+                              {/* Bunga berputar di tengah */}
+                              {opt.showBloomingFlowers ? (
+                                <motion.span
+                                  className="text-2xl"
+                                  animate={{ rotate: 360 }}
+                                  transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                                >
+                                  🌸
+                                </motion.span>
+                              ) : (
+                                <span className="text-2xl opacity-70">{opt.preview}</span>
+                              )}
+                              {/* Jumlah bunga indikator */}
+                              {opt.bloomingCount > 0 && (
+                                <span className="absolute bottom-0.5 right-1 font-sans text-[9px] font-bold" style={{ color: "var(--color-primary, #4A90D9)" }}>
+                                  ×{opt.bloomingCount}
+                                </span>
+                              )}
+                            </div>
+                            <p className="font-sans text-xs font-semibold" style={{ color: isActive ? "#1A3A5C" : "#555" }}>{opt.label}</p>
+                            <p className="font-sans text-[10px] text-gray-400 leading-snug">{opt.desc}</p>
+                            {isActive && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+
+                  {/* ── ANIMASI KELOPAK ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      🌸 Animasi Kelopak Jatuh
+                    </h3>
+                    <p className="font-sans text-xs text-gray-400 mb-5">
+                      Kelopak bunga melayang di latar undangan. Sesuaikan kepadatan sesuai selera.
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {PETAL_INTENSITY_OPTIONS.map((opt) => {
+                        const isActive = settingsForm.petal_intensity === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, petal_intensity: opt.key }))}
+                            className={`flex flex-col items-center text-center p-4 rounded-xl border-2 transition-all duration-200 gap-2 ${
+                              isActive ? "border-blue-500 bg-blue-50" : "border-transparent bg-gray-50 hover:border-gray-300"
+                            }`}
+                          >
+                            {/* Mini preview — animasi kelopak jatuh */}
+                            <div
+                              className="w-14 h-14 rounded-xl flex items-center justify-center relative overflow-hidden"
+                              style={{ background: isActive ? "rgba(74,144,217,0.10)" : "rgba(0,0,0,0.04)" }}
+                            >
+                              {opt.count === 0 ? (
+                                <span className="text-gray-300 text-2xl">✕</span>
+                              ) : (
+                                // Animasi kelopak mini
+                                Array.from({ length: Math.min(opt.count, 5) }).map((_, i) => (
+                                  <motion.span
+                                    key={i}
+                                    className="absolute text-xs select-none"
+                                    style={{
+                                      left: `${15 + i * 15}%`,
+                                      color: "var(--color-primary-light, #7DB8E8)",
+                                      fontSize: `${8 + (i % 3)}px`,
+                                    }}
+                                    initial={{ y: -8, opacity: 0, rotate: 0 }}
+                                    animate={{
+                                      y: ["-20%", "120%"],
+                                      opacity: [0, 0.8, 0.8, 0],
+                                      rotate: [0, 30 * (i % 2 === 0 ? 1 : -1)],
+                                    }}
+                                    transition={{
+                                      duration: 1.8 + i * 0.3,
+                                      repeat: Infinity,
+                                      delay: i * 0.35,
+                                      ease: "easeIn",
+                                    }}
+                                  >
+                                    ❀
+                                  </motion.span>
+                                ))
+                              )}
+                            </div>
+                            <p className="font-sans text-xs font-semibold" style={{ color: isActive ? "#1A3A5C" : "#555" }}>{opt.label}</p>
+                            <p className="font-sans text-[10px] text-gray-400 leading-snug">{opt.desc}</p>
+                            {isActive && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+
+                  {/* ── ORNAMEN SECTION KONTEN ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      ✦ Ornamen Section Konten
+                    </h3>
+                    <p className="font-sans text-xs text-gray-400 mb-5">
+                      Tambahan ornamen dekoratif di tiap section konten undangan.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {SECTION_ORNAMENT_OPTIONS.map((opt) => {
+                        const isActive = settingsForm.section_ornament === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, section_ornament: opt.key }))}
+                            className={`flex flex-col items-center text-center p-5 rounded-xl border-2 transition-all duration-200 gap-3 ${
+                              isActive ? "border-blue-500 bg-blue-50" : "border-transparent bg-gray-50 hover:border-gray-300"
+                            }`}
+                          >
+                            {/* Mini preview — mockup section card */}
+                            <div
+                              className="w-full h-20 rounded-lg relative overflow-hidden"
+                              style={{ background: isActive ? "rgba(74,144,217,0.08)" : "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.06)" }}
+                            >
+                              {/* Simulasi teks judul */}
+                              <div className="absolute inset-x-4 top-4">
+                                <div className="h-2 rounded-full mb-1.5 mx-auto w-1/2" style={{ background: isActive ? "rgba(74,144,217,0.35)" : "rgba(0,0,0,0.1)" }} />
+                                <div className="h-1.5 rounded-full mx-auto w-2/3" style={{ background: isActive ? "rgba(74,144,217,0.2)" : "rgba(0,0,0,0.06)" }} />
+                                <div className="h-1.5 rounded-full mx-auto w-1/2 mt-1" style={{ background: isActive ? "rgba(74,144,217,0.2)" : "rgba(0,0,0,0.06)" }} />
+                              </div>
+                              {/* Ornamen sudut */}
+                              {opt.showCornerFlowers && (
+                                <>
+                                  <span className="absolute top-1.5 left-2 text-xs" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.6 }}>✿</span>
+                                  <span className="absolute top-1.5 right-2 text-xs" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.6 }}>✿</span>
+                                  <span className="absolute bottom-1.5 left-2 text-xs" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.6 }}>✿</span>
+                                  <span className="absolute bottom-1.5 right-2 text-xs" style={{ color: "var(--color-primary, #4A90D9)", opacity: 0.6 }}>✿</span>
+                                </>
+                              )}
+                              {/* Divider bunga */}
+                              {opt.showDividerFlowers && (
+                                <div className="absolute bottom-2 inset-x-4 flex items-center justify-center gap-1">
+                                  <div className="h-px flex-1" style={{ background: "rgba(74,144,217,0.25)" }} />
+                                  <span className="text-[9px]" style={{ color: "var(--color-primary, #4A90D9)" }}>❧</span>
+                                  <div className="h-px flex-1" style={{ background: "rgba(74,144,217,0.25)" }} />
+                                </div>
+                              )}
+                              {/* Dot pattern */}
+                              {opt.showDotPattern && (
+                                <div
+                                  className="absolute inset-0 opacity-20"
+                                  style={{
+                                    backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)",
+                                    backgroundSize: "8px 8px",
+                                  }}
+                                />
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-sans text-sm font-semibold" style={{ color: isActive ? "#1A3A5C" : "#555" }}>{opt.label}</p>
+                              <p className="font-sans text-[10px] text-gray-400 mt-0.5 leading-snug">{opt.desc}</p>
+                            </div>
+                            {isActive && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.section>
+
+                  {/* ── Tombol Simpan ── */}
+                  <motion.div variants={itemVariants} className="flex justify-end pb-8">
+                    <button onClick={handleSaveSettings} disabled={settingsSaving}
+                      className="flex items-center gap-2 px-8 py-3 font-sans text-sm font-semibold rounded-full text-white disabled:opacity-60 transition-all"
+                      style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", boxShadow: "0 4px 20px rgba(74,144,217,0.4)" }}>
+                      {settingsSaving ? <FaSpinner className="animate-spin" /> : <FaSave />}
+                      {settingsSaving ? "Menyimpan..." : "Simpan Settings Tema"}
                     </button>
                   </motion.div>
                 </motion.div>

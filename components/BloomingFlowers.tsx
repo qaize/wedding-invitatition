@@ -27,11 +27,11 @@ function randomBetween(min: number, max: number) {
 }
 
 const FLOWER_COLORS = [
-  { petal: "rgba(125,184,232,0.28)", center: "rgba(184,217,240,0.55)", glow: "rgba(74,144,217,0.12)"  },
-  { petal: "rgba(184,217,240,0.25)", center: "rgba(255,255,255,0.55)",  glow: "rgba(125,184,232,0.10)" },
-  { petal: "rgba(74,144,217,0.22)",  center: "rgba(147,197,253,0.55)",  glow: "rgba(44,114,192,0.12)"  },
-  { petal: "rgba(147,197,253,0.25)", center: "rgba(255,255,255,0.50)", glow: "rgba(125,184,232,0.11)" },
-  { petal: "rgba(255,255,255,0.20)", center: "rgba(184,217,240,0.55)",  glow: "rgba(184,217,240,0.08)" },
+  { petal: "rgba(var(--rgb-primary-light),0.28)", center: "rgba(var(--rgb-primary-light),0.55)", glow: "rgba(var(--rgb-primary),0.12)"  },
+  { petal: "rgba(var(--rgb-primary-light),0.25)", center: "rgba(255,255,255,0.55)",  glow: "rgba(var(--rgb-primary-light),0.10)" },
+  { petal: "rgba(var(--rgb-primary),0.22)",  center: "rgba(var(--rgb-primary-light),0.55)",  glow: "rgba(var(--rgb-primary),0.12)"  },
+  { petal: "rgba(var(--rgb-primary-light),0.25)", center: "rgba(255,255,255,0.50)", glow: "rgba(var(--rgb-primary-light),0.11)" },
+  { petal: "rgba(255,255,255,0.20)", center: "rgba(var(--rgb-primary-light),0.55)",  glow: "rgba(var(--rgb-primary-light),0.08)" },
 ];
 
 // SVG bunga — kelopak digenerate secara programatik
