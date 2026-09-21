@@ -111,7 +111,15 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.8 }}
-              className="text-sm font-sans tracking-[0.25em] uppercase mb-4" style={{ color: "rgba(var(--rgb-primary-light),0.80)" }}
+              style={{
+                fontFamily:    "'Scheherazade New', serif",
+                fontSize:      "clamp(1.1rem, 3.5vw, 1.5rem)",
+                direction:     "rtl",
+                wordSpacing:   "0px",
+                letterSpacing: "0px",
+                color:         "rgba(var(--rgb-primary-light),0.90)",
+                marginBottom:  "1rem",
+              }}
             >
               بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ
             </motion.p>

@@ -203,8 +203,18 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
 
       <div className="relative max-w-4xl mx-auto">
         <ScrollReveal direction="up" delay={0} duration={0.8} className="text-center mb-14">
-          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>
-            Bismillahirrahmanirrahim
+          <p
+            className="mb-3"
+            style={{
+              fontFamily:    "'Scheherazade New', serif",
+              fontSize:      "clamp(1.1rem, 3.5vw, 1.5rem)",
+              direction:     "rtl",
+              wordSpacing:   "0px",
+              letterSpacing: "0px",
+              color:         c.label,
+            }}
+          >
+            بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ
           </p>
           <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}>
             Kedua Mempelai
