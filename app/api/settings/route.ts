@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAllSettings, upsertSettings } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
+import { sanitizeSettingsPayload } from "@/lib/sanitize";
 
 export async function GET() {
   try {
@@ -24,20 +25,13 @@ export async function PUT(req: NextRequest) {
     }
 
     const body = await req.json();
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ error: "Body harus berupa object key-value." }, { status: 400 });
+    const result = sanitizeSettingsPayload(body);
+
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 400 });
     }
 
-    // Pastikan semua value adalah string
-    const entries: Record<string, string> = {};
-    for (const [key, val] of Object.entries(body)) {
-      if (typeof val !== "string") {
-        return NextResponse.json({ error: `Value untuk key "${key}" harus string.` }, { status: 400 });
-      }
-      entries[key] = val;
-    }
-
-    await upsertSettings(entries);
+    await upsertSettings(result.entries);
     const updated = await getAllSettings();
     return NextResponse.json({ settings: updated });
   } catch (err) {

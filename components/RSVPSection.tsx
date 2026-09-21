@@ -11,6 +11,7 @@ import { FaHeart, FaCheckCircle, FaTimesCircle, FaQuestionCircle, FaPaperPlane, 
 import type { Wish } from "@/lib/db";
 import FlowerOrnament from "./FlowerOrnament";
 import ScrollReveal from "./ScrollReveal";
+import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
 
 // ──────────────────────────────────────────────
 // Komponen: Kartu satu ucapan
@@ -22,8 +23,13 @@ function WishCard({ wish }: { wish: Wish }) {
     masih_ragu:   { icon: <FaQuestionCircle className="text-amber-400" />, label: "Masih Ragu", bg: "bg-amber-50 text-amber-700 border-amber-200" },
   };
   const config = attendanceConfig[wish.attendance] ?? attendanceConfig.masih_ragu;
-  const formattedDate = new Date(wish.created_at).toLocaleDateString("id-ID", {
+
+  const dt = new Date(wish.created_at);
+  const formattedDate = dt.toLocaleDateString("id-ID", {
     day: "numeric", month: "long", year: "numeric",
+  });
+  const formattedTime = dt.toLocaleTimeString("id-ID", {
+    hour: "2-digit", minute: "2-digit",
   });
 
   return (
@@ -56,7 +62,9 @@ function WishCard({ wish }: { wish: Wish }) {
             </span>
           </div>
           <p className="font-sans text-slate-600 text-sm leading-relaxed break-words">{wish.message}</p>
-          <p className="font-sans text-slate-400 text-xs mt-2">{formattedDate}</p>
+          <p className="font-sans text-slate-400 text-xs mt-2">
+            {formattedDate} · {formattedTime}
+          </p>
         </div>
       </div>
     </motion.div>
@@ -80,8 +88,9 @@ const GUEST_LIMIT = 10;
 // ──────────────────────────────────────────────
 // Main Component
 // ──────────────────────────────────────────────
-export default function RSVPSection() {
+export default function RSVPSection({ variant = "light" }: { variant?: SectionVariant }) {
   const searchParams = useSearchParams();
+  const c = SECTION_COLORS[variant];
   const [form, setForm]         = useState<FormState>(EMPTY_FORM);
   const [wishes, setWishes]     = useState<Wish[]>([]);
   const [loading, setLoading]   = useState(false);
@@ -174,7 +183,7 @@ export default function RSVPSection() {
     <section
       id="rsvp"
       className="relative py-20 px-4 overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%)" }}
+      style={{ background: SECTION_BG[variant] }}
     >
       <FlowerOrnament position="top-left"     size="md" variant="gold" />
       <FlowerOrnament position="bottom-right" size="md" variant="gold" />
@@ -183,18 +192,18 @@ export default function RSVPSection() {
         {/* Header */}
         <ScrollReveal direction="up" duration={0.8} className="text-center mb-12">
           <div className="flex justify-center mb-3">
-            <FaHeart className="text-xl" style={{ color: "#4A90D9" }} />
+            <FaHeart className="text-xl" style={{ color: c.label }} />
           </div>
-          <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">Konfirmasi &amp; Ucapan</p>
-          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}>
-            Konfirmasi & Doa
+          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>Konfirmasi &amp; Ucapan</p>
+          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}>
+            Konfirmasi &amp; Doa
           </h2>
           <div className="flex items-center justify-center gap-3">
-            <div className="h-px w-16 bg-blue-300/40" />
-            <span className="text-blue-300/60 text-base">❧</span>
-            <div className="h-px w-16 bg-blue-300/40" />
+            <div className="h-px w-16" style={{ background: c.divider }} />
+            <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
+            <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-slate-500 text-sm italic mt-4">
+          <p className="font-serif text-sm italic mt-4" style={{ color: c.subtitle }}>
             Kehadiran dan doa restu Anda adalah hadiah terindah untuk kami.
           </p>
         </ScrollReveal>

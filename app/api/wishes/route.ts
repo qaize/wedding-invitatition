@@ -2,6 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import db, { toRows, type NewWish } from "@/lib/db";
+import { sanitizeString, sanitizeInt } from "@/lib/sanitize";
 
 // GET /api/wishes
 export async function GET() {
@@ -22,22 +23,27 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { name, attendance, guest_count, message } = body as Partial<NewWish>;
 
-    if (!name?.trim())
-      return NextResponse.json({ error: "Nama tidak boleh kosong." }, { status: 400 });
+    // Sanitasi & validasi name
+    const nameResult = sanitizeString(name, { maxLen: 150, required: true, fieldName: "Nama" });
+    if (!nameResult.ok)
+      return NextResponse.json({ error: nameResult.error }, { status: 400 });
 
-    if (!["hadir", "tidak_hadir", "masih_ragu"].includes(attendance ?? ""))
+    // Validasi attendance (whitelist enum)
+    const VALID_ATTENDANCE = ["hadir", "tidak_hadir", "masih_ragu"] as const;
+    if (!VALID_ATTENDANCE.includes(attendance as typeof VALID_ATTENDANCE[number]))
       return NextResponse.json({ error: "Status kehadiran tidak valid." }, { status: 400 });
 
-    if (!message?.trim())
-      return NextResponse.json({ error: "Pesan ucapan tidak boleh kosong." }, { status: 400 });
+    // Sanitasi & validasi message
+    const msgResult = sanitizeString(message, { maxLen: 1000, required: true, fieldName: "Pesan ucapan" });
+    if (!msgResult.ok)
+      return NextResponse.json({ error: msgResult.error }, { status: 400 });
 
-    const guestCount = Math.min(20, Math.max(1, Number(guest_count) || 1));
-    const sanitizedName    = name.trim().substring(0, 150);
-    const sanitizedMessage = message.trim().substring(0, 1000);
+    // Sanitasi guest_count
+    const guestCount = sanitizeInt(guest_count, { min: 1, max: 20, defaultVal: 1 });
 
     const result = await db.execute({
       sql:  "INSERT INTO wishes (name, attendance, guest_count, message) VALUES (?, ?, ?, ?) RETURNING id, name, attendance, guest_count, message, created_at",
-      args: [sanitizedName, attendance!, guestCount, sanitizedMessage],
+      args: [nameResult.value, attendance!, guestCount, msgResult.value],
     });
 
     return NextResponse.json({ wish: toRows(result)[0] }, { status: 201 });

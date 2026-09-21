@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import FlowerOrnament from "./FlowerOrnament";
 import ScrollReveal, { ScrollRevealItem } from "./ScrollReveal";
 import type { WeddingSettings } from "@/lib/settings";
+import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
 
 const PLACEHOLDER_BRIDE = "https://picsum.photos/seed/mona/400/400";
 const PLACEHOLDER_GROOM  = "https://picsum.photos/seed/bana/400/400";
@@ -29,13 +30,15 @@ interface ProfileCardProps {
   photo:            string;
   placeholder:      string;
   childOrder?:      string;
+  variant:          SectionVariant;
 }
 
 function ProfileCard({
   role, nickname, fullName, fatherName, motherName,
-  motherDeceased = false, photo, placeholder, childOrder,
+  motherDeceased = false, photo, placeholder, childOrder, variant,
 }: ProfileCardProps) {
   const [imgSrc, setImgSrc] = useState(photo || placeholder);
+  const c = SECTION_COLORS[variant];
 
   // Sync saat prop photo berubah (setelah settings dimuat)
   useEffect(() => {
@@ -52,10 +55,10 @@ function ProfileCard({
     >
       {/* Bingkai foto bulat dengan ornamen sudut */}
       <div className="relative mb-6">
-        <span className="absolute -top-3 -left-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
-        <span className="absolute -top-3 -right-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
-        <span className="absolute -bottom-3 -left-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
-        <span className="absolute -bottom-3 -right-3 text-blue-300/60 text-2xl z-10 select-none" aria-hidden>✦</span>
+        <span className="absolute -top-3 -left-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
+        <span className="absolute -top-3 -right-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
+        <span className="absolute -bottom-3 -left-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
+        <span className="absolute -bottom-3 -right-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
 
         <div
           className="p-1 rounded-full"
@@ -79,43 +82,44 @@ function ProfileCard({
         </div>
       </div>
 
-      <p className="font-sans text-blue-500 text-xs tracking-[0.3em] uppercase mb-2">{role}</p>
+      <p className="font-sans text-xs tracking-[0.3em] uppercase mb-2" style={{ color: c.label }}>{role}</p>
 
-      <h3 className="font-script leading-tight mb-1" style={{ fontSize: "clamp(2.5rem, 8vw, 3.5rem)", color: "#1A3A5C" }}>
+      <h3 className="font-script leading-tight mb-1" style={{ fontSize: "clamp(2.5rem, 8vw, 3.5rem)", color: c.titleScript }}>
         {nickname}
       </h3>
 
       <div className="flex items-center gap-2 my-3">
-        <div className="h-px w-10 bg-blue-300/40" />
-        <span className="text-blue-300/60 text-xs">✦</span>
-        <div className="h-px w-10 bg-blue-300/40" />
+        <div className="h-px w-10" style={{ background: c.divider }} />
+        <span className="text-xs" style={{ color: c.dividerIcon }}>✦</span>
+        <div className="h-px w-10" style={{ background: c.divider }} />
       </div>
 
-      <p className="font-heading font-semibold text-base mb-3" style={{ color: "#1A3A5C" }}>
+      <p className="font-heading font-semibold text-base mb-3" style={{ color: c.title }}>
         {fullName}
         {childOrder && (
-          <span className="font-sans font-normal text-xs ml-2" style={{ color: "#94a3b8" }}>
+          <span className="font-sans font-normal text-xs ml-2" style={{ color: c.subtitle }}>
             (Anak {childOrder})
           </span>
         )}
       </p>
 
-      <p className="font-sans text-slate-500 text-sm leading-relaxed">
+      <p className="font-sans text-sm leading-relaxed" style={{ color: c.subtitle }}>
         {role === "Mempelai Wanita" ? "Putri" : "Putra"} dari
       </p>
-      <p className="font-serif text-sm font-medium mt-1" style={{ color: "#1A3A5C" }}>
+      <p className="font-serif text-sm font-medium mt-1" style={{ color: c.title }}>
         Bapak {fatherName}
       </p>
-      <p className="font-sans text-slate-400 text-xs mb-0.5">&amp;</p>
-      <p className="font-serif text-sm font-medium" style={{ color: "#1A3A5C" }}>
+      <p className="font-sans text-xs mb-0.5" style={{ color: c.subtitle }}>&amp;</p>
+      <p className="font-serif text-sm font-medium" style={{ color: c.title }}>
         {motherDeceased ? "Almh. " : "Ibu "}{motherName}
       </p>
     </motion.div>
   );
 }
 
-export default function BrideGroomSection() {
+export default function BrideGroomSection({ variant = "light" }: { variant?: SectionVariant }) {
   const [settings, setSettings] = useState<WeddingSettings | null>(null);
+  const c = SECTION_COLORS[variant];
 
   useEffect(() => {
     fetch("/api/settings")
@@ -131,7 +135,7 @@ export default function BrideGroomSection() {
     <section
       id="profile"
       className="relative py-20 px-4 overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%)" }}
+      style={{ background: SECTION_BG[variant] }}
     >
       <FlowerOrnament position="top-left"     size="lg" variant="blue" />
       <FlowerOrnament position="bottom-right" size="lg" variant="blue" />
@@ -140,22 +144,22 @@ export default function BrideGroomSection() {
 
       <div className="relative max-w-4xl mx-auto">
         <ScrollReveal direction="up" delay={0} duration={0.8} className="text-center mb-14">
-          <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">
+          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>
             Bismillahirrahmanirrahim
           </p>
-          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}>
+          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}>
             Kedua Mempelai
           </h2>
           <div className="flex items-center justify-center gap-3">
-            <div className="h-px w-16 bg-blue-300/40" />
-            <span className="text-blue-300/60 text-base">❧</span>
-            <div className="h-px w-16 bg-blue-300/40" />
+            <div className="h-px w-16" style={{ background: c.divider }} />
+            <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
+            <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-slate-500 text-sm italic mt-5 max-w-md mx-auto leading-relaxed">
+          <p className="font-serif text-sm italic mt-5 max-w-md mx-auto leading-relaxed" style={{ color: c.subtitle }}>
             "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu
             isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya."
           </p>
-          <p className="font-sans text-blue-500 text-xs mt-2 tracking-wide">— Q.S. Ar-Rum: 21</p>
+          <p className="font-sans text-xs mt-2 tracking-wide" style={{ color: c.label }}>— Q.S. Ar-Rum: 21</p>
         </ScrollReveal>
 
         <ScrollReveal
@@ -176,21 +180,22 @@ export default function BrideGroomSection() {
               photo={s?.bride_photo_url           ?? ""}
               placeholder={PLACEHOLDER_BRIDE}
               childOrder={s?.bride_child_order}
+              variant={variant}
             />
           </ScrollRevealItem>
 
           {/* Pemisah desktop */}
           <ScrollRevealItem direction="scale" duration={0.6} className="hidden md:flex flex-col items-center justify-center self-stretch px-6 py-8">
-            <div className="w-px flex-1 bg-blue-300/40" />
-            <span className="font-script text-5xl my-4" style={{ color: "#4A90D9" }}>&amp;</span>
-            <div className="w-px flex-1 bg-blue-300/40" />
+            <div className="w-px flex-1" style={{ background: c.divider }} />
+            <span className="font-script text-5xl my-4" style={{ color: c.label }}>&amp;</span>
+            <div className="w-px flex-1" style={{ background: c.divider }} />
           </ScrollRevealItem>
 
           {/* Divider mobile */}
           <div className="md:hidden flex items-center gap-3 w-full my-8 px-4">
-            <div className="h-px flex-1 bg-blue-300/40" />
-            <span className="font-script text-3xl" style={{ color: "#4A90D9" }}>&amp;</span>
-            <div className="h-px flex-1 bg-blue-300/40" />
+            <div className="h-px flex-1" style={{ background: c.divider }} />
+            <span className="font-script text-3xl" style={{ color: c.label }}>&amp;</span>
+            <div className="h-px flex-1" style={{ background: c.divider }} />
           </div>
 
           {/* Mempelai Pria */}
@@ -205,6 +210,7 @@ export default function BrideGroomSection() {
               photo={s?.groom_photo_url           ?? ""}
               placeholder={PLACEHOLDER_GROOM}
               childOrder={s?.groom_child_order}
+              variant={variant}
             />
           </ScrollRevealItem>
         </ScrollReveal>

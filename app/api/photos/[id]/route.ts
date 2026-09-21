@@ -51,14 +51,21 @@ export async function PATCH(
 
   const { id } = await params;
   const photoId = parseInt(id, 10);
-  if (isNaN(photoId))
+  if (isNaN(photoId) || photoId <= 0)
     return NextResponse.json({ error: "ID tidak valid." }, { status: 400 });
 
   try {
-    const { caption } = await request.json();
+    const body = await request.json();
+
+    // Sanitasi caption — opsional, maks 200 karakter
+    const { sanitizeString } = await import("@/lib/sanitize");
+    const captionResult = sanitizeString(body?.caption, { maxLen: 200, required: false, fieldName: "Caption" });
+    if (!captionResult.ok)
+      return NextResponse.json({ error: captionResult.error }, { status: 400 });
+
     const result = await db.execute({
       sql:  "UPDATE photos SET caption = ? WHERE id = ? RETURNING id, caption",
-      args: [caption?.trim() ?? "", photoId],
+      args: [captionResult.value, photoId],
     });
 
     const rows = toRows(result);

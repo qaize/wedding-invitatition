@@ -10,6 +10,7 @@ import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import { FaExpand, FaImages, FaSpinner } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
+import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
 
 interface Photo {
   id: number;
@@ -39,12 +40,13 @@ const itemVariants = {
   visible:  { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 
-export default function GallerySection() {
+export default function GallerySection({ variant = "dark" }: { variant?: SectionVariant }) {
   const [photos, setPhotos]         = useState<Photo[]>([]);
   const [loading, setLoading]       = useState(true);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [visible, setVisible]       = useState(true);
+  const c = SECTION_COLORS[variant];
 
   useEffect(() => {
     // Cek flag visibilitas dari settings
@@ -82,35 +84,37 @@ export default function GallerySection() {
     <section
       id="galeri"
       className="relative py-20 px-4 overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%)" }}
+      style={{ background: SECTION_BG[variant] }}
     >
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-blue-400/8 blur-3xl" />
+        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-blue-400/10 blur-3xl" />
         <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-blue-300/10 blur-3xl" />
+        <div className="absolute inset-0 opacity-[0.04]"
+          style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-5xl mx-auto">
         {/* Header */}
         <ScrollReveal direction="up" duration={0.8} className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <FaImages className="text-base" style={{ color: "#4A90D9" }} />
+            <FaImages className="text-base" style={{ color: c.label }} />
           </div>
-          <p className="font-sans text-blue-500 text-xs tracking-[0.4em] uppercase mb-3">
+          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>
             Momen Kami
           </p>
           <h2
             className="font-script mb-4"
-            style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#1A3A5C" }}
+            style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}
           >
             Galeri Foto
           </h2>
           <div className="flex items-center justify-center gap-3">
-            <div className="h-px w-16 bg-blue-300/40" />
-            <span className="text-blue-300/60 text-base">❧</span>
-            <div className="h-px w-16 bg-blue-300/40" />
+            <div className="h-px w-16" style={{ background: c.divider }} />
+            <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
+            <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-slate-500 text-sm italic mt-4 max-w-xs mx-auto">
+          <p className="font-serif text-sm italic mt-4 max-w-xs mx-auto" style={{ color: c.subtitle }}>
             Setiap foto menyimpan kenangan yang tak ternilai.
           </p>
         </ScrollReveal>

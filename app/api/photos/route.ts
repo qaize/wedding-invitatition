@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file    = formData.get("file") as File | null;
-    const caption = (formData.get("caption") as string | null)?.trim() ?? "";
+    const rawCaption = formData.get("caption");
 
     if (!file)
       return NextResponse.json({ error: "File foto wajib diunggah." }, { status: 400 });
@@ -34,6 +34,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Hanya file gambar yang diizinkan." }, { status: 400 });
     if (file.size > 10 * 1024 * 1024)
       return NextResponse.json({ error: "Ukuran file maksimal 10MB." }, { status: 400 });
+
+    // Sanitasi caption
+    const { sanitizeString } = await import("@/lib/sanitize");
+    const captionResult = sanitizeString(rawCaption, { maxLen: 200, required: false, fieldName: "Caption" });
+    if (!captionResult.ok)
+      return NextResponse.json({ error: captionResult.error }, { status: 400 });
 
     const buffer   = Buffer.from(await file.arrayBuffer());
     const uploaded = await uploadToCloudinary(buffer, { folder: "wedding/gallery" });
@@ -46,7 +52,7 @@ export async function POST(request: NextRequest) {
 
     const result = await db.execute({
       sql:  "INSERT INTO photos (cloudinary_id, url, caption, sort_order) VALUES (?, ?, ?, ?) RETURNING id, cloudinary_id, url, caption, sort_order, created_at",
-      args: [uploaded.public_id, uploaded.secure_url, caption, sortOrder],
+      args: [uploaded.public_id, uploaded.secure_url, captionResult.value, sortOrder],
     });
 
     return NextResponse.json({ photo: toRows(result)[0] }, { status: 201 });

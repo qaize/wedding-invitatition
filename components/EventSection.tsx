@@ -8,6 +8,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FaMapMarkerAlt, FaCalendarPlus, FaClock, FaCalendarAlt } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
+import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
 
 // ──────────────────────────────────────────────
 // Types
@@ -246,7 +247,7 @@ function EventCard({ event }: { event: EventData }) {
 // ──────────────────────────────────────────────
 // Countdown Timer
 // ──────────────────────────────────────────────
-function CountdownTimer({ dateIso }: { dateIso: string }) {
+function CountdownTimer({ dateIso, variant }: { dateIso: string; variant: SectionVariant }) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [mounted, setMounted] = useState(false);
 
@@ -270,6 +271,14 @@ function CountdownTimer({ dateIso }: { dateIso: string }) {
 
   if (!mounted) return null;
 
+  const isLight = variant === "light";
+  const boxBg     = isLight ? "rgba(26,58,92,0.08)"  : "rgba(15,35,64,0.85)";
+  const boxBorder = isLight ? "rgba(74,144,217,0.3)"  : "rgba(74,144,217,0.5)";
+  const boxShadow = isLight ? "0 2px 12px rgba(26,58,92,0.1)" : "0 2px 16px rgba(0,0,0,0.25)";
+  const numColor  = isLight ? "#1A3A5C"              : "#93C5FD";
+  const lblColor  = isLight ? "#4A90D9"              : "rgba(184,217,240,0.7)";
+  const sepColor  = isLight ? "#4A90D9"              : "#4A90D9";
+
   const units = [
     { label: "Hari",   value: timeLeft.days },
     { label: "Jam",    value: timeLeft.hours },
@@ -284,13 +293,13 @@ function CountdownTimer({ dateIso }: { dateIso: string }) {
           <div className="flex flex-col items-center">
             <div
               className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center rounded-2xl font-heading font-bold text-2xl sm:text-3xl"
-              style={{ background: "rgba(15,35,64,0.85)", border: "1px solid rgba(74,144,217,0.5)", boxShadow: "0 2px 16px rgba(0,0,0,0.25)", color: "#93C5FD" }}
+              style={{ background: boxBg, border: `1px solid ${boxBorder}`, boxShadow, color: numColor }}
             >
               {String(value).padStart(2, "0")}
             </div>
-            <span className="font-sans text-blue-200/70 text-xs mt-1.5 tracking-widest uppercase">{label}</span>
+            <span className="font-sans text-xs mt-1.5 tracking-widest uppercase" style={{ color: lblColor }}>{label}</span>
           </div>
-          {i < 3 && <span className="font-heading text-2xl font-bold mb-5" style={{ color: "#4A90D9" }}>:</span>}
+          {i < 3 && <span className="font-heading text-2xl font-bold mb-5" style={{ color: sepColor }}>:</span>}
         </div>
       ))}
     </div>
@@ -300,8 +309,9 @@ function CountdownTimer({ dateIso }: { dateIso: string }) {
 // ──────────────────────────────────────────────
 // Main Component
 // ──────────────────────────────────────────────
-export default function EventSection() {
+export default function EventSection({ variant = "dark" }: { variant?: SectionVariant }) {
   const [raw, setRaw] = useState<Record<string, string> | null>(null);
+  const c = SECTION_COLORS[variant];
 
   useEffect(() => {
     fetch("/api/settings")
@@ -351,31 +361,31 @@ export default function EventSection() {
     <section
       id="acara"
       className="relative py-20 px-4 overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #0F2340 0%, #1A3A5C 60%, #2C5282 100%)" }}
+      style={{ background: SECTION_BG[variant] }}
     >
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl" />
         <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl" />
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-5xl mx-auto">
         <ScrollReveal direction="up" duration={0.85} className="text-center mb-4">
-          <p className="font-sans text-blue-300/70 text-xs tracking-[0.4em] uppercase mb-3">Tandai Tanggalnya</p>
-          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: "#93C5FD" }}>
+          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>Tandai Tanggalnya</p>
+          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}>
             Detail Acara
           </h2>
           <div className="flex items-center justify-center gap-3">
-            <div className="h-px w-16 bg-blue-300/40" />
-            <FaCalendarAlt className="text-sm" style={{ color: "#4A90D9" }} />
-            <div className="h-px w-16 bg-blue-300/40" />
+            <div className="h-px w-16" style={{ background: c.divider }} />
+            <FaCalendarAlt className="text-sm" style={{ color: c.dividerIcon }} />
+            <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-blue-100/70 text-sm italic mt-4 max-w-sm mx-auto">
+          <p className="font-serif text-sm italic mt-4 max-w-sm mx-auto" style={{ color: c.subtitle }}>
             Dengan penuh syukur dan bahagia, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu.
           </p>
         </ScrollReveal>
 
-        <CountdownTimer dateIso={dateIso} />
+        <CountdownTimer dateIso={dateIso} variant={variant} />
 
         <motion.div
           variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.22 } } }}

@@ -65,6 +65,7 @@ interface Wish {
   id: number;
   name: string;
   attendance: "hadir" | "tidak_hadir" | "masih_ragu";
+  guest_count: number;
   message: string;
   created_at: string;
 }
@@ -389,6 +390,9 @@ export default function AdminDashboard() {
   const statsHadir      = wishes.filter((w) => w.attendance === "hadir").length;
   const statsTidak      = wishes.filter((w) => w.attendance === "tidak_hadir").length;
   const statsRagu       = wishes.filter((w) => w.attendance === "masih_ragu").length;
+  const statsTotalTamu  = wishes
+    .filter((w) => w.attendance === "hadir")
+    .reduce((sum, w) => sum + (w.guest_count ?? 1), 0);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -422,16 +426,17 @@ export default function AdminDashboard() {
 
         {/* ── Stats cards ── */}
         <motion.div
-          className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"
+          className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6"
           variants={containerVariants}
           initial="initial"
           animate="animate"
         >
           {[
-            { label: "Total Foto",       value: photos.length,  color: "#1A3A5C",  icon: <FaCamera /> },
-            { label: "Hadir",            value: statsHadir,     color: "#16a34a",  icon: <FaCheckCircle /> },
-            { label: "Tidak Hadir",      value: statsTidak,     color: "#dc2626",  icon: <FaTimesCircle /> },
-            { label: "Masih Ragu",       value: statsRagu,      color: "#d97706",  icon: <FaQuestionCircle /> },
+            { label: "Total Foto",       value: photos.length,    color: "#1A3A5C",  icon: <FaCamera /> },
+            { label: "Hadir",            value: statsHadir,       color: "#16a34a",  icon: <FaCheckCircle /> },
+            { label: "Tidak Hadir",      value: statsTidak,       color: "#dc2626",  icon: <FaTimesCircle /> },
+            { label: "Masih Ragu",       value: statsRagu,        color: "#d97706",  icon: <FaQuestionCircle /> },
+            { label: "Total Tamu",       value: statsTotalTamu,   color: "#2C72C0",  icon: <FaUsers /> },
           ].map((s) => (
             <motion.div
               key={s.label}
@@ -671,9 +676,9 @@ export default function AdminDashboard() {
                 <div className="bg-white shadow-sm overflow-hidden"
                   style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
                   {/* Table header */}
-                  <div className="hidden sm:grid grid-cols-[1fr_140px_2fr_120px] gap-4 px-4 py-3 bg-gray-50 border-b"
+                  <div className="hidden sm:grid grid-cols-[1fr_130px_60px_2fr_140px] gap-4 px-4 py-3 bg-gray-50 border-b"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
-                    {["Nama", "Kehadiran", "Ucapan", "Tanggal"].map((h) => (
+                    {["Nama", "Kehadiran", "Tamu", "Ucapan", "Tanggal & Waktu"].map((h) => (
                       <span key={h} className="font-sans text-xs font-semibold text-gray-500 uppercase tracking-wider">
                         {h}
                       </span>
@@ -690,7 +695,7 @@ export default function AdminDashboard() {
                     {wishes.map((wish) => (
                       <motion.div key={wish.id}
                         variants={itemVariants}
-                        className="grid grid-cols-1 sm:grid-cols-[1fr_140px_2fr_120px] gap-2 sm:gap-4 px-4 py-4 hover:bg-gray-50 transition-colors">
+                        className="grid grid-cols-1 sm:grid-cols-[1fr_130px_60px_2fr_140px] gap-2 sm:gap-4 px-4 py-4 hover:bg-gray-50 transition-colors">
                         {/* Nama */}
                         <div className="flex items-center gap-2">
                           <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
@@ -707,25 +712,46 @@ export default function AdminDashboard() {
                           <AttendanceBadge attendance={wish.attendance} />
                         </div>
 
+                        {/* Jumlah tamu */}
+                        <div className="flex items-center">
+                          {wish.attendance === "hadir" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-sans font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                              {wish.guest_count ?? 1}
+                            </span>
+                          ) : (
+                            <span className="text-gray-300 text-xs">—</span>
+                          )}
+                        </div>
+
                         {/* Pesan */}
                         <p className="font-sans text-sm text-gray-600 leading-relaxed line-clamp-2 sm:line-clamp-3">
                           {wish.message}
                         </p>
 
-                        {/* Tanggal */}
-                        <p className="font-sans text-xs text-gray-400 flex items-center sm:justify-end">
-                          {new Date(wish.created_at).toLocaleDateString("id-ID", {
-                            day: "numeric", month: "short", year: "numeric",
-                          })}
-                        </p>
+                        {/* Tanggal & Waktu */}
+                        <div className="flex flex-col justify-center sm:items-end gap-0.5">
+                          <span className="font-sans text-xs text-gray-500">
+                            {new Date(wish.created_at).toLocaleDateString("id-ID", {
+                              day: "numeric", month: "short", year: "numeric",
+                            })}
+                          </span>
+                          <span className="font-sans text-xs text-gray-400">
+                            {new Date(wish.created_at).toLocaleTimeString("id-ID", {
+                              hour: "2-digit", minute: "2-digit",
+                            })}
+                          </span>
+                        </div>
                       </motion.div>
                     ))}
                   </motion.div>
 
-                  <div className="px-4 py-3 bg-gray-50 border-t text-right"
+                  <div className="px-4 py-3 bg-gray-50 border-t flex items-center justify-between"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
                     <span className="font-sans text-xs text-gray-400">
-                      Total: {wishes.length} tamu
+                      {wishes.length} respons diterima
+                    </span>
+                    <span className="font-sans text-xs font-semibold text-blue-700">
+                      Total tamu konfirmasi hadir: {statsTotalTamu} orang
                     </span>
                   </div>
                 </div>

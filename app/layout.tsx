@@ -9,6 +9,9 @@ import FontProvider from "@/components/FontProvider";
 // SEO Metadata
 // ──────────────────────────────────────────────
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_BASE_URL ?? "https://localhost:3000"
+  ),
   title: "Undangan Pernikahan Mona & Bana | 11 Desember 2026",
   description:
     "Dengan penuh syukur dan bahagia, kami mengundang Anda untuk hadir dan memberikan doa restu pada pernikahan Mona & Bana, Jum'at 11 Desember 2026 di Kota Padang, Sumatera Barat.",

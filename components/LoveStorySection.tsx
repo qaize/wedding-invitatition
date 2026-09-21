@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { FaHeart } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
 import type { LoveStoryItem } from "@/lib/settings";
+import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
 
 const DEFAULT_STORY: LoveStoryItem[] = [
   { year: "2019", title: "Awal Pertemuan",    icon: "🌱", text: "Kami pertama kali bertemu di sebuah acara kampus di Padang. Sebuah percakapan singkat yang ternyata menjadi awal dari segalanya." },
@@ -16,18 +17,17 @@ const DEFAULT_STORY: LoveStoryItem[] = [
   { year: "2026", title: "Menuju Pelaminan",  icon: "👰", text: "Kini kami siap menyempurnakan separuh agama, memohon doa restu dari keluarga dan sahabat tercinta." },
 ];
 
-export default function LoveStorySection() {
+export default function LoveStorySection({ variant = "light" }: { variant?: SectionVariant }) {
   const [story, setStory]   = useState<LoveStoryItem[]>(DEFAULT_STORY);
   const [visible, setVisible] = useState(true);
+  const c = SECTION_COLORS[variant];
 
   useEffect(() => {
     fetch("/api/settings")
       .then((r) => r.json())
       .then((data) => {
         const s: Record<string, string> = data.settings ?? {};
-        // Visibilitas section
         setVisible(s.show_section_kisah !== "0");
-        // Love story items
         if (s.love_story) {
           try { setStory(JSON.parse(s.love_story)); } catch { /* pakai default */ }
         }
@@ -41,7 +41,7 @@ export default function LoveStorySection() {
     <section
       id="kisah"
       className="relative py-20 px-4 overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #F0F7FF 0%, #E8F4FD 100%)" }}
+      style={{ background: SECTION_BG[variant] }}
     >
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#1A3A5C]/5 blur-3xl" />
@@ -51,23 +51,23 @@ export default function LoveStorySection() {
       <div className="relative max-w-2xl mx-auto">
         <ScrollReveal direction="up" duration={0.8} className="text-center mb-12">
           <div className="flex justify-center mb-3">
-            <FaHeart className="text-[#4A90D9] text-xl" />
+            <FaHeart className="text-xl" style={{ color: c.label }} />
           </div>
-          <p className="font-sans text-[#4A90D9] text-xs tracking-[0.4em] uppercase mb-3">Perjalanan Kami</p>
-          <h2 className="font-script text-[#1A3A5C] mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)" }}>
+          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>Perjalanan Kami</p>
+          <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}>
             Kisah Cinta
           </h2>
           <div className="flex items-center justify-center gap-3">
-            <div className="h-px w-16" style={{ background: "#7DB8E8" }} />
-            <span className="text-[#4A90D9] text-base">❧</span>
-            <div className="h-px w-16" style={{ background: "#7DB8E8" }} />
+            <div className="h-px w-16" style={{ background: c.divider }} />
+            <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
+            <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
         </ScrollReveal>
 
         <div className="relative">
           <div
             className="absolute left-5 top-0 bottom-0 w-px"
-            style={{ background: "linear-gradient(180deg, transparent, rgba(125,184,232,0.6), transparent)" }}
+            style={{ background: `linear-gradient(180deg, transparent, ${c.divider}, transparent)` }}
           />
           <div className="space-y-8">
             {story.map((item, idx) => (
@@ -87,11 +87,16 @@ export default function LoveStorySection() {
                 </div>
                 <div
                   className="p-5"
-                  style={{ background: "white", borderRadius: "24px", border: "1px solid rgba(74,144,217,0.15)", boxShadow: "0 4px 20px rgba(74,144,217,0.1)" }}
+                  style={{
+                    background:   c.cardBg,
+                    borderRadius: "24px",
+                    border:       `1px solid ${c.cardBorder}`,
+                    boxShadow:    c.cardShadow,
+                  }}
                 >
-                  <p className="font-sans text-xs tracking-widest uppercase mb-1" style={{ color: "#4A90D9" }}>{item.year}</p>
-                  <h3 className="font-heading font-semibold text-lg mb-2" style={{ color: "#1A3A5C" }}>{item.title}</h3>
-                  <p className="font-sans text-gray-600 text-sm leading-relaxed">{item.text}</p>
+                  <p className="font-sans text-xs tracking-widest uppercase mb-1" style={{ color: c.label }}>{item.year}</p>
+                  <h3 className="font-heading font-semibold text-lg mb-2" style={{ color: c.title }}>{item.title}</h3>
+                  <p className="font-sans text-sm leading-relaxed" style={{ color: c.text }}>{item.text}</p>
                 </div>
               </motion.div>
             ))}

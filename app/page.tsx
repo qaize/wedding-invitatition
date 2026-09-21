@@ -23,6 +23,7 @@ const BrideGroomSection  = dynamic(() => import("@/components/BrideGroomSection"
 const EventSection       = dynamic(() => import("@/components/EventSection"));
 const LoveStorySection   = dynamic(() => import("@/components/LoveStorySection"));
 const GallerySection     = dynamic(() => import("@/components/GallerySection"));
+const DoaSection         = dynamic(() => import("@/components/DoaSection"));
 const WeddingGiftSection = dynamic(() => import("@/components/WeddingGiftSection"));
 const RSVPSection        = dynamic(() => import("@/components/RSVPSection"), {
   ssr: false,
@@ -61,6 +62,7 @@ const ALL_NAV_ITEMS = [
   { href: "#acara",   label: "Acara",    id: "acara",    alwaysShow: true  },
   { href: "#kisah",   label: "Kisah",    id: "kisah",    settingKey: "show_section_kisah"  },
   { href: "#galeri",  label: "Galeri",   id: "galeri",   settingKey: "show_section_galeri" },
+  { href: "#doa",     label: "Doa",      id: "doa",      settingKey: "show_section_gift"   },
   { href: "#gift",    label: "Hadiah",   id: "gift",     settingKey: "show_section_gift"   },
   { href: "#rsvp",    label: "RSVP",     id: "rsvp",     settingKey: "show_section_rsvp"   },
 ];
@@ -188,6 +190,33 @@ export default function WeddingPage() {
   // null = belum selesai fetch, default tampilkan semua (hindari flicker)
   const show = (key: string) => sectionFlags === null || sectionFlags[key] !== "0";
 
+  // Hitung variant alternating berdasarkan sections yang benar-benar visible.
+  // show() di-inline agar tidak ada stale closure risk.
+  const variants = useMemo(() => {
+    type V = "light" | "dark";
+    const isVisible = (key: string) =>
+      sectionFlags === null || sectionFlags[key] !== "0";
+
+    const sections: { id: string; visible: boolean }[] = [
+      { id: "profile", visible: true },
+      { id: "acara",   visible: true },
+      { id: "kisah",   visible: isVisible("show_section_kisah")  },
+      { id: "galeri",  visible: isVisible("show_section_galeri") },
+      { id: "doa",     visible: isVisible("show_section_gift")   },
+      { id: "gift",    visible: isVisible("show_section_gift")   },
+      { id: "rsvp",    visible: isVisible("show_section_rsvp")   },
+    ];
+    let idx = 0;
+    const map: Record<string, V> = {};
+    for (const s of sections) {
+      if (s.visible) {
+        map[s.id] = idx % 2 === 0 ? "light" : "dark";
+        idx++;
+      }
+    }
+    return map;
+  }, [sectionFlags]);
+
   const handleOpenInvitation = () => {
     // Panggil play TEPAT saat user gesture (klik tombol) masih aktif
     audioRef.current?.playOnOpen();
@@ -246,22 +275,25 @@ export default function WeddingPage() {
         }}
       >
         {/* Profile Mempelai — selalu tampil */}
-        <BrideGroomSection />
+        <BrideGroomSection variant={variants["profile"] ?? "light"} />
 
         {/* Detail Acara — selalu tampil */}
-        <EventSection />
+        <EventSection variant={variants["acara"] ?? "dark"} />
 
         {/* Kisah Cinta */}
-        {show("show_section_kisah") && <LoveStorySection />}
+        {show("show_section_kisah") && <LoveStorySection variant={variants["kisah"] ?? "light"} />}
 
         {/* Galeri Foto */}
-        {show("show_section_galeri") && <GallerySection />}
+        {show("show_section_galeri") && <GallerySection variant={variants["galeri"] ?? "dark"} />}
+
+        {/* Doa Mempelai */}
+        {show("show_section_gift") && <DoaSection variant={variants["doa"] ?? "light"} />}
 
         {/* Wedding Gift */}
-        {show("show_section_gift") && <WeddingGiftSection />}
+        {show("show_section_gift") && <WeddingGiftSection variant={variants["gift"] ?? "dark"} />}
 
         {/* RSVP & Ucapan */}
-        {show("show_section_rsvp") && <RSVPSection />}
+        {show("show_section_rsvp") && <RSVPSection variant={variants["rsvp"] ?? "light"} />}
 
         {/* Footer */}
         <Footer />

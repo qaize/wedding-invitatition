@@ -4,17 +4,34 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import db, { toRows, type Admin } from "@/lib/db";
 import { signToken, COOKIE_NAME } from "@/lib/auth";
+import { sanitizeString } from "@/lib/sanitize";
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, password } = await request.json();
+    const body = await request.json();
 
-    if (!username || !password)
-      return NextResponse.json({ error: "Username dan password wajib diisi." }, { status: 400 });
+    // Sanitasi & length limit — mencegah DoS via oversized payload
+    const usernameResult = sanitizeString(body?.username, {
+      maxLen: 80, required: true, fieldName: "Username",
+    });
+
+    // Password: strip karakter berbahaya tapi JANGAN trim — spasi di password valid
+    if (typeof body?.password !== "string" || body.password.length === 0) {
+      return NextResponse.json({ error: "Username atau password tidak valid." }, { status: 400 });
+    }
+    const { stripDangerousChars } = await import("@/lib/sanitize");
+    const cleanPassword = stripDangerousChars(body.password);
+    if (cleanPassword.length === 0 || cleanPassword.length > 200) {
+      return NextResponse.json({ error: "Username atau password tidak valid." }, { status: 400 });
+    }
+
+    if (!usernameResult.ok) {
+      return NextResponse.json({ error: "Username atau password tidak valid." }, { status: 400 });
+    }
 
     const result = await db.execute({
       sql:  "SELECT id, username, password_hash FROM admins WHERE username = ?",
-      args: [username.trim()],
+      args: [usernameResult.value],
     });
 
     const admins = toRows<Admin>(result);
@@ -22,7 +39,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Username atau password salah." }, { status: 401 });
 
     const admin = admins[0];
-    const valid = await bcrypt.compare(password, admin.password_hash);
+    const valid = await bcrypt.compare(cleanPassword, admin.password_hash);
     if (!valid)
       return NextResponse.json({ error: "Username atau password salah." }, { status: 401 });
 

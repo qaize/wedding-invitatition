@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaGift, FaRegCopy, FaCheck, FaMapMarkerAlt, FaUniversity } from "react-icons/fa";
 import type { BankAccount } from "@/lib/settings";
+import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
 
 const DEFAULT_BANKS: BankAccount[] = [
   { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
@@ -29,7 +30,7 @@ const fadeUp = {
   }),
 };
 
-export default function WeddingGiftSection() {
+export default function WeddingGiftSection({ variant = "dark" }: { variant?: SectionVariant }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isOpen, setIsOpen]     = useState(false);
   const [gift, setGift] = useState<GiftSettings>({
@@ -39,6 +40,7 @@ export default function WeddingGiftSection() {
     showBank:     true,
     showAddress:  true,
   });
+  const c = SECTION_COLORS[variant];
 
   useEffect(() => {
     fetch("/api/settings")
@@ -73,18 +75,18 @@ export default function WeddingGiftSection() {
     <section
       id="gift"
       className="relative py-20 px-4 overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #0F2340 0%, #1A3A5C 60%, #2C5282 100%)" }}
+      style={{ background: SECTION_BG[variant] }}
     >
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-[#4A90D9]/10 blur-3xl" />
         <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-[#7DB8E8]/10 blur-3xl" />
-        <div className="absolute inset-0 opacity-5"
+        <div className="absolute inset-0 opacity-[0.04]"
           style={{ backgroundImage: "radial-gradient(circle, #4A90D9 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       </div>
 
       <div className="relative max-w-2xl mx-auto">
-        {/* Header — klik untuk toggle */}
+        {/* Header */}
         <motion.div
           variants={fadeUp}
           custom={0}
@@ -94,23 +96,23 @@ export default function WeddingGiftSection() {
           className="text-center mb-6"
         >
           <div className="flex justify-center mb-3">
-            <FaGift className="text-[#7DB8E8] text-xl" />
+            <FaGift style={{ color: c.label }} className="text-xl" />
           </div>
-          <p className="font-sans text-[#7DB8E8] text-xs tracking-[0.4em] uppercase mb-3">
+          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>
             Tanda Kasih
           </p>
           <h2
-            className="font-script text-white mb-4"
-            style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)" }}
+            className="font-script mb-4"
+            style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}
           >
             Hadiah Pernikahan
           </h2>
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="h-px w-16" style={{ background: "#4A90D9" }} />
-            <span className="text-[#7DB8E8] text-base">❧</span>
-            <div className="h-px w-16" style={{ background: "#4A90D9" }} />
+            <div className="h-px w-16" style={{ background: c.divider }} />
+            <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
+            <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-[#B8D9F0] text-sm italic mb-6">
+          <p className="font-serif text-sm italic mb-6" style={{ color: c.subtitle }}>
             Doa restu Anda sudah lebih dari cukup.
           </p>
 
@@ -120,9 +122,9 @@ export default function WeddingGiftSection() {
             onClick={() => setIsOpen((v) => !v)}
             className="inline-flex items-center gap-2 px-6 py-2.5 font-sans text-xs tracking-[0.2em] uppercase font-semibold rounded-full transition-all duration-200 active:scale-95"
             style={{
-              background: isOpen ? "rgba(74,144,217,0.25)" : "rgba(255,255,255,0.08)",
-              border:     "1px solid rgba(74,144,217,0.45)",
-              color:      "#B8D9F0",
+              background: isOpen ? "rgba(74,144,217,0.18)" : c.cardBg,
+              border:     `1px solid ${c.cardBorder}`,
+              color:      c.subtitle,
             }}
           >
             <FaGift className="text-xs" />
@@ -159,19 +161,19 @@ export default function WeddingGiftSection() {
                       transition={{ delay: idx * 0.1, duration: 0.35, ease: "easeOut" }}
                       className="relative p-5"
                       style={{
-                        background:    "rgba(255,255,255,0.08)",
-                        border:        "1px solid rgba(74,144,217,0.3)",
+                        background:    c.cardBg,
+                        border:        `1px solid ${c.cardBorder}`,
                         borderRadius:  "20px",
                         backdropFilter: "blur(6px)",
                       }}
                       whileHover={{ scale: 1.01, transition: { duration: 0.18 } }}
                     >
                       <div className="flex items-center gap-2 mb-1">
-                        <FaUniversity className="text-[#7DB8E8] text-base flex-shrink-0" />
-                        <p className="font-heading text-white font-semibold text-base">{acc.bank}</p>
+                        <FaUniversity className="text-base flex-shrink-0" style={{ color: c.label }} />
+                        <p className="font-heading font-semibold text-base" style={{ color: c.title }}>{acc.bank}</p>
                       </div>
-                      <p className="font-sans text-[#B8D9F0] text-lg tracking-widest mb-1">{acc.number}</p>
-                      <p className="font-sans text-[#B8D9F0]/70 text-xs mb-3">a.n. {acc.holder}</p>
+                      <p className="font-sans text-lg tracking-widest mb-1" style={{ color: c.subtitle }}>{acc.number}</p>
+                      <p className="font-sans text-xs mb-3" style={{ color: c.text }}>a.n. {acc.holder}</p>
                       <button
                         type="button"
                         onClick={() => handleCopy(acc.id, acc.number)}
@@ -193,19 +195,19 @@ export default function WeddingGiftSection() {
                   transition={{ delay: (gift.bankAccounts.length) * 0.1, duration: 0.35, ease: "easeOut" }}
                   className="relative p-5 mb-2"
                   style={{
-                    background:    "rgba(255,255,255,0.08)",
-                    border:        "1px solid rgba(74,144,217,0.3)",
+                    background:    c.cardBg,
+                    border:        `1px solid ${c.cardBorder}`,
                     borderRadius:  "20px",
                     backdropFilter: "blur(6px)",
                   }}
                   whileHover={{ scale: 1.01, transition: { duration: 0.18 } }}
                 >
                   <div className="flex items-start gap-3">
-                    <FaMapMarkerAlt className="text-[#7DB8E8] text-lg flex-shrink-0 mt-1" />
+                    <FaMapMarkerAlt className="text-lg flex-shrink-0 mt-1" style={{ color: c.label }} />
                     <div className="flex-1">
-                      <p className="font-heading text-white font-semibold text-base mb-1">Kirim Hadiah</p>
-                      <p className="font-sans text-[#B8D9F0] text-sm mb-0.5">{gift.recipient}</p>
-                      <p className="font-sans text-[#B8D9F0]/70 text-sm leading-relaxed">{gift.address}</p>
+                      <p className="font-heading font-semibold text-base mb-1" style={{ color: c.title }}>Kirim Hadiah</p>
+                      <p className="font-sans text-sm mb-0.5" style={{ color: c.subtitle }}>{gift.recipient}</p>
+                      <p className="font-sans text-sm leading-relaxed" style={{ color: c.text }}>{gift.address}</p>
                       <button
                         type="button"
                         onClick={() => handleCopy("address", gift.address)}
