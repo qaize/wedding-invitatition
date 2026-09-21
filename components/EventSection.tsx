@@ -4,7 +4,7 @@
 // Detail Acara — Akad Nikah & Resepsi — tema Soft Blue Elegance
 // Data venue, tanggal, jam diambil dari /api/settings
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FaMapMarkerAlt, FaCalendarPlus, FaClock, FaCalendarAlt } from "react-icons/fa";
 import ScrollReveal from "./ScrollReveal";
@@ -58,6 +58,119 @@ const cardVariants = {
 };
 
 // ──────────────────────────────────────────────
+// SVG Icons — monokrom elegan, satu warna biru
+// ──────────────────────────────────────────────
+
+// Dua cincin interlocking dengan detail batu permata & kilau
+function RingsIcon({ size = 56 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Shadow / glow halus di bawah */}
+      <ellipse cx="32" cy="52" rx="18" ry="3" fill="#4A90D9" opacity="0.12" />
+
+      {/* ── Cincin kanan (dirender dulu = di belakang) ── */}
+      {/* Band cincin kanan */}
+      <circle cx="38" cy="30" r="13" stroke="#4A90D9" strokeWidth="3.5" fill="none" />
+      {/* Highlight band kanan */}
+      <circle cx="38" cy="30" r="13" stroke="url(#ringShineR)" strokeWidth="1" fill="none" opacity="0.5" />
+      {/* Batu permata kanan — diamond shape */}
+      <polygon points="38,10 41.5,14 38,17.5 34.5,14" fill="#4A90D9" opacity="0.9" />
+      <polygon points="38,10 41.5,14 38,12.5" fill="white" opacity="0.35" />
+      {/* Kilau kecil band kanan */}
+      <circle cx="48" cy="24" r="1.2" fill="#4A90D9" opacity="0.4" />
+
+      {/* Overlap mask — bagian cincin kiri yang lewat di depan cincin kanan */}
+      {/* Dirender sebagai arc putih untuk efek interlock */}
+      <path d="M31.5 19 Q25 24.5 25.5 30 Q26 35.5 31.5 41"
+        stroke="white" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+
+      {/* ── Cincin kiri (di depan) ── */}
+      {/* Band cincin kiri */}
+      <circle cx="26" cy="30" r="13" stroke="#4A90D9" strokeWidth="3.5" fill="none" />
+      {/* Highlight band kiri */}
+      <circle cx="26" cy="30" r="13" stroke="url(#ringShineL)" strokeWidth="1" fill="none" opacity="0.5" />
+      {/* Batu permata kiri — diamond shape */}
+      <polygon points="26,10 29.5,14 26,17.5 22.5,14" fill="#4A90D9" opacity="0.9" />
+      <polygon points="26,10 29.5,14 26,12.5" fill="white" opacity="0.35" />
+      {/* Kilau kecil band kiri */}
+      <circle cx="16" cy="24" r="1.2" fill="#4A90D9" opacity="0.4" />
+
+      {/* Titik sparkle kecil di atas */}
+      <path d="M32 5 L32.5 7 L34 7.5 L32.5 8 L32 10 L31.5 8 L30 7.5 L31.5 7 Z"
+        fill="#4A90D9" opacity="0.5" />
+
+      <defs>
+        <linearGradient id="ringShineL" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="white" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="ringShineR" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="white" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+// Ornamen masjid + bulan sabit — simbol walimah / resepsi
+function WalimahIcon({ size = 56 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Shadow bawah */}
+      <ellipse cx="32" cy="58" rx="16" ry="2.5" fill="#4A90D9" opacity="0.12" />
+
+      {/* ── Kubah masjid utama ── */}
+      {/* Badan kubah */}
+      <path d="M20 36 Q20 22 32 18 Q44 22 44 36 Z"
+        fill="#4A90D9" opacity="0.15" />
+      <path d="M20 36 Q20 22 32 18 Q44 22 44 36"
+        stroke="#4A90D9" strokeWidth="2.2" fill="none" strokeLinejoin="round" />
+
+      {/* Menara kiri */}
+      <rect x="14" y="28" width="5" height="14" rx="1" fill="#4A90D9" opacity="0.7" />
+      <path d="M14 28 Q16.5 23 19 28Z" fill="#4A90D9" opacity="0.9" />
+
+      {/* Menara kanan */}
+      <rect x="45" y="28" width="5" height="14" rx="1" fill="#4A90D9" opacity="0.7" />
+      <path d="M45 28 Q47.5 23 50 28Z" fill="#4A90D9" opacity="0.9" />
+
+      {/* Pintu utama */}
+      <path d="M27 42 L27 36 Q32 32 37 36 L37 42 Z"
+        fill="#4A90D9" opacity="0.25" />
+      <path d="M27 42 L27 36 Q32 32 37 36 L37 42"
+        stroke="#4A90D9" strokeWidth="1.8" fill="none" />
+
+      {/* Lantai / alas */}
+      <rect x="12" y="42" width="40" height="3" rx="1.5" fill="#4A90D9" opacity="0.6" />
+
+      {/* ── Bulan sabit di puncak ── */}
+      <g transform="translate(32, 13)">
+        {/* Bulan sabit */}
+        <path d="M0 -6 A6 6 0 1 1 0 6 A4 4 0 1 0 0 -6Z"
+          fill="#4A90D9" />
+        {/* Bintang kecil di samping bulan */}
+        <path d="M8 -3 L8.6 -1.2 L10.5 -1.2 L9 -0.1 L9.6 1.7 L8 0.6 L6.4 1.7 L7 -0.1 L5.5 -1.2 L7.4 -1.2 Z"
+          fill="#4A90D9" opacity="0.85" transform="scale(0.85)" />
+      </g>
+
+      {/* Jendela kecil kiri & kanan */}
+      <ellipse cx="23" cy="33" rx="2" ry="2.5" fill="none" stroke="#4A90D9" strokeWidth="1.3" opacity="0.6" />
+      <ellipse cx="41" cy="33" rx="2" ry="2.5" fill="none" stroke="#4A90D9" strokeWidth="1.3" opacity="0.6" />
+
+      {/* Sparkle kecil di kiri atas */}
+      <path d="M8 10 L8.4 11.6 L10 12 L8.4 12.4 L8 14 L7.6 12.4 L6 12 L7.6 11.6 Z"
+        fill="#4A90D9" opacity="0.4" />
+    </svg>
+  );
+}
+
+const EVENT_ICONS: Record<string, React.ReactNode> = {
+  akad:    <RingsIcon size={52} />,
+  resepsi: <WalimahIcon size={52} />,
+};
+
+// ──────────────────────────────────────────────
 // Event Card
 // ──────────────────────────────────────────────
 function EventCard({ event }: { event: EventData }) {
@@ -77,7 +190,11 @@ function EventCard({ event }: { event: EventData }) {
       <span className="absolute bottom-3 left-4 text-blue-300/60 text-base select-none">✦</span>
       <span className="absolute bottom-3 right-4 text-blue-300/60 text-base select-none">✦</span>
 
-      <span className="text-4xl mb-4 block">{event.icon}</span>
+      {/* Icon SVG monokrom */}
+      <div className="mb-5 flex items-center justify-center w-16 h-16 rounded-full"
+        style={{ background: "rgba(74,144,217,0.08)", border: "1px solid rgba(74,144,217,0.15)" }}>
+        {EVENT_ICONS[event.id] ?? <span className="text-3xl">{event.icon}</span>}
+      </div>
 
       <p className="font-sans text-blue-500 text-xs tracking-[0.35em] uppercase mb-2">{event.title}</p>
 
@@ -267,11 +384,6 @@ export default function EventSection() {
         >
           {events.map((event) => <EventCard key={event.id} event={event} />)}
         </motion.div>
-
-        <ScrollReveal direction="up" delay={0.3} duration={0.8} amount={0.5} className="mt-10 text-center">
-          <p className="font-sans text-blue-200/50 text-xs tracking-widest uppercase mb-1">Dresscode</p>
-          <p className="font-serif text-blue-200/90 text-base">Navy · Soft Blue · Silver</p>
-        </ScrollReveal>
       </div>
     </section>
   );

@@ -80,9 +80,11 @@ interface SettingsForm {
   bride_nickname: string; bride_fullname: string;
   bride_father: string;   bride_mother: string;
   bride_mother_deceased: string; bride_photo_url: string;
+  bride_tribe: string;
   groom_nickname: string; groom_fullname: string;
   groom_father: string;   groom_mother: string;
   groom_mother_deceased: string; groom_photo_url: string;
+  groom_tribe: string;
   wedding_day: string;    wedding_date: string; wedding_date_iso: string;
   akad_time: string;      resepsi_time: string;
   akad_venue: string;     akad_address: string;  akad_maps_url: string;
@@ -146,9 +148,11 @@ export default function AdminDashboard() {
     bride_nickname: "Mona",    bride_fullname: "Mona Fioni, S.T.",
     bride_father: "Jhoni Gunawan", bride_mother: "Fivi Sumanti",
     bride_mother_deceased: "0", bride_photo_url: "",
+    bride_tribe: "Minang",
     groom_nickname: "Bana",    groom_fullname: "Ikhwani Syahbana, S.T.",
     groom_father: "Suriansah Taufik", groom_mother: "Nurkhasanah",
     groom_mother_deceased: "1", groom_photo_url: "",
+    groom_tribe: "Sasak",
     wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
     wedding_date_iso: "2026-12-11",
     akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
@@ -446,7 +450,7 @@ export default function AdminDashboard() {
           {([
             { key: "galeri",   label: "Galeri Foto",   icon: <FaImages /> },
             { key: "rsvp",     label: "RSVP & Ucapan", icon: <FaUsers /> },
-            { key: "settings", label: "Settings",       icon: <FaCog /> },
+            { key: "settings", label: "Konten",       icon: <FaCog /> },
           ] as const).map((t) => (
             <button
               key={t.key}
@@ -747,17 +751,26 @@ export default function AdminDashboard() {
                   animate="animate"
                 >
 
-                  {/* Status message */}
+                  {/* Toast notifikasi — fixed pojok kanan bawah */}
                   <AnimatePresence>
                     {settingsMsg && (
                       <motion.div
-                        initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                        className={`px-4 py-3 font-sans text-sm rounded-xl border ${
-                          settingsMsg.type === "ok"
-                            ? "bg-green-50 border-green-200 text-green-700"
-                            : "bg-red-50 border-red-200 text-red-600"
-                        }`}
+                        initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0,  scale: 1    }}
+                        exit={{    opacity: 0, y: 16, scale: 0.95  }}
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-sans text-sm font-medium pointer-events-none"
+                        style={{
+                          background: settingsMsg.type === "ok"
+                            ? "linear-gradient(135deg, #16a34a, #15803d)"
+                            : "linear-gradient(135deg, #dc2626, #b91c1c)",
+                          color: "white",
+                          boxShadow: settingsMsg.type === "ok"
+                            ? "0 8px 32px rgba(22,163,74,0.35)"
+                            : "0 8px 32px rgba(220,38,38,0.35)",
+                        }}
                       >
+                        <span className="text-base">{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
                         {settingsMsg.text}
                       </motion.div>
                     )}
@@ -790,6 +803,7 @@ export default function AdminDashboard() {
                         { key: "bride_fullname",  label: "Nama Lengkap" },
                         { key: "bride_father",    label: "Nama Ayah" },
                         { key: "bride_mother",    label: "Nama Ibu" },
+                        { key: "bride_tribe",     label: "Suku" },
                       ].map(({ key, label }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
@@ -836,6 +850,7 @@ export default function AdminDashboard() {
                         { key: "groom_fullname",  label: "Nama Lengkap" },
                         { key: "groom_father",    label: "Nama Ayah" },
                         { key: "groom_mother",    label: "Nama Ibu" },
+                        { key: "groom_tribe",     label: "Suku" },
                       ].map(({ key, label }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>

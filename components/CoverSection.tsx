@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import FlowerOrnament from "./FlowerOrnament";
+import BloomingFlowers from "./BloomingFlowers";
+import FloatingPetals from "./FloatingPetals";
 
 interface CoverSectionProps {
   onOpen: () => void; // dipanggil saat tamu klik "Buka Undangan"
@@ -41,14 +43,11 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
 
   const handleOpen = () => {
     setVisible(false);
-    // Sedikit jeda sebelum scroll ke konten
-    setTimeout(() => {
-      onOpen();
-    }, 600);
+    // onOpen dipanggil via onExitComplete di AnimatePresence — tunggu exit selesai dulu
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onOpen}>
       {visible && (
         <motion.div
           key="cover"
@@ -63,6 +62,12 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
           {/* Ornamen latar — lingkaran biru blur */}
           <div className="absolute top-[-80px] left-[-80px] w-72 h-72 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
           <div className="absolute bottom-[-60px] right-[-60px] w-80 h-80 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
+
+          {/* Bunga mekar + berputar di background cover */}
+          <BloomingFlowers count={12} />
+
+          {/* Kelopak jatuh — sama seperti di konten */}
+          <FloatingPetals count={20} mode="absolute" />
 
           {/* Ornamen bunga SVG di 4 sudut */}
           <FlowerOrnament position="top-left"     size="lg" variant="gold"    animate={false} />

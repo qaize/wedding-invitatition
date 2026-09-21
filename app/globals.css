@@ -133,6 +133,20 @@
 .yarl__button    { color: #7DB8E8 !important; }
 .yarl__button:hover { color: #B8D9F0 !important; }
 
+/* Floating Petals animation keyframes */
+@keyframes petalFall {
+  0%   { transform: translateY(-80px) rotate(var(--rot-start)); opacity: 0; }
+  5%   { opacity: var(--petal-opacity); }
+  90%  { opacity: var(--petal-opacity); }
+  100% { transform: translateY(110vh)  rotate(var(--rot-end));  opacity: 0; }
+}
+@keyframes petalSway {
+  0%   { margin-left: 0px; }
+  25%  { margin-left: var(--sway); }
+  75%  { margin-left: calc(var(--sway) * -1); }
+  100% { margin-left: 0px; }
+}
+
 /* Font script dinamis — ikut CSS variable yang di-set FontProvider */
 .font-script {
   font-family: var(--font-script) !important;

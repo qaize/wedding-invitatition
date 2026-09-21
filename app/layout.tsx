@@ -77,7 +77,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       </head>
-      <body className="bg-cream min-h-screen">
+      <body className="min-h-screen" style={{ background: "#0F2340" }}>
         <FontProvider />
         {children}
       </body>

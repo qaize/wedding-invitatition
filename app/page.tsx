@@ -6,6 +6,10 @@
 
 import { useState, useEffect, useRef, Suspense, useMemo } from "react";
 import dynamic from "next/dynamic";
+import type { AudioPlayerHandle } from "@/components/AudioPlayer";
+import FloatingPetals from "@/components/FloatingPetals";
+
+const WeddingIntro = dynamic(() => import("@/components/WeddingIntro"), { ssr: false });
 
 // Lazy-load komponen besar agar performa optimal
 const CoverSection     = dynamic(() => import("@/components/CoverSection"), {
@@ -153,16 +157,51 @@ function StickyNav({ visible }: { visible: boolean }) {
 
 export default function WeddingPage() {
   const [invitationOpened, setInvitationOpened] = useState(false);
-  const [audioAutoPlay, setAudioAutoPlay] = useState(false);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const [showIntro, setShowIntro]               = useState(false);
+  const [sectionFlags, setSectionFlags] = useState<Record<string, string> | null>(null);
+  const [introData, setIntroData] = useState({
+    brideName:  "Mona",
+    groomName:  "Bana",
+    brideTribe: "Minang",
+    groomTribe: "Sasak",
+  });
+  const contentRef  = useRef<HTMLDivElement>(null);
+  const audioRef    = useRef<AudioPlayerHandle>(null);
+
+  // Fetch settings sekali saat mount — untuk section visibility + data intro
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        const s: Record<string, string> = data.settings ?? {};
+        setSectionFlags(s);
+        setIntroData({
+          brideName:  s.bride_nickname || "Mona",
+          groomName:  s.groom_nickname || "Bana",
+          brideTribe: s.bride_tribe    || "Minang",
+          groomTribe: s.groom_tribe    || "Sasak",
+        });
+      })
+      .catch(() => setSectionFlags({}));
+  }, []);
+
+  // null = belum selesai fetch, default tampilkan semua (hindari flicker)
+  const show = (key: string) => sectionFlags === null || sectionFlags[key] !== "0";
 
   const handleOpenInvitation = () => {
+    // Panggil play TEPAT saat user gesture (klik tombol) masih aktif
+    audioRef.current?.playOnOpen();
+    // Tampilkan layar intro suku dulu
+    setShowIntro(true);
+  };
+
+  // Dipanggil setelah animasi WeddingIntro selesai
+  const handleIntroDone = () => {
+    setShowIntro(false);
     setInvitationOpened(true);
-    setAudioAutoPlay(true);
-    // Smooth scroll ke konten setelah cover hilang
     setTimeout(() => {
       contentRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 700);
+    }, 300);
   };
 
   return (
@@ -172,14 +211,28 @@ export default function WeddingPage() {
         <CoverSection onOpen={handleOpenInvitation} />
       </Suspense>
 
+      {/* Layar intro suku — muncul setelah cover, sebelum konten */}
+      {showIntro && (
+        <WeddingIntro
+          brideName={introData.brideName}
+          groomName={introData.groomName}
+          brideTribe={introData.brideTribe}
+          groomTribe={introData.groomTribe}
+          onDone={handleIntroDone}
+        />
+      )}
+
       {/* Sticky Navigation — hanya tampil setelah undangan dibuka */}
       <StickyNav visible={invitationOpened} />
 
       {/* Floating Audio Player */}
       <AudioPlayer
+        ref={audioRef}
         src="/audio/background-music.mp3"
-        autoPlay={audioAutoPlay}
       />
+
+      {/* Kelopak bunga melayang — background konten */}
+      <FloatingPetals count={14} mode="fixed" />
 
       {/* ──────────────────────────────────────
           Konten utama undangan
@@ -187,24 +240,28 @@ export default function WeddingPage() {
       <main
         ref={contentRef}
         className="w-full pb-24"
+        style={{
+          visibility: invitationOpened ? "visible" : "hidden",
+          opacity:    invitationOpened ? 1 : 0,
+        }}
       >
-        {/* Profile Mempelai */}
+        {/* Profile Mempelai — selalu tampil */}
         <BrideGroomSection />
 
-        {/* Detail Acara */}
+        {/* Detail Acara — selalu tampil */}
         <EventSection />
 
         {/* Kisah Cinta */}
-        <LoveStorySection />
+        {show("show_section_kisah") && <LoveStorySection />}
 
         {/* Galeri Foto */}
-        <GallerySection />
+        {show("show_section_galeri") && <GallerySection />}
 
         {/* Wedding Gift */}
-        <WeddingGiftSection />
+        {show("show_section_gift") && <WeddingGiftSection />}
 
         {/* RSVP & Ucapan */}
-        <RSVPSection />
+        {show("show_section_rsvp") && <RSVPSection />}
 
         {/* Footer */}
         <Footer />

@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSearchParams } from "next/navigation";
 import { FaHeart, FaCheckCircle, FaTimesCircle, FaQuestionCircle, FaPaperPlane, FaSpinner } from "react-icons/fa";
 import type { Wish } from "@/lib/db";
 import FlowerOrnament from "./FlowerOrnament";
@@ -63,20 +64,24 @@ function WishCard({ wish }: { wish: Wish }) {
 }
 
 // ──────────────────────────────────────────────
-// Form state — tanpa guest_count
+// Form state
 // ──────────────────────────────────────────────
 interface FormState {
-  name:       string;
-  attendance: "hadir" | "tidak_hadir" | "masih_ragu" | "";
-  message:    string;
+  name:        string;
+  attendance:  "hadir" | "tidak_hadir" | "masih_ragu" | "";
+  guest_count: number;
+  message:     string;
 }
 
-const EMPTY_FORM: FormState = { name: "", attendance: "", message: "" };
+const EMPTY_FORM: FormState = { name: "", attendance: "", guest_count: 1, message: "" };
+
+const GUEST_LIMIT = 10;
 
 // ──────────────────────────────────────────────
 // Main Component
 // ──────────────────────────────────────────────
 export default function RSVPSection() {
+  const searchParams = useSearchParams();
   const [form, setForm]         = useState<FormState>(EMPTY_FORM);
   const [wishes, setWishes]     = useState<Wish[]>([]);
   const [loading, setLoading]   = useState(false);
@@ -84,6 +89,14 @@ export default function RSVPSection() {
   const [success, setSuccess]   = useState(false);
   const [error, setError]       = useState<string | null>(null);
   const [visible, setVisible]   = useState(true);
+
+  // Pre-fill nama dari ?to= URL param
+  useEffect(() => {
+    const to = searchParams.get("to");
+    if (to) {
+      setForm((f) => ({ ...f, name: decodeURIComponent(to) }));
+    }
+  }, [searchParams]);
 
   // Cek visibilitas section dari settings
   useEffect(() => {
@@ -127,9 +140,10 @@ export default function RSVPSection() {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({
-          name:       form.name,
-          attendance: form.attendance,
-          message:    form.message,
+          name:        form.name,
+          attendance:  form.attendance,
+          guest_count: form.guest_count,
+          message:     form.message,
         }),
       });
       if (!res.ok) {
@@ -251,7 +265,12 @@ export default function RSVPSection() {
                         name="attendance"
                         value={opt.value}
                         checked={isSelected}
-                        onChange={() => setForm({ ...form, attendance: opt.value })}
+                        onChange={() => setForm((f) => ({
+                        ...f,
+                        attendance: opt.value,
+                        // reset jumlah tamu kalau tidak hadir
+                        guest_count: opt.value === "hadir" ? f.guest_count : 1,
+                      }))}
                         className="sr-only"
                       />
                       {/* Custom radio dot */}
@@ -273,11 +292,77 @@ export default function RSVPSection() {
               </div>
             </div>
 
+            {/* Jumlah tamu — hanya saat hadir */}
+            {form.attendance === "hadir" && (
+              <div>
+                <p className="font-sans text-xs tracking-widest uppercase text-slate-500 mb-2">
+                  Jumlah Tamu yang Hadir <span className="text-blue-500">*</span>
+                </p>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, guest_count: Math.max(1, f.guest_count - 1) }))}
+                    disabled={form.guest_count <= 1}
+                    className="w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center transition-all duration-150 active:scale-90 disabled:opacity-30"
+                    style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}
+                    aria-label="Kurangi tamu"
+                  >
+                    −
+                  </button>
+                  <span className="font-heading font-bold text-2xl w-8 text-center" style={{ color: "#1A3A5C" }}>
+                    {form.guest_count}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, guest_count: f.guest_count >= GUEST_LIMIT ? f.guest_count : f.guest_count + 1 }))}
+                    disabled={form.guest_count >= GUEST_LIMIT}
+                    className="w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center transition-all duration-150 active:scale-90 disabled:opacity-30"
+                    style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}
+                    aria-label="Tambah tamu"
+                  >
+                    +
+                  </button>
+                  <span className="font-sans text-xs text-slate-400">orang</span>
+                </div>
+              </div>
+            )}
+
             {/* Pesan ucapan */}
             <div>
               <label htmlFor="rsvp-message" className="block font-sans text-xs tracking-widest uppercase text-slate-500 mb-1.5">
                 Ucapan & Doa <span className="text-blue-500">*</span>
               </label>
+
+              {/* Quick chat — pilihan ucapan cepat */}
+              <div className="flex flex-wrap gap-2 mb-2">
+                {[
+                  // Islami
+                  { label: "🤲 Barakallah",      text: "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fi khair. Semoga Allah memberkahi kalian berdua dan menyatukan kalian dalam kebaikan. 🤲" },
+                  { label: "☪️ Doa Islami",        text: "Semoga pernikahan ini menjadi ibadah yang berkah, sakinah mawaddah warahmah. Selamat menempuh hidup baru, semoga Allah meridhoi setiap langkah kalian. ☪️" },
+                  { label: "🌙 Masha Allah",       text: "Masha Allah tabarakallah! Semoga rumah tangga kalian dipenuhi kebahagiaan, keberkahan, dan selalu dalam lindungan Allah SWT. 🌙" },
+                  // Umum / non-islami
+                  { label: "💙 Selamat",           text: "Selamat menempuh hidup baru! Semoga kalian selalu bahagia, saling mencintai, dan tumbuh bersama selamanya. 💙" },
+                  { label: "🌸 Doa & Restu",       text: "Dengan sepenuh hati kami mendoakan semoga pernikahan ini membawa kebahagiaan yang abadi dan cinta yang selalu tumbuh seiring waktu. 🌸" },
+                  { label: "✨ Singkat & Hangat",  text: "Selamat berbahagia! Semoga cinta kalian abadi dan rumah tangga kalian selalu dipenuhi tawa dan kebahagiaan. ✨" },
+                ].map(({ label, text }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, message: text }))}
+                    className="px-3 py-1.5 font-sans text-xs rounded-full transition-all duration-150 active:scale-95 hover:shadow-sm"
+                    style={{
+                      background: form.message === text
+                        ? "rgba(74,144,217,0.15)"
+                        : "rgba(74,144,217,0.06)",
+                      border: `1px solid ${form.message === text ? "rgba(74,144,217,0.5)" : "rgba(74,144,217,0.2)"}`,
+                      color: "#1A3A5C",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               <textarea
                 id="rsvp-message"
                 value={form.message}
