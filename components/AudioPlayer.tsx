@@ -4,7 +4,7 @@
 // Floating music player — menggunakan elemen <audio> native (lebih reliable)
 // Tema: Soft Blue Elegance
 
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export interface AudioPlayerHandle {
@@ -32,6 +32,32 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
           .catch(() => {}); // browser block — silent
       },
     }));
+
+    // Auto-pause saat tab tidak aktif, resume saat aktif kembali
+    useEffect(() => {
+      const handleVisibility = () => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (document.hidden) {
+          if (!audio.paused) {
+            audio.pause();
+            setIsPlaying(false);
+            // tandai bahwa pause ini karena visibility, bukan user
+            audio.dataset.pausedByVisibility = "1";
+          }
+        } else {
+          if (audio.paused && audio.dataset.pausedByVisibility === "1") {
+            audio.play()
+              .then(() => setIsPlaying(true))
+              .catch(() => {});
+            delete audio.dataset.pausedByVisibility;
+          }
+        }
+      };
+
+      document.addEventListener("visibilitychange", handleVisibility);
+      return () => document.removeEventListener("visibilitychange", handleVisibility);
+    }, []);
 
     const toggle = () => {
       const audio = audioRef.current;
