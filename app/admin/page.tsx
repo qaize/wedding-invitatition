@@ -260,7 +260,7 @@ export default function AdminDashboard() {
   const fetchWishes = useCallback(async () => {
     setWishesLoading(true);
     try {
-      const r = await fetch("/api/wishes");
+      const r = await fetch("/api/wishes/all");
       const d = await r.json();
       setWishes(d.wishes ?? []);
     } finally {

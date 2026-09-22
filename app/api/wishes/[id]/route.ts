@@ -21,12 +21,13 @@ function parseId(raw: string) {
 // Soft delete
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const authErr = await requireAdmin();
   if (authErr) return authErr;
 
-  const id = parseId(params.id);
+  const { id: rawId } = await params;
+  const id = parseId(rawId);
   if (!id) return NextResponse.json({ error: "ID tidak valid." }, { status: 400 });
 
   const result = await db.execute({
@@ -46,12 +47,13 @@ export async function DELETE(
 // Restore
 export async function PATCH(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const authErr = await requireAdmin();
   if (authErr) return authErr;
 
-  const id = parseId(params.id);
+  const { id: rawId } = await params;
+  const id = parseId(rawId);
   if (!id) return NextResponse.json({ error: "ID tidak valid." }, { status: 400 });
 
   const result = await db.execute({
