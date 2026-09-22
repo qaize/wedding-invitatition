@@ -63,6 +63,11 @@ export interface WeddingSettings {
   resepsi_venue:         string;
   resepsi_address:       string;
   resepsi_maps_url:      string;
+  /**
+   * true  → akad & resepsi di venue yang sama → tampilkan 1 card gabungan (layout default)
+   * false → venue berbeda → tampilkan 2 card berdampingan (layout horizontal)
+   */
+  same_venue:            boolean;
   // Kisah Cinta
   love_story:            LoveStoryItem[];
   // Wedding Gift
@@ -96,7 +101,7 @@ const DEFAULTS: Omit<WeddingSettings,
   "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
   "bank_accounts" | "gift_show_bank" | "gift_show_address" |
   "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp" |
-  "show_bride_socmed" | "show_groom_socmed"
+  "show_bride_socmed" | "show_groom_socmed" | "same_venue"
 > & {
   bride_mother_deceased: string;
   groom_mother_deceased: string;
@@ -109,6 +114,7 @@ const DEFAULTS: Omit<WeddingSettings,
   show_section_gift:     string;
   show_section_rsvp:     string;
   show_bride_socmed:     string;
+  same_venue:            string;
   show_groom_socmed:     string;
 } = {
   bride_nickname:        "Mona",
@@ -149,6 +155,8 @@ const DEFAULTS: Omit<WeddingSettings,
   resepsi_venue:         "Gedung Serbaguna Minang Fantasi",
   resepsi_address:       "Jl. Prof. Dr. Hamka No. 5, Tabing, Koto Tangah, Kota Padang, Sumatera Barat 25172",
   resepsi_maps_url:      "https://maps.google.com/?q=Gedung+Minang+Fantasi+Padang",
+  // "1" = venue sama → 1 card gabungan; "0" = venue berbeda → 2 card berdampingan
+  same_venue:            "0",
   love_story: JSON.stringify([
     { year: "2019", title: "Awal Pertemuan",    icon: "🌱", text: "Kami pertama kali bertemu di sebuah acara kampus di Padang. Sebuah percakapan singkat yang ternyata menjadi awal dari segalanya." },
     { year: "2021", title: "Menjalin Hubungan", icon: "💙", text: "Setelah saling mengenal lebih dalam, kami memutuskan untuk melangkah bersama, saling menguatkan dalam suka dan duka." },
@@ -254,5 +262,6 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     show_section_galeri:   get("show_section_galeri") !== "0",
     show_section_gift:     get("show_section_gift") !== "0",
     show_section_rsvp:     get("show_section_rsvp") !== "0",
+    same_venue:            get("same_venue") === "1",
   };
 }

@@ -98,6 +98,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "wedding_day", "wedding_date", "wedding_date_iso",
   "akad_time", "akad_venue", "akad_address", "akad_maps_url",
   "resepsi_time", "resepsi_venue", "resepsi_address", "resepsi_maps_url",
+  "same_venue",
   "love_story", "bank_accounts",
   "gift_recipient", "gift_address", "gift_show_bank", "gift_show_address",
   "font_family",
@@ -132,6 +133,7 @@ const BOOLEAN_KEYS = new Set([
   "show_bride_socmed", "show_groom_socmed",
   "gift_show_bank", "gift_show_address",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
+  "same_venue",
 ]);
 
 const JSON_KEYS = new Set(["love_story", "bank_accounts"]);

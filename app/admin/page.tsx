@@ -108,6 +108,11 @@ interface SettingsForm {
   akad_time: string;      resepsi_time: string;
   akad_venue: string;     akad_address: string;  akad_maps_url: string;
   resepsi_venue: string;  resepsi_address: string; resepsi_maps_url: string;
+  /**
+   * "1" = venue akad & resepsi sama → tampil 1 card gabungan
+   * "0" = venue berbeda → tampil 2 card berdampingan horizontal
+   */
+  same_venue: string;
   love_story: string;   // JSON string
   // Gift
   bank_accounts:     string;  // JSON string
@@ -192,6 +197,7 @@ export default function AdminDashboard() {
     akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
     akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "",
     resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "",
+    same_venue: "0",  // default: venue berbeda → 2 card
     love_story: "[]",
     // Gift
     bank_accounts:     JSON.stringify([
@@ -1101,6 +1107,94 @@ export default function AdminDashboard() {
                             style={{ borderColor: "rgba(0,0,0,0.15)" }} />
                         </div>
                       ))}
+                    </div>
+
+                    {/* ── Toggle: Venue Akad & Resepsi ── */}
+                    <div className="mt-5 pt-5" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
+                      <p className="font-sans text-xs text-gray-500 uppercase tracking-wider mb-1">
+                        Tampilan Section Detail Acara
+                      </p>
+                      <p className="font-sans text-xs text-gray-400 mb-3">
+                        Tentukan apakah akad & resepsi diadakan di lokasi yang sama. Jika sama, ditampilkan sebagai 1 card gabungan; jika berbeda, ditampilkan sebagai 2 card berdampingan.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {/* Opsi: Venue Berbeda (2 card) */}
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, same_venue: "0" }))}
+                          className={`flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all duration-200 ${
+                            settingsForm.same_venue !== "1"
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                          }`}
+                        >
+                          {/* Mini preview — 2 card berdampingan */}
+                          <div className="flex-shrink-0 flex gap-1 mt-0.5">
+                            <div className="w-9 h-12 rounded-lg border-2" style={{ borderColor: settingsForm.same_venue !== "1" ? "#3b82f6" : "#d1d5db", background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.08)" : "rgba(0,0,0,0.04)" }}>
+                              <div className="p-1 space-y-1">
+                                <div className="h-1.5 rounded-full w-4/5 mx-auto" style={{ background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.4)" : "rgba(0,0,0,0.12)" }} />
+                                <div className="h-1 rounded-full w-3/5 mx-auto" style={{ background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.25)" : "rgba(0,0,0,0.08)" }} />
+                                <div className="h-1 rounded-full w-2/5 mx-auto" style={{ background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.25)" : "rgba(0,0,0,0.08)" }} />
+                              </div>
+                            </div>
+                            <div className="w-9 h-12 rounded-lg border-2" style={{ borderColor: settingsForm.same_venue !== "1" ? "#3b82f6" : "#d1d5db", background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.08)" : "rgba(0,0,0,0.04)" }}>
+                              <div className="p-1 space-y-1">
+                                <div className="h-1.5 rounded-full w-4/5 mx-auto" style={{ background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.4)" : "rgba(0,0,0,0.12)" }} />
+                                <div className="h-1 rounded-full w-3/5 mx-auto" style={{ background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.25)" : "rgba(0,0,0,0.08)" }} />
+                                <div className="h-1 rounded-full w-2/5 mx-auto" style={{ background: settingsForm.same_venue !== "1" ? "rgba(59,130,246,0.25)" : "rgba(0,0,0,0.08)" }} />
+                              </div>
+                            </div>
+                          </div>
+                          <div>
+                            <p className={`font-sans text-sm font-semibold ${settingsForm.same_venue !== "1" ? "text-blue-700" : "text-gray-600"}`}>
+                              Venue Berbeda
+                            </p>
+                            <p className="font-sans text-xs text-gray-400 mt-0.5 leading-snug">
+                              2 card berdampingan — akad & resepsi di lokasi berbeda
+                            </p>
+                            {settingsForm.same_venue !== "1" && (
+                              <span className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </div>
+                        </button>
+
+                        {/* Opsi: Venue Sama (1 card gabungan) */}
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, same_venue: "1" }))}
+                          className={`flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all duration-200 ${
+                            settingsForm.same_venue === "1"
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                          }`}
+                        >
+                          {/* Mini preview — 1 card lebar */}
+                          <div className="flex-shrink-0 mt-0.5">
+                            <div className="w-20 h-12 rounded-lg border-2" style={{ borderColor: settingsForm.same_venue === "1" ? "#3b82f6" : "#d1d5db", background: settingsForm.same_venue === "1" ? "rgba(59,130,246,0.08)" : "rgba(0,0,0,0.04)" }}>
+                              <div className="p-1.5 space-y-1">
+                                <div className="h-1.5 rounded-full w-3/5 mx-auto" style={{ background: settingsForm.same_venue === "1" ? "rgba(59,130,246,0.4)" : "rgba(0,0,0,0.12)" }} />
+                                <div className="h-1 rounded-full w-4/5 mx-auto" style={{ background: settingsForm.same_venue === "1" ? "rgba(59,130,246,0.2)" : "rgba(0,0,0,0.08)" }} />
+                                <div className="h-1 rounded-full w-3/5 mx-auto" style={{ background: settingsForm.same_venue === "1" ? "rgba(59,130,246,0.2)" : "rgba(0,0,0,0.08)" }} />
+                              </div>
+                            </div>
+                          </div>
+                          <div>
+                            <p className={`font-sans text-sm font-semibold ${settingsForm.same_venue === "1" ? "text-blue-700" : "text-gray-600"}`}>
+                              Venue Sama
+                            </p>
+                            <p className="font-sans text-xs text-gray-400 mt-0.5 leading-snug">
+                              1 card gabungan — akad & resepsi di lokasi yang sama
+                            </p>
+                            {settingsForm.same_venue === "1" && (
+                              <span className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full font-sans font-semibold">
+                                ✓ Aktif
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      </div>
                     </div>
                   </motion.section>
 
