@@ -259,7 +259,7 @@ export default function WeddingPage() {
   const handleOpenInvitation = () => {
     // Panggil play TEPAT saat user gesture (klik tombol) masih aktif
     audioRef.current?.playOnOpen();
-    // Tampilkan layar intro suku dulu
+    // Tampilkan layar intro suku (bloom ada di background WeddingIntro)
     setShowIntro(true);
   };
 
@@ -286,6 +286,7 @@ export default function WeddingPage() {
           groomName={introData.groomName}
           brideTribe={introData.brideTribe}
           groomTribe={introData.groomTribe}
+          hashtag={hashtag}
           onDone={handleIntroDone}
         />
       )}

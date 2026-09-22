@@ -49,6 +49,29 @@ async function runSchema() {
   console.log("✅ Schema berhasil dijalankan.");
 }
 
+// Jalankan ALTER TABLE untuk kolom yang mungkin belum ada di DB existing
+async function runMigrations() {
+  const migrations = [
+    // v1 — soft delete wishes
+    {
+      check: "SELECT 1 FROM pragma_table_info('wishes') WHERE name = 'deleted_at'",
+      sql:   "ALTER TABLE wishes ADD COLUMN deleted_at TEXT NULL DEFAULT NULL",
+      label: "wishes.deleted_at",
+    },
+  ];
+
+  console.log("🔄 Menjalankan migrations...");
+  for (const m of migrations) {
+    const exists = await db.execute(m.check);
+    if (exists.rows.length === 0) {
+      await db.execute(m.sql);
+      console.log(`   ✅ Migrasi diterapkan: ${m.label}`);
+    } else {
+      console.log(`   ⏭️  Sudah ada: ${m.label}`);
+    }
+  }
+}
+
 async function seedAdmin() {
   const username = process.env.ADMIN_USERNAME || "admin";
   const password = process.env.ADMIN_PASSWORD || "admin123";
@@ -120,6 +143,7 @@ async function seedSettings() {
 async function main() {
   try {
     await runSchema();
+    await runMigrations();
     await seedAdmin();
     await seedSettings();
     console.log("\n🎉 Setup database Turso selesai!");

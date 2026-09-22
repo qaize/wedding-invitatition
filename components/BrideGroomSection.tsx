@@ -59,19 +59,19 @@ function ProfileCard({
   // Daftar sosmed yang diisi + URL builder
   const socmedList = [
     {
-      key: "ig",     username: ig,     icon: <FaInstagram />, color: "rgba(131,58,180,0.55)",
+      key: "ig",     username: ig,     icon: <FaInstagram />,
       buildUrl: (u: string) => `https://instagram.com/${u.replace(/^@/, "")}`,
     },
     {
-      key: "fb",     username: fb,     icon: <FaFacebook />,  color: "rgba(59,89,152,0.55)",
+      key: "fb",     username: fb,     icon: <FaFacebook />,
       buildUrl: (u: string) => u.startsWith("http") ? u : `https://facebook.com/${u.replace(/^@/, "")}`,
     },
     {
-      key: "x",      username: x,      icon: <FaXTwitter />,  color: "rgba(0,0,0,0.45)",
+      key: "x",      username: x,      icon: <FaXTwitter />,
       buildUrl: (u: string) => `https://x.com/${u.replace(/^@/, "")}`,
     },
     {
-      key: "tiktok", username: tiktok, icon: <FaTiktok />,    color: "rgba(0,0,0,0.45)",
+      key: "tiktok", username: tiktok, icon: <FaTiktok />,
       buildUrl: (u: string) => `https://tiktok.com/@${u.replace(/^@/, "")}`,
     },
   ].filter((s) => s.username && s.username.trim() !== "");
@@ -122,14 +122,35 @@ function ProfileCard({
       {/* Sosial Media — centered, low contrast, di bawah nickname */}
       {showSocmed && socmedList.length > 0 && (
         <div className="flex items-center justify-center gap-3 mt-1 mb-2 flex-wrap">
-          {socmedList.map(({ key, username, icon, color, buildUrl }) => (
+          {socmedList.map(({ key, username, icon, buildUrl }) => (
             <a
               key={key}
               href={buildUrl(username!)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 font-sans text-xs transition-opacity hover:opacity-100"
-              style={{ color: color, opacity: 0.75 }}
+              className="flex items-center gap-1.5 font-sans text-xs px-3 py-1.5 rounded-full transition-all duration-300"
+              style={{
+                color:      c.label,
+                opacity:    0.75,
+                border:     "1px solid rgba(var(--rgb-primary),0.18)",
+                background: "transparent",
+              }}
+              onMouseEnter={(e) => {
+                const el = e.currentTarget;
+                el.style.opacity    = "1";
+                el.style.background = "rgba(var(--rgb-primary),0.07)";
+                el.style.boxShadow  = "0 4px 18px rgba(var(--rgb-primary),0.22), 0 1px 4px rgba(var(--rgb-primary),0.10)";
+                el.style.transform  = "translateY(-1px)";
+                el.style.borderColor = "rgba(var(--rgb-primary),0.40)";
+              }}
+              onMouseLeave={(e) => {
+                const el = e.currentTarget;
+                el.style.opacity    = "0.75";
+                el.style.background = "transparent";
+                el.style.boxShadow  = "none";
+                el.style.transform  = "translateY(0)";
+                el.style.borderColor = "rgba(var(--rgb-primary),0.18)";
+              }}
             >
               <span className="text-[13px]">{icon}</span>
               <span className="tracking-wide">{username}</span>
@@ -371,6 +392,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     show_section_galeri:   raw.show_section_galeri     !== "0",
     show_section_gift:     raw.show_section_gift       !== "0",
     show_section_rsvp:     raw.show_section_rsvp       !== "0",
+    same_venue:            raw.same_venue              === "1",
   };
 }
 

@@ -76,6 +76,7 @@ interface Wish {
   guest_count: number;
   message: string;
   created_at: string;
+  deleted_at: string | null;
 }
 
 type Tab = "galeri" | "rsvp" | "settings" | "tema";
@@ -172,8 +173,11 @@ export default function AdminDashboard() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   // ── RSVP state ──
-  const [wishes, setWishes]         = useState<Wish[]>([]);
+  const [wishes, setWishes]               = useState<Wish[]>([]);
   const [wishesLoading, setWishesLoading] = useState(true);
+  const [deletingWishId, setDeletingWishId] = useState<number | null>(null);
+  const [restoringWishId, setRestoringWishId] = useState<number | null>(null);
+  const [showHiddenWishes, setShowHiddenWishes] = useState(false);
 
   // ── Settings state ──
   const EMPTY_SETTINGS: SettingsForm = {
@@ -349,6 +353,47 @@ export default function AdminDashboard() {
   };
 
   // ─────────────────────────────────────────
+  // Hapus RSVP (soft delete)
+  // ─────────────────────────────────────────
+  const handleDeleteWish = async (id: number) => {
+    if (!confirm("Sembunyikan RSVP ini dari halaman undangan?")) return;
+    setDeletingWishId(id);
+    try {
+      const res = await fetch(`/api/wishes/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setWishes((prev) => prev.map((w) =>
+          w.id === id ? { ...w, deleted_at: new Date().toISOString() } : w
+        ));
+      } else {
+        const d = await res.json();
+        alert(d.error ?? "Gagal menyembunyikan RSVP.");
+      }
+    } finally {
+      setDeletingWishId(null);
+    }
+  };
+
+  // ─────────────────────────────────────────
+  // Restore RSVP
+  // ─────────────────────────────────────────
+  const handleRestoreWish = async (id: number) => {
+    setRestoringWishId(id);
+    try {
+      const res = await fetch(`/api/wishes/${id}`, { method: "PATCH" });
+      if (res.ok) {
+        setWishes((prev) => prev.map((w) =>
+          w.id === id ? { ...w, deleted_at: null } : w
+        ));
+      } else {
+        const d = await res.json();
+        alert(d.error ?? "Gagal merestore RSVP.");
+      }
+    } finally {
+      setRestoringWishId(null);
+    }
+  };
+
+  // ─────────────────────────────────────────
   // Save settings
   // ─────────────────────────────────────────
   const handleSaveSettings = async () => {
@@ -434,11 +479,11 @@ export default function AdminDashboard() {
   // ─────────────────────────────────────────
   // Stats
   // ─────────────────────────────────────────
-  const statsHadir      = wishes.filter((w) => w.attendance === "hadir").length;
-  const statsTidak      = wishes.filter((w) => w.attendance === "tidak_hadir").length;
-  const statsRagu       = wishes.filter((w) => w.attendance === "masih_ragu").length;
+  const statsHadir      = wishes.filter((w) => w.attendance === "hadir" && !w.deleted_at).length;
+  const statsTidak      = wishes.filter((w) => w.attendance === "tidak_hadir" && !w.deleted_at).length;
+  const statsRagu       = wishes.filter((w) => w.attendance === "masih_ragu" && !w.deleted_at).length;
   const statsTotalTamu  = wishes
-    .filter((w) => w.attendance === "hadir")
+    .filter((w) => w.attendance === "hadir" && !w.deleted_at)
     .reduce((sum, w) => sum + (w.guest_count ?? 1), 0);
 
   return (
@@ -747,10 +792,39 @@ export default function AdminDashboard() {
               ) : (
                 <div className="bg-white shadow-sm overflow-hidden"
                   style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+
+                  {/* ── Filter toggle + count ── */}
+                  <div className="px-4 py-3 flex items-center justify-between border-b bg-gray-50/80"
+                    style={{ borderColor: "rgba(0,0,0,0.07)" }}>
+                    <span className="font-sans text-xs text-gray-500">
+                      {(() => {
+                        const visible = wishes.filter((w) => !w.deleted_at).length;
+                        const hidden  = wishes.filter((w) =>  w.deleted_at).length;
+                        return hidden > 0
+                          ? `${visible} tampil · ${hidden} disembunyikan`
+                          : `${visible} respons`;
+                      })()}
+                    </span>
+                    {wishes.some((w) => w.deleted_at) && (
+                      <button
+                        type="button"
+                        onClick={() => setShowHiddenWishes((v) => !v)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-sans text-xs font-semibold border transition-all ${
+                          showHiddenWishes
+                            ? "bg-amber-50 text-amber-700 border-amber-300"
+                            : "bg-gray-100 text-gray-500 border-gray-200 hover:border-gray-300"
+                        }`}
+                      >
+                        {showHiddenWishes ? <FaEye /> : <FaEyeSlash />}
+                        {showHiddenWishes ? "Sembunyikan yang hidden" : "Tampilkan yang disembunyikan"}
+                      </button>
+                    )}
+                  </div>
+
                   {/* Table header */}
-                  <div className="hidden sm:grid grid-cols-[1fr_130px_60px_2fr_140px] gap-4 px-4 py-3 bg-gray-50 border-b"
+                  <div className="hidden sm:grid grid-cols-[1fr_130px_60px_2fr_140px_44px] gap-4 px-4 py-3 bg-gray-50 border-b"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
-                    {["Nama", "Kehadiran", "Tamu", "Ucapan", "Tanggal & Waktu"].map((h) => (
+                    {["Nama", "Kehadiran", "Tamu", "Ucapan", "Tanggal & Waktu", ""].map((h) => (
                       <span key={h} className="font-sans text-xs font-semibold text-gray-500 uppercase tracking-wider">
                         {h}
                       </span>
@@ -764,63 +838,107 @@ export default function AdminDashboard() {
                     initial="initial"
                     animate="animate"
                   >
-                    {wishes.map((wish) => (
-                      <motion.div key={wish.id}
-                        variants={itemVariants}
-                        className="grid grid-cols-1 sm:grid-cols-[1fr_130px_60px_2fr_140px] gap-2 sm:gap-4 px-4 py-4 hover:bg-gray-50 transition-colors">
-                        {/* Nama */}
-                        <div className="flex items-center gap-2">
-                          <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
-                            style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)" }}>
-                            {wish.name.charAt(0).toUpperCase()}
-                          </div>
-                          <span className="font-sans text-sm font-medium text-gray-800 truncate">
-                            {wish.name}
-                          </span>
-                        </div>
+                    {wishes
+                      .filter((w) => showHiddenWishes ? true : !w.deleted_at)
+                      .map((wish) => {
+                        const isHidden = !!wish.deleted_at;
+                        return (
+                          <motion.div key={wish.id}
+                            variants={itemVariants}
+                            className={`grid grid-cols-1 sm:grid-cols-[1fr_130px_60px_2fr_140px_44px] gap-2 sm:gap-4 px-4 py-4 transition-colors ${
+                              isHidden ? "bg-gray-50/80 opacity-60" : "hover:bg-gray-50"
+                            }`}
+                          >
+                            {/* Nama + badge disembunyikan */}
+                            <div className="flex items-center gap-2">
+                              <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                                style={{ background: isHidden ? "#9ca3af" : "linear-gradient(135deg, #4A90D9, #2C5282)" }}>
+                                {wish.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="min-w-0">
+                                <span className="font-sans text-sm font-medium text-gray-800 truncate block">
+                                  {wish.name}
+                                </span>
+                                {isHidden && (
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-sans font-semibold rounded bg-amber-100 text-amber-700 border border-amber-200 mt-0.5">
+                                    <FaEyeSlash className="text-[9px]" /> Disembunyikan
+                                  </span>
+                                )}
+                              </div>
+                            </div>
 
-                        {/* Kehadiran */}
-                        <div className="flex items-center">
-                          <AttendanceBadge attendance={wish.attendance} />
-                        </div>
+                            {/* Kehadiran */}
+                            <div className="flex items-center">
+                              <AttendanceBadge attendance={wish.attendance} />
+                            </div>
 
-                        {/* Jumlah tamu */}
-                        <div className="flex items-center">
-                          {wish.attendance === "hadir" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-sans font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                              {wish.guest_count ?? 1}
-                            </span>
-                          ) : (
-                            <span className="text-gray-300 text-xs">—</span>
-                          )}
-                        </div>
+                            {/* Jumlah tamu */}
+                            <div className="flex items-center">
+                              {wish.attendance === "hadir" ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-sans font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                  {wish.guest_count ?? 1}
+                                </span>
+                              ) : (
+                                <span className="text-gray-300 text-xs">—</span>
+                              )}
+                            </div>
 
-                        {/* Pesan */}
-                        <p className="font-sans text-sm text-gray-600 leading-relaxed line-clamp-2 sm:line-clamp-3">
-                          {wish.message}
-                        </p>
+                            {/* Pesan */}
+                            <p className={`font-sans text-sm leading-relaxed line-clamp-2 sm:line-clamp-3 ${isHidden ? "text-gray-400" : "text-gray-600"}`}>
+                              {wish.message}
+                            </p>
 
-                        {/* Tanggal & Waktu */}
-                        <div className="flex flex-col justify-center sm:items-end gap-0.5">
-                          <span className="font-sans text-xs text-gray-500">
-                            {new Date(wish.created_at).toLocaleDateString("id-ID", {
-                              day: "numeric", month: "short", year: "numeric",
-                            })}
-                          </span>
-                          <span className="font-sans text-xs text-gray-400">
-                            {new Date(wish.created_at).toLocaleTimeString("id-ID", {
-                              hour: "2-digit", minute: "2-digit",
-                            })}
-                          </span>
-                        </div>
-                      </motion.div>
-                    ))}
+                            {/* Tanggal & Waktu */}
+                            <div className="flex flex-col justify-center sm:items-end gap-0.5">
+                              <span className="font-sans text-xs text-gray-500">
+                                {new Date(wish.created_at).toLocaleDateString("id-ID", {
+                                  day: "numeric", month: "short", year: "numeric",
+                                })}
+                              </span>
+                              <span className="font-sans text-xs text-gray-400">
+                                {new Date(wish.created_at).toLocaleTimeString("id-ID", {
+                                  hour: "2-digit", minute: "2-digit",
+                                })}
+                              </span>
+                            </div>
+
+                            {/* Aksi: sembunyikan / restore */}
+                            <div className="flex items-center justify-end sm:justify-center">
+                              {isHidden ? (
+                                <button
+                                  onClick={() => handleRestoreWish(wish.id)}
+                                  disabled={restoringWishId === wish.id}
+                                  title="Tampilkan kembali"
+                                  className="p-1.5 rounded-lg text-amber-400 hover:text-green-600 hover:bg-green-50 transition-colors disabled:opacity-40"
+                                >
+                                  {restoringWishId === wish.id
+                                    ? <FaSpinner className="text-sm animate-spin" />
+                                    : <FaEye className="text-sm" />
+                                  }
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => handleDeleteWish(wish.id)}
+                                  disabled={deletingWishId === wish.id}
+                                  title="Sembunyikan dari undangan"
+                                  className="p-1.5 rounded-lg text-gray-300 hover:text-amber-500 hover:bg-amber-50 transition-colors disabled:opacity-40"
+                                >
+                                  {deletingWishId === wish.id
+                                    ? <FaSpinner className="text-sm animate-spin" />
+                                    : <FaEyeSlash className="text-sm" />
+                                  }
+                                </button>
+                              )}
+                            </div>
+                          </motion.div>
+                        );
+                      })}
                   </motion.div>
 
                   <div className="px-4 py-3 bg-gray-50 border-t flex items-center justify-between"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
                     <span className="font-sans text-xs text-gray-400">
-                      {wishes.length} respons diterima
+                      {wishes.filter((w) => !w.deleted_at).length} respons aktif
                     </span>
                     <span className="font-sans text-xs font-semibold text-blue-700">
                       Total tamu konfirmasi hadir: {statsTotalTamu} orang

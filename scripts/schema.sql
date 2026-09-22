@@ -10,10 +10,12 @@ CREATE TABLE IF NOT EXISTS wishes (
     attendance  TEXT    NOT NULL CHECK (attendance IN ('hadir', 'tidak_hadir', 'masih_ragu')),
     guest_count INTEGER NOT NULL DEFAULT 1 CHECK (guest_count >= 1 AND guest_count <= 20),
     message     TEXT    NOT NULL,
-    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    deleted_at  TEXT    NULL     DEFAULT NULL  -- soft delete: NULL = aktif, diisi = disembunyikan
 );
 
 CREATE INDEX IF NOT EXISTS idx_wishes_created_at ON wishes (created_at DESC);
+-- Index deleted_at ditambahkan via migration (scripts/add-deleted-at.js)
 
 -- Tabel foto galeri
 CREATE TABLE IF NOT EXISTS photos (

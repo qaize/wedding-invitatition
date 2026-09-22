@@ -3,13 +3,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import db, { toRows, type NewWish } from "@/lib/db";
 import { sanitizeString, sanitizeInt } from "@/lib/sanitize";
+import { getAdminSession } from "@/lib/auth";
 
 // GET /api/wishes
+// - Admin (session valid) → semua wishes termasuk yang soft-deleted
+// - Public               → hanya wishes aktif (deleted_at IS NULL)
 export async function GET() {
   try {
-    const result = await db.execute(
-      "SELECT id, name, attendance, guest_count, message, created_at FROM wishes ORDER BY created_at DESC"
-    );
+    const session = await getAdminSession();
+    const sql = session
+      ? "SELECT id, name, attendance, guest_count, message, created_at, deleted_at FROM wishes ORDER BY created_at DESC"
+      : "SELECT id, name, attendance, guest_count, message, created_at FROM wishes WHERE deleted_at IS NULL ORDER BY created_at DESC";
+
+    const result = await db.execute(sql);
     return NextResponse.json({ wishes: toRows(result) });
   } catch (error) {
     console.error("[GET /api/wishes]", error);
