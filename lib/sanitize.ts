@@ -100,7 +100,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "resepsi_time", "resepsi_venue", "resepsi_address", "resepsi_maps_url", "resepsi_embed_url",
   "same_venue",
   "love_story", "bank_accounts",
-  "gift_recipient", "gift_address", "gift_show_bank", "gift_show_address",
+  "gift_recipient", "gift_address", "gift_show_bank", "gift_show_address", "gift_collapse",
   "font_family",
   "color_theme",
   "ornament_style",
@@ -133,7 +133,7 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
 const BOOLEAN_KEYS = new Set([
   "bride_mother_deceased", "groom_mother_deceased",
   "show_bride_socmed", "show_groom_socmed",
-  "gift_show_bank", "gift_show_address",
+  "gift_show_bank", "gift_show_address", "gift_collapse",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
   "same_venue",
 ]);

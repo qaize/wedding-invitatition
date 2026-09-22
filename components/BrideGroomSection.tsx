@@ -384,6 +384,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     gift_address:          raw.gift_address            ?? "",
     gift_show_bank:        raw.gift_show_bank          !== "0",
     gift_show_address:     raw.gift_show_address       !== "0",
+    gift_collapse:         raw.gift_collapse           !== "0",
     font_family:           raw.font_family             ?? "dancing-script",
     color_theme:           raw.color_theme             ?? "blue",
     ornament_style:        raw.ornament_style          ?? "classic",

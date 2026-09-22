@@ -78,6 +78,7 @@ export interface WeddingSettings {
   gift_address:          string;
   gift_show_bank:        boolean;        // tampilkan bagian rekening
   gift_show_address:     boolean;        // tampilkan bagian alamat
+  gift_collapse:         boolean;        // true = pakai tombol buka, false = langsung tampil
   // Font & Tampilan
   font_family:           string;         // key font, mis. "dancing-script"
   color_theme:           string;         // key tema, mis. "blue" | "burgundy" | "maroon" | "black" | "grey"
@@ -101,7 +102,7 @@ export { THEME_OPTIONS, type ThemeKey, getThemeByKey } from "./theme-options";
 
 const DEFAULTS: Omit<WeddingSettings,
   "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
-  "bank_accounts" | "gift_show_bank" | "gift_show_address" |
+  "bank_accounts" | "gift_show_bank" | "gift_show_address" | "gift_collapse" |
   "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp" |
   "show_bride_socmed" | "show_groom_socmed" | "same_venue"
 > & {
@@ -111,6 +112,7 @@ const DEFAULTS: Omit<WeddingSettings,
   bank_accounts:         string;
   gift_show_bank:        string;
   gift_show_address:     string;
+  gift_collapse:         string;
   show_section_kisah:    string;
   show_section_galeri:   string;
   show_section_gift:     string;
@@ -176,6 +178,7 @@ const DEFAULTS: Omit<WeddingSettings,
   gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
   gift_show_bank:    "1",
   gift_show_address: "1",
+  gift_collapse:     "1",  // "1" = pakai tombol buka, "0" = langsung tampil
   // Font default
   font_family:       "dancing-script",
   // Tema warna default
@@ -258,6 +261,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     gift_address:          get("gift_address"),
     gift_show_bank:        get("gift_show_bank") !== "0",
     gift_show_address:     get("gift_show_address") !== "0",
+    gift_collapse:         get("gift_collapse") !== "0",
     font_family:           get("font_family") || "dancing-script",
     color_theme:           get("color_theme") || "blue",
     ornament_style:        get("ornament_style") || "classic",

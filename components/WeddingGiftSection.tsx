@@ -37,6 +37,7 @@ interface GiftSettings {
   address: string;
   showBank: boolean;
   showAddress: boolean;
+  collapse: boolean;  // true = pakai tombol buka, false = langsung tampil
 }
 
 const fadeUp = {
@@ -62,6 +63,7 @@ export default function WeddingGiftSection({
       "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
     showBank: true,
     showAddress: true,
+    collapse: true,
   });
   const c = SECTION_COLORS[variant];
   const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
@@ -77,6 +79,7 @@ export default function WeddingGiftSection({
         } catch {
           /* pakai default */
         }
+        const collapse = s.gift_collapse !== "0";  // default true (collapse)
         setGift({
           bankAccounts: banks.length > 0 ? banks : DEFAULT_BANKS,
           recipient: s.gift_recipient || "Bana & Mona",
@@ -85,7 +88,10 @@ export default function WeddingGiftSection({
             "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
           showBank: s.gift_show_bank !== "0",
           showAddress: s.gift_show_address !== "0",
+          collapse,
         });
+        // Kalau collapse = false → langsung buka konten
+        if (!collapse) setIsOpen(true);
         setSectionOrnamentKey(s.section_ornament || "corner");
       })
       .catch(() => {});
@@ -177,7 +183,8 @@ export default function WeddingGiftSection({
             memberikan tanda kasih untuk kami, dapat melalui:
           </p>
 
-          {/* Tombol toggle */}
+          {/* Tombol toggle — hanya tampil kalau mode collapse aktif */}
+          {gift.collapse && (
           <button
             type="button"
             onClick={() => setIsOpen((v) => !v)}
@@ -198,6 +205,7 @@ export default function WeddingGiftSection({
               ▾
             </motion.span>
           </button>
+          )}
         </motion.div>
 
         {/* Konten collapsible */}

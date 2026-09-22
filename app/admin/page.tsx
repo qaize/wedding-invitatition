@@ -121,6 +121,7 @@ interface SettingsForm {
   gift_address:      string;
   gift_show_bank:    string;  // "1" | "0"
   gift_show_address: string;  // "1" | "0"
+  gift_collapse:     string;  // "1" = pakai tombol buka (default), "0" = langsung tampil
   // Font
   font_family: string;
   // Tema Warna
@@ -212,6 +213,7 @@ export default function AdminDashboard() {
     gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
     gift_show_bank:    "1",
     gift_show_address: "1",
+    gift_collapse:     "1",  // default: pakai tombol buka
     // Font
     font_family: "dancing-script",
     // Tema Warna
@@ -1553,6 +1555,28 @@ export default function AdminDashboard() {
                         >
                           {settingsForm.gift_show_address === "1" ? <FaEye /> : <FaEyeSlash />}
                           Alamat Hadiah
+                        </button>
+                      </div>
+                      {/* Toggle collapse */}
+                      <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: "rgba(74,144,217,0.15)" }}>
+                        <div>
+                          <p className="font-sans text-xs font-semibold text-gray-700">Mode Tampil Info Hadiah</p>
+                          <p className="font-sans text-xs text-gray-400 mt-0.5">
+                            {settingsForm.gift_collapse === "1"
+                              ? "Tamu harus klik tombol untuk melihat detail"
+                              : "Detail langsung tampil tanpa perlu diklik"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm((p) => ({ ...p, gift_collapse: p.gift_collapse === "1" ? "0" : "1" }))}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full font-sans text-xs font-semibold transition-all border ${
+                            settingsForm.gift_collapse === "1"
+                              ? "bg-amber-50 text-amber-700 border-amber-300"
+                              : "bg-green-50 text-green-700 border-green-300"
+                          }`}
+                        >
+                          {settingsForm.gift_collapse === "1" ? "🔒 Collapse" : "👁 Langsung Tampil"}
                         </button>
                       </div>
                     </div>
