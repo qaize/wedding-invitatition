@@ -5,42 +5,63 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaGift, FaRegCopy, FaCheck, FaMapMarkerAlt, FaUniversity } from "react-icons/fa";
+import {
+  FaGift,
+  FaRegCopy,
+  FaCheck,
+  FaMapMarkerAlt,
+  FaUniversity,
+} from "react-icons/fa";
 import type { BankAccount } from "@/lib/settings";
-import { type SectionVariant, SECTION_BG, SECTION_COLORS } from "@/lib/section-variants";
+import {
+  type SectionVariant,
+  SECTION_BG,
+  SECTION_COLORS,
+} from "@/lib/section-variants";
 import SectionOrnamentLayer from "./SectionOrnamentLayer";
 import { getSectionOrnament } from "@/lib/template-options";
 
 const DEFAULT_BANKS: BankAccount[] = [
-  { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
-  { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+  { id: "bca", bank: "Bank BCA", number: "1234567890", holder: "Bana Pratama" },
+  {
+    id: "mandiri",
+    bank: "Bank Mandiri",
+    number: "0987654321",
+    holder: "Mona Sari",
+  },
 ];
 
 interface GiftSettings {
-  bankAccounts:  BankAccount[];
-  recipient:     string;
-  address:       string;
-  showBank:      boolean;
-  showAddress:   boolean;
+  bankAccounts: BankAccount[];
+  recipient: string;
+  address: string;
+  showBank: boolean;
+  showAddress: boolean;
 }
 
 const fadeUp = {
-  hidden:  { opacity: 0, y: 28 },
+  hidden: { opacity: 0, y: 28 },
   visible: (delay = 0) => ({
-    opacity: 1, y: 0,
+    opacity: 1,
+    y: 0,
     transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay },
   }),
 };
 
-export default function WeddingGiftSection({ variant = "dark" }: { variant?: SectionVariant }) {
+export default function WeddingGiftSection({
+  variant = "dark",
+}: {
+  variant?: SectionVariant;
+}) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [isOpen, setIsOpen]     = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [gift, setGift] = useState<GiftSettings>({
     bankAccounts: DEFAULT_BANKS,
-    recipient:    "Bana & Mona",
-    address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
-    showBank:     true,
-    showAddress:  true,
+    recipient: "Bana & Mona",
+    address:
+      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+    showBank: true,
+    showAddress: true,
   });
   const c = SECTION_COLORS[variant];
   const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
@@ -51,13 +72,19 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
       .then((data) => {
         const s: Record<string, string> = data.settings ?? {};
         let banks = DEFAULT_BANKS;
-        try { banks = JSON.parse(s.bank_accounts ?? "[]"); } catch { /* pakai default */ }
+        try {
+          banks = JSON.parse(s.bank_accounts ?? "[]");
+        } catch {
+          /* pakai default */
+        }
         setGift({
           bankAccounts: banks.length > 0 ? banks : DEFAULT_BANKS,
-          recipient:    s.gift_recipient    || "Bana & Mona",
-          address:      s.gift_address      || "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
-          showBank:     s.gift_show_bank    !== "0",
-          showAddress:  s.gift_show_address !== "0",
+          recipient: s.gift_recipient || "Bana & Mona",
+          address:
+            s.gift_address ||
+            "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+          showBank: s.gift_show_bank !== "0",
+          showAddress: s.gift_show_address !== "0",
         });
         setSectionOrnamentKey(s.section_ornament || "corner");
       })
@@ -69,7 +96,9 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
-    } catch { /* clipboard tidak tersedia */ }
+    } catch {
+      /* clipboard tidak tersedia */
+    }
   };
 
   // Jika keduanya disembunyikan, sembunyikan seluruh section
@@ -81,13 +110,28 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
       className="relative py-20 px-4 overflow-hidden"
       style={{ background: SECTION_BG[variant] }}
     >
-      <SectionOrnamentLayer config={getSectionOrnament(sectionOrnamentKey)} variant={variant} />
+      <SectionOrnamentLayer
+        config={getSectionOrnament(sectionOrnamentKey)}
+        variant={variant}
+      />
       {/* Background ornamen */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
-        <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full blur-3xl" style={{ background: "rgba(var(--rgb-primary-light),0.10)" }} />
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{ backgroundImage: "radial-gradient(circle, var(--color-primary) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
+        <div
+          className="absolute -top-16 -left-16 w-64 h-64 rounded-full blur-3xl"
+          style={{ background: "rgba(var(--rgb-primary),0.10)" }}
+        />
+        <div
+          className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full blur-3xl"
+          style={{ background: "rgba(var(--rgb-primary-light),0.10)" }}
+        />
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, var(--color-primary) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
       </div>
 
       <div className="relative max-w-2xl mx-auto">
@@ -103,22 +147,34 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
           <div className="flex justify-center mb-3">
             <FaGift style={{ color: c.label }} className="text-xl" />
           </div>
-          <p className="font-sans text-xs tracking-[0.4em] uppercase mb-3" style={{ color: c.label }}>
+          <p
+            className="font-sans text-xs tracking-[0.4em] uppercase mb-3"
+            style={{ color: c.label }}
+          >
             Tanda Kasih
           </p>
           <h2
             className="font-script mb-4"
-            style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}
+            style={{
+              fontSize: "clamp(2.5rem, 8vw, 4rem)",
+              color: c.titleScript,
+            }}
           >
             Hadiah Pernikahan
           </h2>
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="h-px w-16" style={{ background: c.divider }} />
-            <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
+            <span className="text-base" style={{ color: c.dividerIcon }}>
+              ❧
+            </span>
             <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-sm italic mb-6" style={{ color: c.subtitle }}>
-            Doa restu Anda sudah lebih dari cukup.
+          <p
+            className="font-serif text-sm italic mb-6"
+            style={{ color: c.subtitle }}
+          >
+            Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin
+            memberikan tanda kasih untuk kami, dapat melalui:
           </p>
 
           {/* Tombol toggle */}
@@ -128,8 +184,8 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
             className="inline-flex items-center gap-2 px-6 py-2.5 font-sans text-xs tracking-[0.2em] uppercase font-semibold rounded-full transition-all duration-200 active:scale-95"
             style={{
               background: isOpen ? "rgba(var(--rgb-primary),0.18)" : c.cardBg,
-              border:     `1px solid ${c.cardBorder}`,
-              color:      c.subtitle,
+              border: `1px solid ${c.cardBorder}`,
+              color: c.subtitle,
             }}
           >
             <FaGift className="text-xs" />
@@ -163,29 +219,66 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
                       key={acc.id}
                       initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.1, duration: 0.35, ease: "easeOut" }}
+                      transition={{
+                        delay: idx * 0.1,
+                        duration: 0.35,
+                        ease: "easeOut",
+                      }}
                       className="relative p-5"
                       style={{
-                        background:    c.cardBg,
-                        border:        `1px solid ${c.cardBorder}`,
-                        borderRadius:  "20px",
+                        background: c.cardBg,
+                        border: `1px solid ${c.cardBorder}`,
+                        borderRadius: "20px",
                         backdropFilter: "blur(6px)",
                       }}
-                      whileHover={{ scale: 1.01, transition: { duration: 0.18 } }}
+                      whileHover={{
+                        scale: 1.01,
+                        transition: { duration: 0.18 },
+                      }}
                     >
                       <div className="flex items-center gap-2 mb-1">
-                        <FaUniversity className="text-base flex-shrink-0" style={{ color: c.label }} />
-                        <p className="font-heading font-semibold text-base" style={{ color: c.title }}>{acc.bank}</p>
+                        <FaUniversity
+                          className="text-base flex-shrink-0"
+                          style={{ color: c.label }}
+                        />
+                        <p
+                          className="font-heading font-semibold text-base"
+                          style={{ color: c.title }}
+                        >
+                          {acc.bank}
+                        </p>
                       </div>
-                      <p className="font-sans text-lg tracking-widest mb-1" style={{ color: c.subtitle }}>{acc.number}</p>
-                      <p className="font-sans text-xs mb-3" style={{ color: c.text }}>a.n. {acc.holder}</p>
+                      <p
+                        className="font-sans text-lg tracking-widest mb-1"
+                        style={{ color: c.subtitle }}
+                      >
+                        {acc.number}
+                      </p>
+                      <p
+                        className="font-sans text-xs mb-3"
+                        style={{ color: c.text }}
+                      >
+                        a.n. {acc.holder}
+                      </p>
                       <button
                         type="button"
                         onClick={() => handleCopy(acc.id, acc.number)}
                         className="flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
-                        style={{ background: "var(--color-primary)", border: "1px solid rgba(var(--rgb-primary-light),0.5)" }}
+                        style={{
+                          background: "var(--color-primary)",
+                          border:
+                            "1px solid rgba(var(--rgb-primary-light),0.5)",
+                        }}
                       >
-                        {copiedId === acc.id ? <><FaCheck /> Tersalin</> : <><FaRegCopy /> Salin No. Rekening</>}
+                        {copiedId === acc.id ? (
+                          <>
+                            <FaCheck /> Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <FaRegCopy /> Salin No. Rekening
+                          </>
+                        )}
                       </button>
                     </motion.div>
                   ))}
@@ -197,29 +290,63 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
                 <motion.div
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: (gift.bankAccounts.length) * 0.1, duration: 0.35, ease: "easeOut" }}
+                  transition={{
+                    delay: gift.bankAccounts.length * 0.1,
+                    duration: 0.35,
+                    ease: "easeOut",
+                  }}
                   className="relative p-5 mb-2"
                   style={{
-                    background:    c.cardBg,
-                    border:        `1px solid ${c.cardBorder}`,
-                    borderRadius:  "20px",
+                    background: c.cardBg,
+                    border: `1px solid ${c.cardBorder}`,
+                    borderRadius: "20px",
                     backdropFilter: "blur(6px)",
                   }}
                   whileHover={{ scale: 1.01, transition: { duration: 0.18 } }}
                 >
                   <div className="flex items-start gap-3">
-                    <FaMapMarkerAlt className="text-lg flex-shrink-0 mt-1" style={{ color: c.label }} />
+                    <FaMapMarkerAlt
+                      className="text-lg flex-shrink-0 mt-1"
+                      style={{ color: c.label }}
+                    />
                     <div className="flex-1">
-                      <p className="font-heading font-semibold text-base mb-1" style={{ color: c.title }}>Kirim Hadiah</p>
-                      <p className="font-sans text-sm mb-0.5" style={{ color: c.subtitle }}>{gift.recipient}</p>
-                      <p className="font-sans text-sm leading-relaxed" style={{ color: c.text }}>{gift.address}</p>
+                      <p
+                        className="font-heading font-semibold text-base mb-1"
+                        style={{ color: c.title }}
+                      >
+                        Kirim Hadiah
+                      </p>
+                      <p
+                        className="font-sans text-sm mb-0.5"
+                        style={{ color: c.subtitle }}
+                      >
+                        {gift.recipient}
+                      </p>
+                      <p
+                        className="font-sans text-sm leading-relaxed"
+                        style={{ color: c.text }}
+                      >
+                        {gift.address}
+                      </p>
                       <button
                         type="button"
                         onClick={() => handleCopy("address", gift.address)}
                         className="mt-3 flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
-                        style={{ background: "var(--color-primary)", border: "1px solid rgba(var(--rgb-primary-light),0.5)" }}
+                        style={{
+                          background: "var(--color-primary)",
+                          border:
+                            "1px solid rgba(var(--rgb-primary-light),0.5)",
+                        }}
                       >
-                        {copiedId === "address" ? <><FaCheck /> Tersalin</> : <><FaRegCopy /> Salin Alamat</>}
+                        {copiedId === "address" ? (
+                          <>
+                            <FaCheck /> Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <FaRegCopy /> Salin Alamat
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>
@@ -232,6 +359,3 @@ export default function WeddingGiftSection({ variant = "dark" }: { variant?: Sec
     </section>
   );
 }
-
-
-
