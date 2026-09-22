@@ -479,11 +479,11 @@ export default function AdminDashboard() {
   // ─────────────────────────────────────────
   // Stats
   // ─────────────────────────────────────────
-  const statsHadir      = wishes.filter((w) => w.attendance === "hadir" && !w.deleted_at).length;
-  const statsTidak      = wishes.filter((w) => w.attendance === "tidak_hadir" && !w.deleted_at).length;
-  const statsRagu       = wishes.filter((w) => w.attendance === "masih_ragu" && !w.deleted_at).length;
+  const statsHadir      = wishes.filter((w) => w.attendance === "hadir").length;
+  const statsTidak      = wishes.filter((w) => w.attendance === "tidak_hadir").length;
+  const statsRagu       = wishes.filter((w) => w.attendance === "masih_ragu").length;
   const statsTotalTamu  = wishes
-    .filter((w) => w.attendance === "hadir" && !w.deleted_at)
+    .filter((w) => w.attendance === "hadir")
     .reduce((sum, w) => sum + (w.guest_count ?? 1), 0);
 
   return (
@@ -938,7 +938,12 @@ export default function AdminDashboard() {
                   <div className="px-4 py-3 bg-gray-50 border-t flex items-center justify-between"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
                     <span className="font-sans text-xs text-gray-400">
-                      {wishes.filter((w) => !w.deleted_at).length} respons aktif
+                      {wishes.length} respons diterima
+                      {wishes.some((w) => w.deleted_at) && (
+                        <span className="ml-1 text-amber-500">
+                          ({wishes.filter((w) => w.deleted_at).length} disembunyikan)
+                        </span>
+                      )}
                     </span>
                     <span className="font-sans text-xs font-semibold text-blue-700">
                       Total tamu konfirmasi hadir: {statsTotalTamu} orang
