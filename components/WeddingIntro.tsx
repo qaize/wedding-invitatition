@@ -229,9 +229,9 @@ export default function WeddingIntro({
 }: WeddingIntroProps) {
   const [visible, setVisible] = useState(true);
 
-  // Auto-dismiss setelah 3.2 detik
+  // Auto-dismiss setelah 4.2 detik
   useEffect(() => {
-    const t = setTimeout(() => setVisible(false), 3200);
+    const t = setTimeout(() => setVisible(false), 4200);
     return () => clearTimeout(t);
   }, []);
 
@@ -280,14 +280,6 @@ export default function WeddingIntro({
                 style={{ color: "color-mix(in srgb, var(--color-primary-light) 70%, white)", fontSize: "clamp(2.2rem, 10vw, 3.8rem)" }}>
                 {brideName}
               </span>
-              <motion.span
-                initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.7, duration: 0.6 }}
-                className="font-sans text-xs tracking-[0.3em] uppercase mt-1"
-                style={{ color: "rgba(var(--rgb-primary-light),0.70)" }}
-              >
-                Suku {brideTribe}
-              </motion.span>
             </motion.div>
 
             <Divider />
@@ -316,14 +308,6 @@ export default function WeddingIntro({
                 style={{ color: "color-mix(in srgb, var(--color-primary-light) 70%, white)", fontSize: "clamp(2.2rem, 10vw, 3.8rem)" }}>
                 {groomName}
               </span>
-              <motion.span
-                initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.4, duration: 0.6 }}
-                className="font-sans text-xs tracking-[0.3em] uppercase mt-1"
-                style={{ color: "rgba(var(--rgb-primary-light),0.70)" }}
-              >
-                Suku {groomTribe}
-              </motion.span>
             </motion.div>
 
             {/* Tagline */}

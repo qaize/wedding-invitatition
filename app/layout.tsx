@@ -11,17 +11,17 @@ import ThemeProvider from "@/components/ThemeProvider";
 // ──────────────────────────────────────────────
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL ?? "https://localhost:3000"
+    process.env.NEXT_PUBLIC_BASE_URL ?? "https://localhost:3000",
   ),
   title: "Undangan Pernikahan Mona & Bana | 11 Desember 2026",
   description:
-    "Dengan penuh syukur dan bahagia, kami mengundang Anda untuk hadir dan memberikan doa restu pada pernikahan Mona & Bana, Jum'at 11 Desember 2026 di Kota Padang, Sumatera Barat.",
+    "Dengan penuh syukur dan bahagia, kami mengundang Anda untuk hadir dan memberikan doa restu pada pernikahan Mona & Bana, Jum'at 11 Desember 2026 di Pangkalan Kerinci, Riau.",
   keywords: [
     "undangan pernikahan",
     "wedding invitation",
     "Mona Bana",
-    "pernikahan Padang",
-    "Minangkabau",
+    "pernikahan Pangkalan Kerinci",
+    "Riau",
     "digital invitation",
   ],
   icons: {
@@ -32,40 +32,40 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    type:        "website",
-    locale:      "id_ID",
-    title:       "Undangan Pernikahan Mona & Bana",
-    description: "Jum'at, 11 Desember 2026 — Kota Padang, Sumatera Barat",
-    siteName:    "Undangan Pernikahan Mona & Bana",
+    type: "website",
+    locale: "id_ID",
+    title: "Undangan Pernikahan Mona & Bana",
+    description: "Jum'at, 11 Desember 2026 — Pangkalan Kerinci, Riau",
+    siteName: "Undangan Pernikahan Mona & Bana",
     images: [
       {
-        url:    "/images/og-image.jpg",
-        width:  1200,
+        url: "/images/og-image.jpg",
+        width: 1200,
         height: 630,
-        alt:    "Undangan Pernikahan Mona & Bana",
+        alt: "Undangan Pernikahan Mona & Bana",
       },
     ],
   },
   twitter: {
-    card:        "summary_large_image",
-    title:       "Undangan Pernikahan Mona & Bana",
-    description: "Jum'at, 11 Desember 2026 — Kota Padang, Sumatera Barat",
-    images:      ["/images/og-image.jpg"],
+    card: "summary_large_image",
+    title: "Undangan Pernikahan Mona & Bana",
+    description: "Jum'at, 11 Desember 2026 — Pangkalan Kerinci, Riau",
+    images: ["/images/og-image.jpg"],
   },
   robots: {
-    index:  false,
+    index: false,
     follow: false,
   },
 };
 
 export const viewport: Viewport = {
-  width:        "device-width",
+  width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#0F2340" },
-    { media: "(prefers-color-scheme: dark)",  color: "#0F2340" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F2340" },
   ],
 };
 
@@ -82,9 +82,16 @@ export default function RootLayout({
       <head>
         {/* Preconnect ke Google Fonts untuk performa */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin=""
+        />
       </head>
-      <body className="min-h-screen" style={{ background: "var(--color-dark)" }}>
+      <body
+        className="min-h-screen"
+        style={{ background: "var(--color-dark)" }}
+      >
         <FontProvider />
         <ThemeProvider />
         {children}
