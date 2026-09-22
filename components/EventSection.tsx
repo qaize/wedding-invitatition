@@ -171,12 +171,12 @@ const CARD_STYLE: React.CSSProperties = {
 function SingleVenueCard({
   day, date,
   akadTime, resepsiTime,
-  venue, address, mapsUrl,
+  venue, address, mapsUrl, embedUrl,
   calAkad, calResepsi,
 }: {
   day: string; date: string;
   akadTime: string; resepsiTime: string;
-  venue: string; address: string; mapsUrl: string;
+  venue: string; address: string; mapsUrl: string; embedUrl: string;
   calAkad: EventData; calResepsi: EventData;
 }) {
   return (
@@ -231,7 +231,7 @@ function SingleVenueCard({
       <div className="w-12 h-px mb-5" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
 
       {/* Venue */}
-      <VenueInfo venue={venue} address={address} />
+      <VenueInfo venue={venue} address={address} mapsUrl={mapsUrl} embedUrl={embedUrl} />
 
       {/* Tombol aksi */}
       <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs mt-6">
@@ -266,14 +266,14 @@ function SingleVenueCard({
 function DualVenueCards({
   day, date,
   akadTime, resepsiTime,
-  akadVenue, akadAddress, akadMapsUrl,
-  resepsiVenue, resepsiAddress, resepsiMapsUrl,
+  akadVenue, akadAddress, akadMapsUrl, akadEmbedUrl,
+  resepsiVenue, resepsiAddress, resepsiMapsUrl, resepsiEmbedUrl,
   calAkad, calResepsi,
 }: {
   day: string; date: string;
   akadTime: string; resepsiTime: string;
-  akadVenue: string; akadAddress: string; akadMapsUrl: string;
-  resepsiVenue: string; resepsiAddress: string; resepsiMapsUrl: string;
+  akadVenue: string; akadAddress: string; akadMapsUrl: string; akadEmbedUrl: string;
+  resepsiVenue: string; resepsiAddress: string; resepsiMapsUrl: string; resepsiEmbedUrl: string;
   calAkad: EventData; calResepsi: EventData;
 }) {
   return (
@@ -308,7 +308,7 @@ function DualVenueCards({
         <div className="w-8 h-px mb-5" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
 
         {/* Venue */}
-        <VenueInfo venue={akadVenue} address={akadAddress} />
+        <VenueInfo venue={akadVenue} address={akadAddress} mapsUrl={akadMapsUrl} embedUrl={akadEmbedUrl} />
 
         {/* Actions */}
         <div className="flex flex-col gap-2 w-full max-w-xs mt-5">
@@ -356,7 +356,7 @@ function DualVenueCards({
         <div className="w-8 h-px mb-5" style={{ background: "rgba(var(--rgb-primary-light),0.40)" }} />
 
         {/* Venue */}
-        <VenueInfo venue={resepsiVenue} address={resepsiAddress} />
+        <VenueInfo venue={resepsiVenue} address={resepsiAddress} mapsUrl={resepsiMapsUrl} embedUrl={resepsiEmbedUrl} />
 
         {/* Actions */}
         <div className="flex flex-col gap-2 w-full max-w-xs mt-5">
@@ -393,13 +393,52 @@ function TimeRow({ icon, label, time }: { icon: React.ReactNode; label: string; 
   );
 }
 
-function VenueInfo({ venue, address }: { venue: string; address: string }) {
+function VenueInfo({ venue, address, mapsUrl, embedUrl }: {
+  venue: string; address: string; mapsUrl: string; embedUrl: string;
+}) {
+  // Prioritas: embedUrl dari settings (Google Maps Embed resmi)
+  // Fallback: bangun dari mapsUrl via ?q= → output=embed
+  const iframeSrc = embedUrl || (() => {
+    if (!mapsUrl) return null;
+    try {
+      const u = new URL(mapsUrl);
+      const q = u.searchParams.get("q") ?? venue;
+      return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&output=embed&z=16`;
+    } catch { return null; }
+  })();
+
   return (
     <>
+      {/* Mini Map */}
+      {iframeSrc && (
+        <div
+          className="w-full rounded-2xl overflow-hidden mb-3"
+          style={{
+            height:    "140px",
+            border:    "1px solid rgba(var(--rgb-primary),0.18)",
+            boxShadow: "0 2px 12px rgba(var(--rgb-dark-mid),0.08)",
+          }}
+        >
+          <iframe
+            src={iframeSrc}
+            width="100%"
+            height="140"
+            style={{ border: 0, display: "block" }}
+            allowFullScreen={false}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            title={`Peta lokasi ${venue}`}
+          />
+        </div>
+      )}
+
+      {/* Nama venue */}
       <div className="flex items-start gap-2 justify-center mb-2">
         <FaMapMarkerAlt className="text-base flex-shrink-0 mt-0.5" style={{ color: "var(--color-dark-mid)" }} />
         <p className="font-heading font-semibold text-base leading-snug" style={{ color: "var(--color-dark-mid)" }}>{venue}</p>
       </div>
+
+      {/* Alamat */}
       <p className="font-sans text-slate-500 text-xs leading-relaxed max-w-xs">{address}</p>
     </>
   );
@@ -623,6 +662,7 @@ export default function EventSection({ variant = "dark" }: { variant?: SectionVa
                 venue={get("akad_venue", "Masjid Raya Baiturrahmah")}
                 address={get("akad_address", "")}
                 mapsUrl={get("akad_maps_url", "")}
+                embedUrl={get("akad_embed_url", "")}
                 calAkad={calAkad}
                 calResepsi={calResepsi}
               />
@@ -637,9 +677,11 @@ export default function EventSection({ variant = "dark" }: { variant?: SectionVa
               akadVenue={get("akad_venue",       "Masjid Raya Baiturrahmah")}
               akadAddress={get("akad_address",    "")}
               akadMapsUrl={get("akad_maps_url",   "")}
+              akadEmbedUrl={get("akad_embed_url", "")}
               resepsiVenue={get("resepsi_venue",   "Gedung Serbaguna Minang Fantasi")}
               resepsiAddress={get("resepsi_address","") }
               resepsiMapsUrl={get("resepsi_maps_url","")}
+              resepsiEmbedUrl={get("resepsi_embed_url","")}
               calAkad={calAkad}
               calResepsi={calResepsi}
             />

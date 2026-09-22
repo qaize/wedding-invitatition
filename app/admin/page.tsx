@@ -107,8 +107,8 @@ interface SettingsForm {
   profile_bg_url: string;
   wedding_day: string;    wedding_date: string; wedding_date_iso: string;
   akad_time: string;      resepsi_time: string;
-  akad_venue: string;     akad_address: string;  akad_maps_url: string;
-  resepsi_venue: string;  resepsi_address: string; resepsi_maps_url: string;
+  akad_venue: string;     akad_address: string;  akad_maps_url: string;  akad_embed_url: string;
+  resepsi_venue: string;  resepsi_address: string; resepsi_maps_url: string; resepsi_embed_url: string;
   /**
    * "1" = venue akad & resepsi sama → tampil 1 card gabungan
    * "0" = venue berbeda → tampil 2 card berdampingan horizontal
@@ -199,8 +199,8 @@ export default function AdminDashboard() {
     wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
     wedding_date_iso: "2026-12-11",
     akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
-    akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "",
-    resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "",
+    akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "", akad_embed_url: "",
+    resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "", resepsi_embed_url: "",
     same_venue: "0",  // default: venue berbeda → 2 card
     love_story: "[]",
     // Gift
@@ -1328,7 +1328,7 @@ export default function AdminDashboard() {
                       {[
                         { key: "akad_venue",    label: "Nama Venue",      textarea: false },
                         { key: "akad_address",  label: "Alamat Lengkap",  textarea: true  },
-                        { key: "akad_maps_url", label: "Link Google Maps", textarea: false },
+                        { key: "akad_maps_url", label: "Link Google Maps (tombol Lihat Lokasi)", textarea: false },
                       ].map(({ key, label, textarea }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
@@ -1345,6 +1345,27 @@ export default function AdminDashboard() {
                           )}
                         </div>
                       ))}
+                      {/* Embed URL — input terpisah dengan petunjuk */}
+                      <div>
+                        <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                          URL Embed Mini Map
+                        </label>
+                        <p className="font-sans text-xs text-gray-400 mb-2">
+                          Buka Google Maps → cari lokasi → klik <strong>Share</strong> → tab <strong>Embed a map</strong> → copy src URL dari iframe (mulai dari <code className="bg-gray-100 px-1 rounded">https://www.google.com/maps/embed?pb=...</code>)
+                        </p>
+                        <input type="text"
+                          value={settingsForm.akad_embed_url}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, akad_embed_url: e.target.value }))}
+                          placeholder="https://www.google.com/maps/embed?pb=..."
+                          className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                          style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        {settingsForm.akad_embed_url && (
+                          <div className="mt-2 rounded-xl overflow-hidden" style={{ height: 120, border: "1px solid rgba(74,144,217,0.25)" }}>
+                            <iframe src={settingsForm.akad_embed_url} width="100%" height="120"
+                              style={{ border: 0, display: "block" }} loading="lazy" title="Preview mini map akad" />
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </motion.section>
 
@@ -1355,7 +1376,7 @@ export default function AdminDashboard() {
                       {[
                         { key: "resepsi_venue",    label: "Nama Venue",      textarea: false },
                         { key: "resepsi_address",  label: "Alamat Lengkap",  textarea: true  },
-                        { key: "resepsi_maps_url", label: "Link Google Maps", textarea: false },
+                        { key: "resepsi_maps_url", label: "Link Google Maps (tombol Lihat Lokasi)", textarea: false },
                       ].map(({ key, label, textarea }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
@@ -1372,6 +1393,27 @@ export default function AdminDashboard() {
                           )}
                         </div>
                       ))}
+                      {/* Embed URL */}
+                      <div>
+                        <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                          URL Embed Mini Map
+                        </label>
+                        <p className="font-sans text-xs text-gray-400 mb-2">
+                          Buka Google Maps → cari lokasi → klik <strong>Share</strong> → tab <strong>Embed a map</strong> → copy src URL dari iframe (mulai dari <code className="bg-gray-100 px-1 rounded">https://www.google.com/maps/embed?pb=...</code>)
+                        </p>
+                        <input type="text"
+                          value={settingsForm.resepsi_embed_url}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, resepsi_embed_url: e.target.value }))}
+                          placeholder="https://www.google.com/maps/embed?pb=..."
+                          className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                          style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                        {settingsForm.resepsi_embed_url && (
+                          <div className="mt-2 rounded-xl overflow-hidden" style={{ height: 120, border: "1px solid rgba(74,144,217,0.25)" }}>
+                            <iframe src={settingsForm.resepsi_embed_url} width="100%" height="120"
+                              style={{ border: 0, display: "block" }} loading="lazy" title="Preview mini map resepsi" />
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </motion.section>
 

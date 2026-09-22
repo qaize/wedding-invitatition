@@ -60,9 +60,11 @@ export interface WeddingSettings {
   akad_venue:            string;
   akad_address:          string;
   akad_maps_url:         string;
+  akad_embed_url:        string;  // URL embed Google Maps untuk mini map akad
   resepsi_venue:         string;
   resepsi_address:       string;
   resepsi_maps_url:      string;
+  resepsi_embed_url:     string;  // URL embed Google Maps untuk mini map resepsi
   /**
    * true  → akad & resepsi di venue yang sama → tampilkan 1 card gabungan (layout default)
    * false → venue berbeda → tampilkan 2 card berdampingan (layout horizontal)
@@ -152,9 +154,11 @@ const DEFAULTS: Omit<WeddingSettings,
   akad_venue:            "Masjid Raya Baiturrahmah",
   akad_address:          "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
   akad_maps_url:         "https://maps.google.com/?q=Masjid+Raya+Baiturrahmah+Padang",
+  akad_embed_url:        "",
   resepsi_venue:         "Gedung Serbaguna Minang Fantasi",
   resepsi_address:       "Jl. Prof. Dr. Hamka No. 5, Tabing, Koto Tangah, Kota Padang, Sumatera Barat 25172",
   resepsi_maps_url:      "https://maps.google.com/?q=Gedung+Minang+Fantasi+Padang",
+  resepsi_embed_url:     "",
   // "1" = venue sama → 1 card gabungan; "0" = venue berbeda → 2 card berdampingan
   same_venue:            "0",
   love_story: JSON.stringify([
@@ -243,9 +247,11 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     akad_venue:            get("akad_venue"),
     akad_address:          get("akad_address"),
     akad_maps_url:         get("akad_maps_url"),
+    akad_embed_url:        get("akad_embed_url"),
     resepsi_venue:         get("resepsi_venue"),
     resepsi_address:       get("resepsi_address"),
     resepsi_maps_url:      get("resepsi_maps_url"),
+    resepsi_embed_url:     get("resepsi_embed_url"),
     love_story:            loveStory,
     bank_accounts:         bankAccounts,
     gift_recipient:        get("gift_recipient"),

@@ -96,8 +96,8 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "groom_ig", "groom_fb", "groom_x", "groom_tiktok", "show_groom_socmed",
   "profile_bg_url",
   "wedding_day", "wedding_date", "wedding_date_iso",
-  "akad_time", "akad_venue", "akad_address", "akad_maps_url",
-  "resepsi_time", "resepsi_venue", "resepsi_address", "resepsi_maps_url",
+  "akad_time", "akad_venue", "akad_address", "akad_maps_url", "akad_embed_url",
+  "resepsi_time", "resepsi_venue", "resepsi_address", "resepsi_maps_url", "resepsi_embed_url",
   "same_venue",
   "love_story", "bank_accounts",
   "gift_recipient", "gift_address", "gift_show_bank", "gift_show_address",
@@ -121,7 +121,9 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
   profile_bg_url: 500,
   wedding_day: 30,       wedding_date: 50,      wedding_date_iso: 10,
   akad_time: 50,         akad_venue: 200,       akad_address: 300,  akad_maps_url: 500,
+  akad_embed_url: 1000,
   resepsi_time: 50,      resepsi_venue: 200,    resepsi_address: 300, resepsi_maps_url: 500,
+  resepsi_embed_url: 1000,
   love_story: 8000,      bank_accounts: 2000,
   gift_recipient: 150,   gift_address: 300,
   font_family: 80,       color_theme: 20,       ornament_style: 20,
@@ -190,7 +192,14 @@ export function sanitizeSettingsPayload(
       if (val !== "" && !isValidUrl(val)) {
         return { ok: false, error: `Value untuk "${key}" harus berupa URL yang valid.` };
       }
-      entries[key] = stripDangerousChars(val).substring(0, SETTINGS_VALUE_MAX[key] ?? 500);
+      // Embed URL harus berasal dari domain Google Maps
+      if ((key === "akad_embed_url" || key === "resepsi_embed_url") && val !== "") {
+        if (!val.includes("google.com/maps")) {
+          return { ok: false, error: `Value untuk "${key}" harus berupa URL embed Google Maps (google.com/maps).` };
+        }
+      }
+      const maxLen = SETTINGS_VALUE_MAX[key] ?? 500;
+      entries[key] = stripDangerousChars(val).substring(0, maxLen);
       continue;
     }
 
