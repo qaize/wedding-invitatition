@@ -44,6 +44,11 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
       .catch(() => {});
   }, []);
 
+  // Visitor tracker — fire saat cover pertama kali muncul
+  useEffect(() => {
+    fetch("/api/visitor", { method: "POST" }).catch(() => {});
+  }, []);
+
   const ornamentCfg = getOrnamentStyle(ornamentKey);
 
   const handleOpen = () => {

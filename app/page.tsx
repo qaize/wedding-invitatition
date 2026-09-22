@@ -33,6 +33,7 @@ const WeddingGiftSection = dynamic(() => import("@/components/WeddingGiftSection
 const RSVPSection        = dynamic(() => import("@/components/RSVPSection"), {
   ssr: false,
 });
+const AppreciationSection = dynamic(() => import("@/components/AppreciationSection"), { ssr: false });
 
 // Footer sederhana
 function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: string; brideNick?: string; groomNick?: string; weddingDate?: string }) {
@@ -83,13 +84,14 @@ function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: stri
 
 // Semua nav items — akan difilter berdasarkan settings
 const ALL_NAV_ITEMS = [
-  { href: "#profile", label: "Mempelai", id: "profile",  alwaysShow: true  },
-  { href: "#acara",   label: "Acara",    id: "acara",    alwaysShow: true  },
-  { href: "#kisah",   label: "Kisah",    id: "kisah",    settingKey: "show_section_kisah"  },
-  { href: "#galeri",  label: "Galeri",   id: "galeri",   settingKey: "show_section_galeri" },
-  { href: "#doa",     label: "Doa",      id: "doa",      settingKey: "show_section_gift"   },
-  { href: "#gift",    label: "Hadiah",   id: "gift",     settingKey: "show_section_gift"   },
-  { href: "#rsvp",    label: "RSVP",     id: "rsvp",     settingKey: "show_section_rsvp"   },
+  { href: "#profile",      label: "Mempelai", id: "profile",      alwaysShow: true  },
+  { href: "#acara",        label: "Acara",    id: "acara",        alwaysShow: true  },
+  { href: "#kisah",        label: "Kisah",    id: "kisah",        settingKey: "show_section_kisah"  },
+  { href: "#galeri",       label: "Galeri",   id: "galeri",       settingKey: "show_section_galeri" },
+  { href: "#doa",          label: "Doa",      id: "doa",          settingKey: "show_section_gift"   },
+  { href: "#gift",         label: "Hadiah",   id: "gift",         settingKey: "show_section_gift"   },
+  { href: "#rsvp",         label: "RSVP",     id: "rsvp",         settingKey: "show_section_rsvp"   },
+  { href: "#appreciation", label: "Penutup",  id: "appreciation", alwaysShow: true  },
 ];
 
 function StickyNav({ visible }: { visible: boolean }) {
@@ -242,8 +244,9 @@ export default function WeddingPage() {
       { id: "kisah",   visible: isVisible("show_section_kisah")  },
       { id: "galeri",  visible: isVisible("show_section_galeri") },
       { id: "doa",     visible: isVisible("show_section_gift")   },
-      { id: "gift",    visible: isVisible("show_section_gift")   },
-      { id: "rsvp",    visible: isVisible("show_section_rsvp")   },
+      { id: "gift",         visible: isVisible("show_section_gift")   },
+      { id: "rsvp",         visible: isVisible("show_section_rsvp")   },
+      { id: "appreciation", visible: true },
     ];
     let idx = 0;
     const map: Record<string, V> = {};
@@ -363,6 +366,9 @@ export default function WeddingPage() {
 
         {/* RSVP & Ucapan */}
         {show("show_section_rsvp") && <RSVPSection variant={variants["rsvp"] ?? "light"} />}
+
+        {/* Ucapan Terima Kasih — selalu tampil */}
+        <AppreciationSection variant={variants["appreciation"] ?? "dark"} />
 
         {/* Footer */}
         <Footer

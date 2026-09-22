@@ -122,6 +122,12 @@ interface SettingsForm {
   gift_show_bank:    string;  // "1" | "0"
   gift_show_address: string;  // "1" | "0"
   gift_collapse:     string;  // "1" = pakai tombol buka (default), "0" = langsung tampil
+  // Appreciation / Penutup
+  appreciation_photo_url: string;
+  appreciation_message:   string;
+  // Subtitle section
+  event_subtitle: string;
+  gift_subtitle:  string;
   // Font
   font_family: string;
   // Tema Warna
@@ -137,6 +143,8 @@ interface SettingsForm {
   show_section_galeri: string;  // "1" | "0"
   show_section_gift:   string;  // "1" | "0"
   show_section_rsvp:   string;  // "1" | "0"
+  // Tracker
+  visitor_count: string;
 }
 
 // ──────────────────────────────────────────────
@@ -214,6 +222,12 @@ export default function AdminDashboard() {
     gift_show_bank:    "1",
     gift_show_address: "1",
     gift_collapse:     "1",  // default: pakai tombol buka
+    // Appreciation
+    appreciation_photo_url: "",
+    appreciation_message:   "Atas kehadiran dan doa restu yang Bapak/Ibu/Saudara/i berikan, kami mengucapkan terima kasih. Semoga Allah SWT senantiasa melimpahkan rahmat dan berkah-Nya kepada kita semua.",
+    // Subtitle section
+    event_subtitle: "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:",
+    gift_subtitle:  "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
     // Font
     font_family: "dancing-script",
     // Tema Warna
@@ -229,6 +243,8 @@ export default function AdminDashboard() {
     show_section_galeri: "1",
     show_section_gift:   "1",
     show_section_rsvp:   "1",
+    // Tracker
+    visitor_count: "0",
   };
   const [settingsForm, setSettingsForm]   = useState<SettingsForm>(EMPTY_SETTINGS);
   const [settingsLoading, setSettingsLoading] = useState(true);
@@ -242,6 +258,7 @@ export default function AdminDashboard() {
   const bridePhotoRef = useRef<HTMLInputElement>(null);
   const groomPhotoRef = useRef<HTMLInputElement>(null);
   const bgPhotoRef    = useRef<HTMLInputElement>(null);
+  const appreciationPhotoRef = useRef<HTMLInputElement>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState<"bride"|"groom"|null>(null);
   const [uploadingBg,    setUploadingBg]    = useState(false);
 
@@ -398,15 +415,42 @@ export default function AdminDashboard() {
   // ─────────────────────────────────────────
   // Save settings
   // ─────────────────────────────────────────
+  const SETTINGS_WHITELIST = new Set([
+    "bride_nickname","bride_fullname","bride_father","bride_mother",
+    "bride_mother_deceased","bride_photo_url","bride_tribe","bride_child_order",
+    "bride_ig","bride_fb","bride_x","bride_tiktok","show_bride_socmed",
+    "groom_nickname","groom_fullname","groom_father","groom_mother",
+    "groom_mother_deceased","groom_photo_url","groom_tribe","groom_child_order",
+    "groom_ig","groom_fb","groom_x","groom_tiktok","show_groom_socmed",
+    "profile_bg_url",
+    "wedding_day","wedding_date","wedding_date_iso",
+    "akad_time","akad_venue","akad_address","akad_maps_url","akad_embed_url",
+    "resepsi_time","resepsi_venue","resepsi_address","resepsi_maps_url","resepsi_embed_url",
+    "same_venue",
+    "love_story","bank_accounts",
+    "gift_recipient","gift_address","gift_show_bank","gift_show_address","gift_collapse",
+    "appreciation_photo_url","appreciation_message",
+    "event_subtitle","gift_subtitle",
+    "font_family","color_theme",
+    "ornament_style","petal_intensity","section_ornament",
+    "wedding_hashtag",
+    "show_section_kisah","show_section_galeri","show_section_gift","show_section_rsvp",
+    "visitor_count",
+  ]);
+
   const handleSaveSettings = async () => {
     setSettingsSaving(true);
     setSettingsMsg(null);
     try {
-      const payload = {
+      const raw = {
         ...settingsForm,
         love_story:    JSON.stringify(loveStory),
         bank_accounts: JSON.stringify(bankAccounts),
       };
+      // Filter hanya key yang diizinkan — hindari key tak dikenal dari DB yang ikut masuk state
+      const payload = Object.fromEntries(
+        Object.entries(raw).filter(([k]) => SETTINGS_WHITELIST.has(k))
+      );
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -488,6 +532,14 @@ export default function AdminDashboard() {
     .filter((w) => w.attendance === "hadir")
     .reduce((sum, w) => sum + (w.guest_count ?? 1), 0);
 
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
+  useEffect(() => {
+    fetch("/api/visitor")
+      .then((r) => r.json())
+      .then((d) => { if (typeof d.count === "number") setVisitorCount(d.count); })
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* ── Toast Global — muncul di semua tab ── */}
@@ -550,11 +602,12 @@ export default function AdminDashboard() {
           animate="animate"
         >
           {[
-            { label: "Total Foto",       value: photos.length,    color: "#1A3A5C",  icon: <FaCamera /> },
-            { label: "Hadir",            value: statsHadir,       color: "#16a34a",  icon: <FaCheckCircle /> },
-            { label: "Tidak Hadir",      value: statsTidak,       color: "#dc2626",  icon: <FaTimesCircle /> },
-            { label: "Masih Ragu",       value: statsRagu,        color: "#d97706",  icon: <FaQuestionCircle /> },
-            { label: "Total Tamu",       value: statsTotalTamu,   color: "#2C72C0",  icon: <FaUsers /> },
+            { label: "Total Foto",       value: photos.length,                    color: "#1A3A5C",  icon: <FaCamera /> },
+            { label: "Hadir",            value: statsHadir,                       color: "#16a34a",  icon: <FaCheckCircle /> },
+            { label: "Tidak Hadir",      value: statsTidak,                       color: "#dc2626",  icon: <FaTimesCircle /> },
+            { label: "Masih Ragu",       value: statsRagu,                        color: "#d97706",  icon: <FaQuestionCircle /> },
+            { label: "Total Tamu",       value: statsTotalTamu,                   color: "#2C72C0",  icon: <FaUsers /> },
+            { label: "Total Kunjungan",  value: visitorCount ?? "—",              color: "#7c3aed",  icon: <span>👁</span> },
           ].map((s) => (
             <motion.div
               key={s.label}
@@ -1417,6 +1470,21 @@ export default function AdminDashboard() {
                         )}
                       </div>
                     </div>
+
+                    {/* Redaksi subtitle Detail Acara */}
+                    <div className="mt-5 pt-5" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
+                      <label className="block font-sans text-xs text-gray-500 uppercase tracking-wider mb-2">
+                        Redaksi Undangan (bawah judul Detail Acara)
+                      </label>
+                      <textarea
+                        value={settingsForm.event_subtitle}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, event_subtitle: e.target.value }))}
+                        rows={3}
+                        className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none resize-none"
+                        style={{ borderColor: "rgba(0,0,0,0.15)" }}
+                      />
+                      <p className="font-sans text-xs text-gray-400 mt-1">{settingsForm.event_subtitle.length}/400 karakter</p>
+                    </div>
                   </motion.section>
 
                   {/* ── Kisah Pertemuan ── */}
@@ -1579,6 +1647,21 @@ export default function AdminDashboard() {
                           {settingsForm.gift_collapse === "1" ? "🔒 Collapse" : "👁 Langsung Tampil"}
                         </button>
                       </div>
+
+                      {/* Redaksi subtitle Gift */}
+                      <div className="pt-3" style={{ borderTop: "1px solid rgba(74,144,217,0.15)" }}>
+                        <label className="block font-sans text-xs text-gray-500 uppercase tracking-wider mb-2">
+                          Redaksi Undangan (bawah judul Hadiah Pernikahan)
+                        </label>
+                        <textarea
+                          value={settingsForm.gift_subtitle}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, gift_subtitle: e.target.value }))}
+                          rows={3}
+                          className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none resize-none"
+                          style={{ borderColor: "rgba(0,0,0,0.15)" }}
+                        />
+                        <p className="font-sans text-xs text-gray-400 mt-1">{settingsForm.gift_subtitle.length}/400 karakter</p>
+                      </div>
                     </div>
 
                     {/* Daftar Rekening Bank */}
@@ -1663,6 +1746,97 @@ export default function AdminDashboard() {
                         </div>
                       </div>
                     )}
+                  </motion.section>
+
+                  {/* ── Appreciation / Penutup ── */}
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <div className="flex items-center justify-between mb-5">
+                      <h3 className="font-heading font-semibold text-base flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                        <span className="text-blue-500">❤</span> Penutup / Appreciation
+                      </h3>
+                    </div>
+
+                    {/* Upload foto */}
+                    <div className="mb-5">
+                      <p className="font-sans text-xs text-gray-500 uppercase tracking-wider mb-3">Foto Penutup</p>
+                      {settingsForm.appreciation_photo_url ? (
+                        <div className="relative inline-block mb-3">
+                          <img
+                            src={settingsForm.appreciation_photo_url}
+                            alt="Appreciation"
+                            className="rounded-2xl object-cover"
+                            style={{ width: 200, height: 200 }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, appreciation_photo_url: "" }))}
+                            className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hover:bg-red-600"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          className="w-full h-28 rounded-2xl flex flex-col items-center justify-center gap-2 mb-3 cursor-pointer"
+                          style={{ background: "rgba(74,144,217,0.05)", border: "2px dashed rgba(74,144,217,0.3)" }}
+                          onClick={() => appreciationPhotoRef.current?.click()}
+                        >
+                          <FaUpload className="text-blue-300 text-xl" />
+                          <p className="font-sans text-xs text-gray-400">Klik untuk upload foto</p>
+                        </div>
+                      )}
+                      <input
+                        ref={appreciationPhotoRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          setSettingsMsg({ type: "ok", text: "Mengupload foto penutup..." });
+                          try {
+                            const form = new FormData();
+                            form.append("file", f);
+                            const res = await fetch("/api/settings/upload-appreciation", { method: "POST", body: form });
+                            const d = await res.json();
+                            if (res.ok && d.url) {
+                              setSettingsForm((p) => ({ ...p, appreciation_photo_url: d.url }));
+                              setSettingsMsg({ type: "ok", text: "✓ Foto penutup berhasil diupload!" });
+                            } else {
+                              setSettingsMsg({ type: "err", text: d.error ?? "Upload gagal." });
+                            }
+                          } catch {
+                            setSettingsMsg({ type: "err", text: "Upload gagal. Coba lagi." });
+                          }
+                          setTimeout(() => setSettingsMsg(null), 3000);
+                          e.target.value = "";
+                        }}
+                      />
+                      {settingsForm.appreciation_photo_url && (
+                        <button
+                          type="button"
+                          onClick={() => appreciationPhotoRef.current?.click()}
+                          className="flex items-center gap-2 px-4 py-2 font-sans text-xs font-semibold rounded-full"
+                          style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}
+                        >
+                          <FaUpload className="text-xs" /> Ganti Foto
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Teks ucapan */}
+                    <div>
+                      <label className="block font-sans text-xs text-gray-500 uppercase tracking-wider mb-2">Teks Ucapan</label>
+                      <textarea
+                        value={settingsForm.appreciation_message}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, appreciation_message: e.target.value }))}
+                        rows={5}
+                        placeholder="Atas kehadiran dan doa restu..."
+                        className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none resize-none"
+                        style={{ borderColor: "rgba(0,0,0,0.15)" }}
+                      />
+                      <p className="font-sans text-xs text-gray-400 mt-1">{settingsForm.appreciation_message.length}/1000 karakter</p>
+                    </div>
                   </motion.section>
 
                   {/* ── Font & Tampilan ── */}

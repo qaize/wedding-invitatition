@@ -38,6 +38,7 @@ interface GiftSettings {
   showBank: boolean;
   showAddress: boolean;
   collapse: boolean;  // true = pakai tombol buka, false = langsung tampil
+  subtitle: string;   // redaksi bawah judul
 }
 
 const fadeUp = {
@@ -64,6 +65,7 @@ export default function WeddingGiftSection({
     showBank: true,
     showAddress: true,
     collapse: true,
+    subtitle: "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
   });
   const c = SECTION_COLORS[variant];
   const [sectionOrnamentKey, setSectionOrnamentKey] = useState("corner");
@@ -89,6 +91,7 @@ export default function WeddingGiftSection({
           showBank: s.gift_show_bank !== "0",
           showAddress: s.gift_show_address !== "0",
           collapse,
+          subtitle: s.gift_subtitle || "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
         });
         // Kalau collapse = false → langsung buka konten
         if (!collapse) setIsOpen(true);
@@ -179,8 +182,7 @@ export default function WeddingGiftSection({
             className="font-serif text-sm italic mb-6"
             style={{ color: c.subtitle }}
           >
-            Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin
-            memberikan tanda kasih untuk kami, dapat melalui:
+            {gift.subtitle}
           </p>
 
           {/* Tombol toggle — hanya tampil kalau mode collapse aktif */}

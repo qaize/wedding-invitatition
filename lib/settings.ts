@@ -79,6 +79,12 @@ export interface WeddingSettings {
   gift_show_bank:        boolean;        // tampilkan bagian rekening
   gift_show_address:     boolean;        // tampilkan bagian alamat
   gift_collapse:         boolean;        // true = pakai tombol buka, false = langsung tampil
+  // Appreciation / Penutup
+  appreciation_photo_url: string;       // foto di section penutup
+  appreciation_message:   string;       // teks ucapan terima kasih
+  // Subtitle section
+  event_subtitle:         string;       // redaksi bawah judul Detail Acara
+  gift_subtitle:          string;       // redaksi bawah judul Hadiah Pernikahan
   // Font & Tampilan
   font_family:           string;         // key font, mis. "dancing-script"
   color_theme:           string;         // key tema, mis. "blue" | "burgundy" | "maroon" | "black" | "grey"
@@ -179,6 +185,12 @@ const DEFAULTS: Omit<WeddingSettings,
   gift_show_bank:    "1",
   gift_show_address: "1",
   gift_collapse:     "1",  // "1" = pakai tombol buka, "0" = langsung tampil
+  // Appreciation
+  appreciation_photo_url: "",
+  appreciation_message:   "Atas kehadiran dan doa restu yang Bapak/Ibu/Saudara/i berikan, kami mengucapkan terima kasih. Semoga Allah SWT senantiasa melimpahkan rahmat dan berkah-Nya kepada kita semua.",
+  // Subtitle section
+  event_subtitle: "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:",
+  gift_subtitle:  "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
   // Font default
   font_family:       "dancing-script",
   // Tema warna default
@@ -262,6 +274,10 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     gift_show_bank:        get("gift_show_bank") !== "0",
     gift_show_address:     get("gift_show_address") !== "0",
     gift_collapse:         get("gift_collapse") !== "0",
+    appreciation_photo_url: get("appreciation_photo_url"),
+    appreciation_message:   get("appreciation_message") || "Atas kehadiran dan doa restu yang Bapak/Ibu/Saudara/i berikan, kami mengucapkan terima kasih. Semoga Allah SWT senantiasa melimpahkan rahmat dan berkah-Nya kepada kita semua.",
+    event_subtitle: get("event_subtitle") || "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:",
+    gift_subtitle:  get("gift_subtitle")  || "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
     font_family:           get("font_family") || "dancing-script",
     color_theme:           get("color_theme") || "blue",
     ornament_style:        get("ornament_style") || "classic",

@@ -1028,6 +1028,7 @@ export default function EventSection({
   const [loaded, setLoaded] = useState(false);
   const c = SECTION_COLORS[variant];
   const sectionOrnamentKey = "corner";
+  const DEFAULT_EVENT_SUBTITLE = "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:";
 
   useEffect(() => {
     fetch("/api/settings")
@@ -1053,6 +1054,7 @@ export default function EventSection({
   const groomNick = get("groom_nickname", "Bana");
   const coupleNames = `${brideNick} & ${groomNick}`;
   const stamps = buildStamps(dateIso);
+  const eventSubtitle = get("event_subtitle", DEFAULT_EVENT_SUBTITLE);
 
   // Flag: "1" = venue sama (1 card), "0" atau tidak ada = venue beda (2 card)
   const sameVenue = get("same_venue", "0") === "1";
@@ -1166,9 +1168,7 @@ export default function EventSection({
             className="font-serif text-sm italic max-w-sm mx-auto"
             style={{ color: c.subtitle }}
           >
-            Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat
-            dan ridho Allah Subhanahu Wa Ta’ala, kami mengundang
-            Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:
+            {eventSubtitle}
           </p>
         </ScrollReveal>
 

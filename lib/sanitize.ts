@@ -101,6 +101,8 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "same_venue",
   "love_story", "bank_accounts",
   "gift_recipient", "gift_address", "gift_show_bank", "gift_show_address", "gift_collapse",
+  "appreciation_photo_url", "appreciation_message",
+  "event_subtitle", "gift_subtitle",
   "font_family",
   "color_theme",
   "ornament_style",
@@ -108,6 +110,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "section_ornament",
   "wedding_hashtag",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
+  "visitor_count",
 ]);
 
 /** Max length per settings value */
@@ -126,8 +129,11 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
   resepsi_embed_url: 1000,
   love_story: 8000,      bank_accounts: 2000,
   gift_recipient: 150,   gift_address: 300,
+  appreciation_photo_url: 500, appreciation_message: 1000,
+  event_subtitle: 400,   gift_subtitle: 400,
   font_family: 80,       color_theme: 20,       ornament_style: 20,
   petal_intensity: 20,   section_ornament: 20,  wedding_hashtag: 80,
+  visitor_count: 20,
 };
 
 const BOOLEAN_KEYS = new Set([
@@ -161,6 +167,16 @@ export function sanitizeSettingsPayload(
 
     if (typeof val !== "string") {
       return { ok: false, error: `Value untuk "${key}" harus string.` };
+    }
+
+    // visitor_count: hanya angka non-negatif
+    if (key === "visitor_count") {
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n < 0) {
+        return { ok: false, error: `Value untuk "visitor_count" harus angka non-negatif.` };
+      }
+      entries[key] = String(n);
+      continue;
     }
 
     // Boolean keys: hanya "0" atau "1"
