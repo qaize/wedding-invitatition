@@ -28,6 +28,7 @@ export interface WeddingSettings {
   bride_mother:          string;
   bride_mother_deceased: boolean;
   bride_photo_url:       string;
+  bride_photos:          string[]; // array URL foto tambahan
   bride_tribe:           string;
   bride_child_order:     string;  // mis. "Pertama", "Kedua", "Ketiga", dll
   // Sosial media mempelai wanita
@@ -43,6 +44,7 @@ export interface WeddingSettings {
   groom_mother:          string;
   groom_mother_deceased: boolean;
   groom_photo_url:       string;
+  groom_photos:          string[]; // array URL foto tambahan
   groom_tribe:           string;
   groom_child_order:     string;  // mis. "Pertama", "Kedua", "Ketiga", dll
   // Sosial media mempelai pria
@@ -112,7 +114,8 @@ const DEFAULTS: Omit<WeddingSettings,
   "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
   "bank_accounts" | "gift_show_bank" | "gift_show_address" | "gift_collapse" |
   "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp" |
-  "show_bride_socmed" | "show_groom_socmed" | "same_venue"
+  "show_bride_socmed" | "show_groom_socmed" | "same_venue" |
+  "bride_photos" | "groom_photos"
 > & {
   bride_mother_deceased: string;
   groom_mother_deceased: string;
@@ -128,6 +131,8 @@ const DEFAULTS: Omit<WeddingSettings,
   show_bride_socmed:     string;
   same_venue:            string;
   show_groom_socmed:     string;
+  bride_photos:          string;
+  groom_photos:          string;
 } = {
   bride_nickname:        "Mona",
   bride_fullname:        "Mona Fioni, S.T.",
@@ -135,6 +140,7 @@ const DEFAULTS: Omit<WeddingSettings,
   bride_mother:          "Fivi Sumanti",
   bride_mother_deceased: "0",
   bride_photo_url:       "",
+  bride_photos:          JSON.stringify([]),
   bride_tribe:           "Minang",
   bride_child_order:     "Pertama",
   bride_ig:              "",
@@ -148,6 +154,7 @@ const DEFAULTS: Omit<WeddingSettings,
   groom_mother:          "Nurkhasanah",
   groom_mother_deceased: "1",
   groom_photo_url:       "",
+  groom_photos:          JSON.stringify([]),
   groom_tribe:           "Sasak",
   groom_child_order:     "Pertama",
   groom_ig:              "",
@@ -228,6 +235,22 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     bankAccounts = JSON.parse(DEFAULTS.bank_accounts);
   }
 
+  let bridePhotos: string[] = [];
+  try {
+    const parsed = JSON.parse(get("bride_photos"));
+    bridePhotos = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    bridePhotos = [];
+  }
+
+  let groomPhotos: string[] = [];
+  try {
+    const parsed = JSON.parse(get("groom_photos"));
+    groomPhotos = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    groomPhotos = [];
+  }
+
   return {
     bride_nickname:        get("bride_nickname"),
     bride_fullname:        get("bride_fullname"),
@@ -235,6 +258,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     bride_mother:          get("bride_mother"),
     bride_mother_deceased: get("bride_mother_deceased") === "1",
     bride_photo_url:       get("bride_photo_url"),
+    bride_photos:          bridePhotos,
     bride_tribe:           get("bride_tribe"),
     bride_child_order:     get("bride_child_order"),
     bride_ig:              get("bride_ig"),
@@ -248,6 +272,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     groom_mother:          get("groom_mother"),
     groom_mother_deceased: get("groom_mother_deceased") === "1",
     groom_photo_url:       get("groom_photo_url"),
+    groom_photos:          groomPhotos,
     groom_tribe:           get("groom_tribe"),
     groom_child_order:     get("groom_child_order"),
     groom_ig:              get("groom_ig"),

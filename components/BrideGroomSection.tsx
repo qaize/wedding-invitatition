@@ -5,8 +5,8 @@
 // Data diambil dari /api/settings
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { FaInstagram, FaFacebook, FaTiktok } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import FlowerOrnament from "./FlowerOrnament";
@@ -32,6 +32,7 @@ interface ProfileCardProps {
   motherName:       string;
   motherDeceased?:  boolean;
   photo:            string;
+  photos?:          string[]; // array URL foto tambahan (selain foto utama)
   placeholder:      string;
   childOrder?:      string;
   variant:          SectionVariant;
@@ -45,16 +46,47 @@ interface ProfileCardProps {
 
 function ProfileCard({
   role, nickname, fullName, fatherName, motherName,
-  motherDeceased = false, photo, placeholder, childOrder, variant,
+  motherDeceased = false, photo, photos, placeholder, childOrder, variant,
   ig, fb, x, tiktok, showSocmed = true,
 }: ProfileCardProps) {
-  const [imgSrc, setImgSrc] = useState(photo || placeholder);
   const c = SECTION_COLORS[variant];
 
-  // Sync saat prop photo berubah (setelah settings dimuat)
+  // Gabungkan foto utama + foto tambahan, buang yang kosong
+  const allPhotos = useMemo(() => {
+    const combined = [photo, ...(photos ?? [])].filter(Boolean) as string[];
+    return combined.length > 0 ? combined : [placeholder];
+  }, [photo, photos, placeholder]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
+
+  // Reset index bila daftar foto berubah (mis. setelah settings dimuat)
   useEffect(() => {
-    setImgSrc(photo || placeholder);
-  }, [photo, placeholder]);
+    setCurrentIndex(0);
+    setPrevIndex(null);
+  }, [allPhotos.length]);
+
+  // Slideshow otomatis tiap 4 detik (hanya jika lebih dari 1 foto)
+  useEffect(() => {
+    if (allPhotos.length <= 1) return;
+    const id = setInterval(() => {
+      setCurrentIndex((idx) => {
+        setPrevIndex(idx);
+        return (idx + 1) % allPhotos.length;
+      });
+    }, 4000);
+    return () => clearInterval(id);
+  }, [allPhotos.length]);
+
+  // Jump ke foto tertentu (via dot indicator)
+  const goTo = (i: number) => {
+    if (i === currentIndex) return;
+    setPrevIndex(currentIndex);
+    setCurrentIndex(i);
+  };
+
+  const currentSrc = allPhotos[currentIndex] ?? placeholder;
+  const prevSrc = prevIndex !== null ? allPhotos[prevIndex] : null;
 
   // Daftar sosmed yang diisi + URL builder
   const socmedList = [
@@ -84,40 +116,102 @@ function ProfileCard({
       viewport={{ once: true, amount: 0.2 }}
       className="flex flex-col items-center text-center px-4 w-full"
     >
-      {/* Bingkai foto bulat dengan ornamen sudut */}
-      <div className="relative mb-6">
-        <span className="absolute -top-3 -left-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
-        <span className="absolute -top-3 -right-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
-        <span className="absolute -bottom-3 -left-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
-        <span className="absolute -bottom-3 -right-3 text-2xl z-10 select-none" style={{ color: c.ornament }} aria-hidden>✦</span>
+      {/* Card portrait 3:4 dengan Ken Burns crossfade slideshow */}
+      <div
+        className="relative w-full mb-5 overflow-hidden rounded-2xl max-w-[280px] sm:max-w-[300px]"
+        style={{
+          border:    "1px solid rgba(var(--rgb-primary),0.25)",
+          boxShadow: "0 8px 32px rgba(var(--rgb-dark-mid),0.15)",
+          background: "var(--color-soft-mid)",
+        }}
+      >
+        {/* Kontainer foto rasio 3:4 */}
+        <div className="relative w-full overflow-hidden rounded-2xl" style={{ aspectRatio: "3 / 4" }}>
+          {/* Layer prev: foto sebelumnya, fade out */}
+          <AnimatePresence>
+            {prevSrc && prevSrc !== currentSrc && (
+              <motion.div
+                key={`prev-${prevIndex}`}
+                className="absolute inset-0"
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 0 }}
+                transition={{ duration: 1.2, ease: "easeInOut" }}
+              >
+                <Image
+                  src={prevSrc}
+                  alt=""
+                  fill
+                  aria-hidden
+                  className="object-cover object-top"
+                  sizes="(max-width: 640px) 280px, 300px"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-        <div
-          className="p-1 rounded-full"
-          style={{
-            border:    "2px solid rgba(var(--rgb-primary),0.6)",
-            boxShadow: "0 0 0 6px rgba(var(--rgb-primary),0.12), 0 8px 32px rgba(var(--rgb-dark-mid),0.18)",
-          }}
-        >
-          <div className="rounded-full" style={{ border: "1px solid rgba(var(--rgb-primary),0.3)" }}>
-            <div className="relative w-56 h-56 sm:w-64 sm:h-64 overflow-hidden rounded-full" style={{ background: "var(--color-soft-mid)" }}>
-              <Image
-                src={imgSrc}
-                alt={`Foto ${nickname}`}
-                fill
-                className="object-cover object-top"
-                sizes="(max-width: 640px) 224px, 256px"
-                onError={() => setImgSrc(placeholder)}
-              />
-            </div>
-          </div>
+          {/* Layer current: foto aktif, fade in + Ken Burns */}
+          <motion.div
+            key={`current-${currentIndex}`}
+            className="absolute inset-0"
+            initial={{ opacity: prevSrc && prevSrc !== currentSrc ? 0 : 1 }}
+            animate={{
+              opacity: 1,
+              // Ken Burns: zoom-in vs zoom-out bergantian per foto
+              scale: currentIndex % 2 === 0 ? [1, 1.08] : [1.08, 1],
+            }}
+            transition={{
+              opacity: { duration: 1.2, ease: "easeInOut" },
+              scale:   { duration: 4, ease: "linear" },
+            }}
+          >
+            <Image
+              src={currentSrc}
+              alt={`Foto ${nickname}`}
+              fill
+              className="object-cover object-top"
+              sizes="(max-width: 640px) 280px, 300px"
+            />
+          </motion.div>
+
+          {/* Gradient gelap di bawah foto */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%)" }}
+          />
+
+          {/* Nickname overlay di atas gradient */}
+          <h3
+            className="absolute bottom-3 inset-x-0 text-center text-white font-script leading-tight px-2"
+            style={{ fontSize: "clamp(2rem, 7vw, 2.75rem)", textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}
+          >
+            {nickname}
+          </h3>
         </div>
+
+        {/* Dot indicator — hanya bila > 1 foto */}
+        {allPhotos.length > 1 && (
+          <div className="flex items-center justify-center gap-1.5 py-2.5">
+            {allPhotos.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Lihat foto ke-${i + 1}`}
+                onClick={() => goTo(i)}
+                className="rounded-full transition-all duration-300"
+                style={{
+                  width:      i === currentIndex ? "9px" : "6px",
+                  height:     i === currentIndex ? "9px" : "6px",
+                  background: i === currentIndex
+                    ? "rgba(var(--rgb-primary),1)"
+                    : "rgba(var(--rgb-primary),0.3)",
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <p className="font-sans text-xs tracking-[0.3em] uppercase mb-2" style={{ color: c.label }}>{role}</p>
-
-      <h3 className="font-script leading-tight mb-1" style={{ fontSize: "clamp(2.5rem, 8vw, 3.5rem)", color: c.titleScript }}>
-        {nickname}
-      </h3>
 
       {/* Sosial Media — centered, low contrast, di bawah nickname */}
       {showSocmed && socmedList.length > 0 && (
@@ -250,6 +344,7 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
               motherName={s?.bride_mother         ?? "Fivi Sumanti"}
               motherDeceased={s?.bride_mother_deceased ?? false}
               photo={s?.bride_photo_url           ?? ""}
+              photos={s?.bride_photos             ?? []}
               placeholder={PLACEHOLDER_BRIDE}
               childOrder={s?.bride_child_order}
               variant={variant}
@@ -285,6 +380,7 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
               motherName={s?.groom_mother         ?? "Nurkhasanah"}
               motherDeceased={s?.groom_mother_deceased ?? true}
               photo={s?.groom_photo_url           ?? ""}
+              photos={s?.groom_photos             ?? []}
               placeholder={PLACEHOLDER_GROOM}
               childOrder={s?.groom_child_order}
               variant={variant}
@@ -307,6 +403,21 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
   let bankAccounts = [];
   try { loveStory    = JSON.parse(raw.love_story    ?? "[]"); } catch { loveStory    = []; }
   try { bankAccounts = JSON.parse(raw.bank_accounts ?? "[]"); } catch { bankAccounts = []; }
+
+  // bride_photos / groom_photos bisa berupa string[] (sudah diparse) atau JSON string mentah
+  const parsePhotos = (v: unknown): string[] => {
+    if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string" && x.trim() !== "");
+    if (typeof v === "string" && v.trim() !== "") {
+      try {
+        const arr = JSON.parse(v);
+        return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
+      } catch { return []; }
+    }
+    return [];
+  };
+  const bridePhotos = parsePhotos(raw.bride_photos);
+  const groomPhotos = parsePhotos(raw.groom_photos);
+
   return {
     bride_nickname:        raw.bride_nickname        ?? "Mona",
     bride_fullname:        raw.bride_fullname         ?? "Mona Fioni, S.T.",
@@ -314,6 +425,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     bride_mother:          raw.bride_mother           ?? "Fivi Sumanti",
     bride_mother_deceased: raw.bride_mother_deceased  === "1",
     bride_photo_url:       raw.bride_photo_url        ?? "",
+    bride_photos:          bridePhotos,
     bride_tribe:           raw.bride_tribe            ?? "Minang",
     bride_child_order:     raw.bride_child_order      ?? "Pertama",
     bride_ig:              raw.bride_ig               ?? "",
@@ -327,6 +439,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     groom_mother:          raw.groom_mother            ?? "Nurkhasanah",
     groom_mother_deceased: raw.groom_mother_deceased   === "1",
     groom_photo_url:       raw.groom_photo_url         ?? "",
+    groom_photos:          groomPhotos,
     groom_tribe:           raw.groom_tribe            ?? "Sasak",
     groom_child_order:     raw.groom_child_order      ?? "Pertama",
     groom_ig:              raw.groom_ig               ?? "",

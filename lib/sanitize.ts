@@ -91,9 +91,11 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "bride_nickname", "bride_fullname", "bride_father", "bride_mother",
   "bride_mother_deceased", "bride_photo_url", "bride_tribe", "bride_child_order",
   "bride_ig", "bride_fb", "bride_x", "bride_tiktok", "show_bride_socmed",
+  "bride_photos",
   "groom_nickname", "groom_fullname", "groom_father", "groom_mother",
   "groom_mother_deceased", "groom_photo_url", "groom_tribe", "groom_child_order",
   "groom_ig", "groom_fb", "groom_x", "groom_tiktok", "show_groom_socmed",
+  "groom_photos",
   "profile_bg_url",
   "wedding_day", "wedding_date", "wedding_date_iso",
   "akad_time", "akad_venue", "akad_address", "akad_maps_url", "akad_embed_url",
@@ -128,6 +130,7 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
   resepsi_time: 50,      resepsi_venue: 200,    resepsi_address: 300, resepsi_maps_url: 500,
   resepsi_embed_url: 1000,
   love_story: 8000,      bank_accounts: 3000,
+  bride_photos: 5000,    groom_photos: 5000,
   gift_recipient: 150,   gift_address: 300,
   appreciation_photo_url: 500, appreciation_message: 1000,
   event_subtitle: 400,   gift_subtitle: 400,
@@ -144,7 +147,7 @@ const BOOLEAN_KEYS = new Set([
   "same_venue",
 ]);
 
-const JSON_KEYS = new Set(["love_story", "bank_accounts"]);
+const JSON_KEYS = new Set(["love_story", "bank_accounts", "bride_photos", "groom_photos"]);
 
 /**
  * Validasi dan sanitasi seluruh settings payload dari PUT /api/settings.

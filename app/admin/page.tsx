@@ -47,10 +47,11 @@ import {
   FaEdit, FaSave, FaTimes, FaCamera, FaCog, FaPlus,
   FaGift, FaUniversity, FaMapMarkerAlt, FaFont, FaEye, FaEyeSlash,
   FaInstagram, FaFacebook, FaTiktok, FaPalette, FaMagic,
+  FaArrowLeft, FaArrowRight,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FONT_OPTIONS } from "@/lib/font-options";
-import { THEME_OPTIONS } from "@/lib/theme-options";
+import { THEME_OPTIONS, getThemeByKey, buildThemeCSSVars } from "@/lib/theme-options";
 import {
   ORNAMENT_STYLE_OPTIONS,
   PETAL_INTENSITY_OPTIONS,
@@ -124,6 +125,8 @@ interface SettingsForm {
   love_story: string;   // JSON string
   // Gift
   bank_accounts:     string;  // JSON string
+  bride_photos:      string;  // JSON string
+  groom_photos:      string;  // JSON string
   gift_recipient:    string;
   gift_address:      string;
   gift_show_bank:    string;  // "1" | "0"
@@ -224,6 +227,8 @@ export default function AdminDashboard() {
       { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
       { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
     ]),
+    bride_photos: "[]",
+    groom_photos: "[]",
     gift_recipient:    "Bana & Mona",
     gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
     gift_show_bank:    "1",
@@ -268,6 +273,10 @@ export default function AdminDashboard() {
   const appreciationPhotoRef = useRef<HTMLInputElement>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState<"bride"|"groom"|null>(null);
   const [uploadingBg,    setUploadingBg]    = useState(false);
+  // Foto slideshow multi-upload
+  const [bridePhotos, setBridePhotos] = useState<string[]>([]);
+  const [groomPhotos, setGroomPhotos] = useState<string[]>([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState<"bride"|"groom"|null>(null);
 
   // ─────────────────────────────────────────
   // Fetch data
@@ -309,6 +318,8 @@ export default function AdminDashboard() {
         setSettingsForm((prev) => ({ ...prev, ...safeEntries }));
         try { setLoveStory(JSON.parse(s.love_story ?? "[]")); } catch { setLoveStory([]); }
         try { setBankAccounts(JSON.parse(s.bank_accounts ?? "[]")); } catch { /* pakai default */ }
+        try { setBridePhotos(JSON.parse(s.bride_photos ?? "[]")); } catch { setBridePhotos([]); }
+        try { setGroomPhotos(JSON.parse(s.groom_photos ?? "[]")); } catch { setGroomPhotos([]); }
       }
     } finally {
       setSettingsLoading(false);
@@ -318,6 +329,18 @@ export default function AdminDashboard() {
   useEffect(() => { fetchPhotos(); }, [fetchPhotos]);
   useEffect(() => { fetchWishes(); }, [fetchWishes]);
   useEffect(() => { fetchSettings(); }, [fetchSettings]);
+
+  // Live-apply tema warna ke CSS vars saat user pilih tema di admin
+  // — tidak perlu save dulu, langsung preview di halaman admin
+  useEffect(() => {
+    const theme = getThemeByKey(settingsForm.color_theme);
+    const cssVars = buildThemeCSSVars(theme.colors);
+    cssVars.split(";").map(s => s.trim()).filter(Boolean).forEach(decl => {
+      const idx = decl.indexOf(":");
+      if (idx === -1) return;
+      document.documentElement.style.setProperty(decl.slice(0, idx).trim(), decl.slice(idx + 1).trim());
+    });
+  }, [settingsForm.color_theme]);
 
   // ─────────────────────────────────────────
   // Upload foto
@@ -439,7 +462,7 @@ export default function AdminDashboard() {
     "akad_time","akad_venue","akad_address","akad_maps_url","akad_embed_url",
     "resepsi_time","resepsi_venue","resepsi_address","resepsi_maps_url","resepsi_embed_url",
     "same_venue",
-    "love_story","bank_accounts",
+    "love_story","bank_accounts","bride_photos","groom_photos",
     "gift_recipient","gift_address","gift_show_bank","gift_show_address","gift_collapse",
     "appreciation_photo_url","appreciation_message",
     "event_subtitle","gift_subtitle",
@@ -458,6 +481,8 @@ export default function AdminDashboard() {
         ...settingsForm,
         love_story:    JSON.stringify(loveStory),
         bank_accounts: JSON.stringify(bankAccounts),
+        bride_photos:  JSON.stringify(bridePhotos),
+        groom_photos:  JSON.stringify(groomPhotos),
       };
       // Filter hanya key yang diizinkan — hindari key tak dikenal dari DB yang ikut masuk state
       const payload = Object.fromEntries(
@@ -510,7 +535,62 @@ export default function AdminDashboard() {
     }
   };
 
-  // Love story helpers
+  // ─────────────────────────────────────────
+  // Multi-upload foto slideshow mempelai
+  // ─────────────────────────────────────────
+  const handleMultiPhotoUpload = async (files: FileList, target: "bride" | "groom") => {
+    if (!files.length) return;
+    setUploadingPhotos(target);
+    try {
+      const form = new FormData();
+      Array.from(files).forEach((f) => form.append("files", f));
+      form.append("target", target);
+      const res = await fetch("/api/settings/upload-photos", { method: "POST", body: form });
+      const d = await res.json();
+      if (res.ok) {
+        if (target === "bride") setBridePhotos(d.urls);
+        else setGroomPhotos(d.urls);
+        setSettingsMsg({ type: "ok", text: `✓ ${files.length} foto berhasil diupload!` });
+        setTimeout(() => setSettingsMsg(null), 3000);
+      } else {
+        setSettingsMsg({ type: "err", text: d.error ?? "Upload gagal." });
+      }
+    } catch {
+      setSettingsMsg({ type: "err", text: "Upload gagal." });
+    } finally {
+      setUploadingPhotos(null);
+    }
+  };
+
+  // ─────────────────────────────────────────
+  // Hapus foto slideshow mempelai
+  // ─────────────────────────────────────────
+  const handleDeletePhoto = async (target: "bride" | "groom", url: string) => {
+    try {
+      const res = await fetch("/api/settings/delete-photo", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target, url }),
+      });
+      const d = await res.json();
+      if (res.ok) {
+        if (target === "bride") setBridePhotos(d.urls);
+        else setGroomPhotos(d.urls);
+      }
+    } catch { /* silent */ }
+  };
+
+  // Reorder foto slideshow — geser item di index ke arah direction
+  const reorderPhoto = (target: "bride" | "groom", index: number, direction: "left" | "right") => {
+    const set = target === "bride" ? setBridePhotos : setGroomPhotos;
+    set((prev) => {
+      const arr = [...prev];
+      const swapIdx = direction === "left" ? index - 1 : index + 1;
+      if (swapIdx < 0 || swapIdx >= arr.length) return prev;
+      [arr[index], arr[swapIdx]] = [arr[swapIdx], arr[index]];
+      return arr;
+    });
+  };
   const addStoryItem = () =>
     setLoveStory((prev) => [...prev, { year: "", title: "", icon: "💙", text: "" }]);
   const removeStoryItem = (idx: number) =>
@@ -1066,6 +1146,63 @@ export default function AdminDashboard() {
                         </button>
                       </div>
                     </div>
+
+                    {/* Foto Slideshow Mempelai Wanita */}
+                    <div className="mt-4">
+                      <p className="font-sans text-xs text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <FaImages className="text-blue-400" /> Foto Slideshow ({bridePhotos.length} foto)
+                      </p>
+                      {/* Grid preview foto yang sudah upload */}
+                      {bridePhotos.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2 mb-3">
+                          {bridePhotos.map((url, i) => (
+                            <div key={i} className="relative group rounded-xl overflow-hidden" style={{ aspectRatio: "3/4" }}>
+                              <img src={url} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                              {/* Overlay tombol aksi */}
+                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-200" />
+                              {/* Hapus */}
+                              <button
+                                onClick={() => handleDeletePhoto("bride", url)}
+                                className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                                title="Hapus foto"
+                              >
+                                <FaTimes className="text-xs" />
+                              </button>
+                              {/* Nomor urut */}
+                              <span className="absolute top-1 left-1 bg-black/50 text-white text-xs px-1.5 py-0.5 rounded font-sans font-semibold">{i + 1}</span>
+                              {/* Tombol reorder — muncul saat hover */}
+                              <div className="absolute bottom-1 inset-x-0 flex justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                <button
+                                  onClick={() => reorderPhoto("bride", i, "left")}
+                                  disabled={i === 0}
+                                  className="bg-white/90 text-gray-700 rounded-full p-1 disabled:opacity-30 hover:bg-white transition-colors"
+                                  title="Geser ke kiri"
+                                >
+                                  <FaArrowLeft className="text-xs" />
+                                </button>
+                                <button
+                                  onClick={() => reorderPhoto("bride", i, "right")}
+                                  disabled={i === bridePhotos.length - 1}
+                                  className="bg-white/90 text-gray-700 rounded-full p-1 disabled:opacity-30 hover:bg-white transition-colors"
+                                  title="Geser ke kanan"
+                                >
+                                  <FaArrowRight className="text-xs" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {/* Tombol upload multiple */}
+                      <label className="flex items-center gap-2 px-3 py-2 font-sans text-xs font-semibold rounded-xl cursor-pointer transition-all" style={{ background: "rgba(74,144,217,0.08)", border: "1.5px dashed rgba(74,144,217,0.4)", color: "#1A3A5C" }}>
+                        {uploadingPhotos === "bride" ? <FaSpinner className="animate-spin" /> : <FaUpload />}
+                        {uploadingPhotos === "bride" ? "Mengupload..." : "Tambah Foto (bisa pilih banyak)"}
+                        <input type="file" accept="image/*" multiple className="hidden"
+                          disabled={uploadingPhotos !== null}
+                          onChange={(e) => e.target.files && handleMultiPhotoUpload(e.target.files, "bride")} />
+                      </label>
+                      <p className="font-sans text-xs text-gray-400 mt-1">Hover foto untuk reorder (← →) atau hapus. Foto pertama tampil duluan di slideshow.</p>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
                         { key: "bride_nickname", label: "Nama Panggilan" },
@@ -1147,6 +1284,63 @@ export default function AdminDashboard() {
                           {uploadingPhoto === "groom" ? "Mengupload..." : "Upload Foto"}
                         </button>
                       </div>
+                    </div>
+
+                    {/* Foto Slideshow Mempelai Pria */}
+                    <div className="mt-4">
+                      <p className="font-sans text-xs text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <FaImages className="text-blue-400" /> Foto Slideshow ({groomPhotos.length} foto)
+                      </p>
+                      {/* Grid preview foto yang sudah upload */}
+                      {groomPhotos.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2 mb-3">
+                          {groomPhotos.map((url, i) => (
+                            <div key={i} className="relative group rounded-xl overflow-hidden" style={{ aspectRatio: "3/4" }}>
+                              <img src={url} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                              {/* Overlay tombol aksi */}
+                              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all duration-200" />
+                              {/* Hapus */}
+                              <button
+                                onClick={() => handleDeletePhoto("groom", url)}
+                                className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                                title="Hapus foto"
+                              >
+                                <FaTimes className="text-xs" />
+                              </button>
+                              {/* Nomor urut */}
+                              <span className="absolute top-1 left-1 bg-black/50 text-white text-xs px-1.5 py-0.5 rounded font-sans font-semibold">{i + 1}</span>
+                              {/* Tombol reorder — muncul saat hover */}
+                              <div className="absolute bottom-1 inset-x-0 flex justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                <button
+                                  onClick={() => reorderPhoto("groom", i, "left")}
+                                  disabled={i === 0}
+                                  className="bg-white/90 text-gray-700 rounded-full p-1 disabled:opacity-30 hover:bg-white transition-colors"
+                                  title="Geser ke kiri"
+                                >
+                                  <FaArrowLeft className="text-xs" />
+                                </button>
+                                <button
+                                  onClick={() => reorderPhoto("groom", i, "right")}
+                                  disabled={i === groomPhotos.length - 1}
+                                  className="bg-white/90 text-gray-700 rounded-full p-1 disabled:opacity-30 hover:bg-white transition-colors"
+                                  title="Geser ke kanan"
+                                >
+                                  <FaArrowRight className="text-xs" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {/* Tombol upload multiple */}
+                      <label className="flex items-center gap-2 px-3 py-2 font-sans text-xs font-semibold rounded-xl cursor-pointer transition-all" style={{ background: "rgba(74,144,217,0.08)", border: "1.5px dashed rgba(74,144,217,0.4)", color: "#1A3A5C" }}>
+                        {uploadingPhotos === "groom" ? <FaSpinner className="animate-spin" /> : <FaUpload />}
+                        {uploadingPhotos === "groom" ? "Mengupload..." : "Tambah Foto (bisa pilih banyak)"}
+                        <input type="file" accept="image/*" multiple className="hidden"
+                          disabled={uploadingPhotos !== null}
+                          onChange={(e) => e.target.files && handleMultiPhotoUpload(e.target.files, "groom")} />
+                      </label>
+                      <p className="font-sans text-xs text-gray-400 mt-1">Hover foto untuk reorder (← →) atau hapus. Foto pertama tampil duluan di slideshow.</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
@@ -1983,7 +2177,7 @@ export default function AdminDashboard() {
                       <FaPalette className="text-blue-500" /> Tema Warna
                     </h3>
                     <p className="font-sans text-xs text-gray-400 mb-5">
-                      Pilih palet warna untuk seluruh tampilan undangan. Perubahan diterapkan setelah simpan &amp; refresh.
+                      Pilih palet warna untuk seluruh tampilan undangan. Preview langsung aktif saat dipilih — klik Simpan untuk menyimpan pilihan.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {THEME_OPTIONS.map((theme) => {
