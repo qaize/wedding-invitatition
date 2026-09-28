@@ -79,7 +79,7 @@ function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: stri
         </p>
       )}
       <p className="font-sans text-xs mt-4" style={{ color: "rgba(var(--rgb-primary-light),0.55)" }}>
-        Made with ♥ for {brideNick ?? "Mona"} &amp; {groomNick ?? "Bana"}
+        Made with ♥ by {brideNick ?? "Mona"} &amp; {groomNick ?? "Bana"}
       </p>
     </footer>
   );

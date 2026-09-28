@@ -12,10 +12,12 @@ export interface LoveStoryItem {
 }
 
 export interface BankAccount {
-  id:     string;
-  bank:   string;
-  number: string;
-  holder: string;
+  id:        string;
+  bank:      string;
+  number:    string;
+  holder:    string;
+  /** Key logo bank dari /public/images/logo_{key}.png — opsional */
+  logo_key?: string;
 }
 
 export interface WeddingSettings {

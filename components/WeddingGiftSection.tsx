@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import {
   FaGift,
   FaRegCopy,
@@ -234,62 +235,93 @@ export default function WeddingGiftSection({
                         duration: 0.35,
                         ease: "easeOut",
                       }}
-                      className="relative p-5"
+                      className="relative overflow-hidden"
                       style={{
                         background: c.cardBg,
                         border: `1px solid ${c.cardBorder}`,
                         borderRadius: "20px",
                         backdropFilter: "blur(6px)",
+                        boxShadow: c.cardShadow,
                       }}
                       whileHover={{
                         scale: 1.01,
                         transition: { duration: 0.18 },
                       }}
                     >
-                      <div className="flex items-center gap-2 mb-1">
-                        <FaUniversity
-                          className="text-base flex-shrink-0"
-                          style={{ color: c.label }}
-                        />
-                        <p
-                          className="font-heading font-semibold text-base"
-                          style={{ color: c.title }}
+                      {/* Layout: logo strip kiri + info kanan */}
+                      <div className="flex items-stretch min-h-[120px]">
+
+                        {/* Panel logo — background putih agar logo berwarna kontras */}
+                        <div
+                          className="flex items-center justify-center flex-shrink-0 px-5"
+                          style={{
+                            background: "white",
+                            width: 130,
+                            borderRight: `1px solid ${c.cardBorder}`,
+                            borderRadius: "20px 0 0 20px",
+                          }}
                         >
-                          {acc.bank}
-                        </p>
+                          {acc.logo_key ? (
+                            <Image
+                              src={`/images/logo_${acc.logo_key}.png`}
+                              alt={acc.bank}
+                              width={100}
+                              height={60}
+                              className="object-contain w-[90px] h-auto"
+                            />
+                          ) : (
+                            <FaUniversity
+                              className="text-3xl"
+                              style={{ color: "var(--color-primary)" }}
+                            />
+                          )}
+                        </div>
+
+                        {/* Info rekening */}
+                        <div className="flex-1 flex flex-col justify-center p-4 gap-1">
+                          {/* Nama bank (selalu tampil sebagai label kecil) */}
+                          <p
+                            className="font-sans text-xs font-semibold uppercase tracking-wider"
+                            style={{ color: c.label, opacity: 0.8 }}
+                          >
+                            {acc.bank}
+                          </p>
+
+                          {/* Nomor rekening */}
+                          <p
+                            className="font-sans text-base font-bold tracking-widest"
+                            style={{ color: c.title }}
+                          >
+                            {acc.number}
+                          </p>
+
+                          {/* Atas nama */}
+                          <p
+                            className="font-sans text-xs"
+                            style={{ color: c.text }}
+                          >
+                            a.n. {acc.holder}
+                          </p>
+
+                          {/* Tombol salin */}
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(acc.id, acc.number)}
+                            className="mt-2 self-start flex items-center gap-1.5 px-3 py-1.5 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
+                            style={{
+                              background: copiedId === acc.id
+                                ? "var(--color-primary-light)"
+                                : "var(--color-primary)",
+                            }}
+                          >
+                            {copiedId === acc.id ? (
+                              <><FaCheck /> Tersalin</>
+                            ) : (
+                              <><FaRegCopy /> Salin</>
+                            )}
+                          </button>
+                        </div>
                       </div>
-                      <p
-                        className="font-sans text-lg tracking-widest mb-1"
-                        style={{ color: c.subtitle }}
-                      >
-                        {acc.number}
-                      </p>
-                      <p
-                        className="font-sans text-xs mb-3"
-                        style={{ color: c.text }}
-                      >
-                        a.n. {acc.holder}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(acc.id, acc.number)}
-                        className="flex items-center gap-2 px-4 py-2 font-sans text-xs tracking-wider uppercase rounded-full transition-all text-white active:scale-95"
-                        style={{
-                          background: "var(--color-primary)",
-                          border:
-                            "1px solid rgba(var(--rgb-primary-light),0.5)",
-                        }}
-                      >
-                        {copiedId === acc.id ? (
-                          <>
-                            <FaCheck /> Tersalin
-                          </>
-                        ) : (
-                          <>
-                            <FaRegCopy /> Salin No. Rekening
-                          </>
-                        )}
-                      </button>
                     </motion.div>
                   ))}
                 </div>

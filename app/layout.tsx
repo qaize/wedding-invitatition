@@ -1,10 +1,13 @@
 // app/layout.tsx
 // Root layout — metadata SEO, viewport, dan shell HTML
+// Tema warna di-inject server-side agar tidak ada flash of default color
 
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import FontProvider from "@/components/FontProvider";
 import ThemeProvider from "@/components/ThemeProvider";
+import { getAllSettings } from "@/lib/db";
+import { getThemeByKey, buildThemeCSSVars } from "@/lib/theme-options";
 
 // ──────────────────────────────────────────────
 // SEO Metadata
@@ -72,11 +75,24 @@ export const viewport: Viewport = {
 // ──────────────────────────────────────────────
 // Root Layout
 // ──────────────────────────────────────────────
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Fetch tema di server agar CSS vars tersedia sebelum browser render frame pertama
+  let themeStyle = "";
+  let fontFamily = "dancing-script";
+  try {
+    const settings = await getAllSettings();
+    const themeKey = settings.color_theme ?? "blue";
+    fontFamily = settings.font_family ?? "dancing-script";
+    const theme = getThemeByKey(themeKey);
+    themeStyle = `:root { ${buildThemeCSSVars(theme.colors)} }`;
+  } catch {
+    // Fallback blue — sama dengan default globals.css, tidak ada efek
+  }
+
   return (
     <html lang="id" className="scroll-smooth">
       <head>
@@ -87,12 +103,19 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin=""
         />
+        {/* Inject tema warna server-side — zero flash of default color */}
+        {themeStyle && (
+          <style
+            id="theme-vars"
+            dangerouslySetInnerHTML={{ __html: themeStyle }}
+          />
+        )}
       </head>
       <body
         className="min-h-screen"
         style={{ background: "var(--color-dark)" }}
       >
-        <FontProvider />
+        <FontProvider initialFontKey={fontFamily} />
         <ThemeProvider />
         {children}
       </body>

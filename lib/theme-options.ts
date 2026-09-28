@@ -108,33 +108,43 @@ const themeBurgundy: ThemeOption = {
 };
 
 // ──────────────────────────────────────────────────────
-// 3. MAROON ROSE (Merah marun + mawar rosé)
+// 3. MAROON ROSE (Deep maroon #620000 + cream elegan)
 // ──────────────────────────────────────────────────────
 const themeMaroon: ThemeOption = {
   key:    "maroon",
   label:  "Maroon Rose",
-  desc:   "Marun romantis dengan nuansa mawar lembut",
-  swatch: ["#A0283C", "#5C1222", "#FFF0F3"],
+  desc:   "Marun dalam #620000 dengan krem elegan",
+  swatch: ["#E8C9A0", "#620000", "#FFF8F0"],
   colors: {
-    primary:         "#A0283C",
-    primaryLight:    "#C45470",
-    primaryDark:     "#721A2A",
-    dark:            "#300810",
-    darkMid:         "#5C1222",
-    darkLight:       "#7D2438",
-    soft:            "#FFF0F3",
-    softMid:         "#FFE0E7",
-    softLight:       "#FFF8FA",
-    textOnDark:      "rgba(255,235,238,0.90)",
-    textOnDarkMuted: "rgba(255,210,218,0.45)",
-    scrollbar:       "rgba(160,40,60,0.35)",
-    scrollbarHover:  "rgba(160,40,60,0.60)",
-    gradientPrimary: "linear-gradient(135deg, #A0283C 0%, #721A2A 100%)",
-    gradientDark:    "linear-gradient(180deg, #300810 0%, #5C1222 50%, #7D2438 100%)",
-    gradientSoft:    "linear-gradient(180deg, #FFF0F3 0%, #FFE0E7 100%)",
-    glow:            "rgba(160,40,60,0.35)",
-    glowStrong:      "rgba(160,40,60,0.55)",
-    glowSoft:        "rgba(160,40,60,0.12)",
+    // Primary = cream/gold — dipakai untuk teks & aksen di atas background gelap
+    // agar kontras maksimal di cover, footer, dan section dark
+    primary:         "#C8956C",   // terracotta/krem hangat — tombol, border
+    primaryLight:    "#E8C9A0",   // krem terang — teks utama di atas dark bg
+    primaryDark:     "#A0704A",   // krem tua — hover state
+
+    // Dark = maroon dalam — latar belakang utama
+    dark:            "#620000",   // maroon murni (sesuai request)
+    darkMid:         "#7A0A0A",   // maroon medium
+    darkLight:       "#961414",   // maroon terang
+
+    // Soft = cream putih — section light bg
+    soft:            "#FFF8F0",   // krem sangat lembut
+    softMid:         "#FCEEDE",   // krem pastel
+    softLight:       "#FFFDF9",   // putih krem
+
+    textOnDark:      "rgba(255,240,220,0.92)",   // krem hangat — teks utama di dark
+    textOnDarkMuted: "rgba(232,200,160,0.50)",   // krem redup — teks sekunder
+
+    scrollbar:       "rgba(200,149,108,0.35)",
+    scrollbarHover:  "rgba(200,149,108,0.65)",
+
+    gradientPrimary: "linear-gradient(135deg, #C8956C 0%, #A0704A 100%)",
+    gradientDark:    "linear-gradient(180deg, #620000 0%, #7A0A0A 50%, #961414 100%)",
+    gradientSoft:    "linear-gradient(180deg, #FFF8F0 0%, #FCEEDE 100%)",
+
+    glow:            "rgba(200,149,108,0.35)",
+    glowStrong:      "rgba(200,149,108,0.60)",
+    glowSoft:        "rgba(200,149,108,0.12)",
   },
 };
 

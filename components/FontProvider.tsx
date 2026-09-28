@@ -1,8 +1,9 @@
 "use client";
 
 // components/FontProvider.tsx
-// Inject CSS variable --font-script ke <body> berdasarkan font_family dari settings.
+// Inject CSS variable --font-script ke <html> berdasarkan font_family dari settings.
 // Semua class font-script di Tailwind akan menggunakan font yang dipilih admin.
+// initialFontKey di-pass dari Server Component (layout.tsx) agar tidak ada flash font.
 
 import { useEffect } from "react";
 
@@ -18,18 +19,30 @@ const FONT_MAP: Record<string, string> = {
   "lora":              "'Lora', Georgia, serif",
 };
 
-export default function FontProvider() {
+interface FontProviderProps {
+  /** Font key dari server — jika ada, langsung apply tanpa fetch ulang */
+  initialFontKey?: string;
+}
+
+export default function FontProvider({ initialFontKey }: FontProviderProps) {
   useEffect(() => {
+    // Jika sudah ada initial dari server, apply langsung tanpa fetch
+    if (initialFontKey) {
+      const fontFamily = FONT_MAP[initialFontKey] ?? FONT_MAP["dancing-script"];
+      document.documentElement.style.setProperty("--font-script", fontFamily);
+      return;
+    }
+
+    // Fallback: fetch jika tidak ada initial (backward compat)
     fetch("/api/settings")
       .then((r) => r.json())
       .then((data) => {
         const key: string = data.settings?.font_family ?? "dancing-script";
         const fontFamily  = FONT_MAP[key] ?? FONT_MAP["dancing-script"];
-        // Inject ke :root sehingga semua class yang pakai var(--font-script) ikut berubah
         document.documentElement.style.setProperty("--font-script", fontFamily);
       })
       .catch(() => {});
-  }, []);
+  }, [initialFontKey]);
 
-  return null; // tidak render apapun
+  return null;
 }

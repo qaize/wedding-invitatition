@@ -64,12 +64,13 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.05 }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
-          style={{
-            background: "var(--gradient-dark)",
-          }}
+          className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden"
+          style={{ background: "var(--gradient-dark)" }}
         >
-          {/* Ornamen latar — lingkaran biru blur */}
+          {/* Wrapper flex — min-height penuh layar, konten terpusat */}
+          <div className="min-h-full flex flex-col items-center justify-center py-10 px-4 relative">
+
+          {/* Ornamen latar */}
           <div className="absolute top-[-80px] left-[-80px] w-72 h-72 rounded-full blur-3xl pointer-events-none" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
           <div className="absolute bottom-[-60px] right-[-60px] w-80 h-80 rounded-full blur-3xl pointer-events-none" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />
 
@@ -96,13 +97,12 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 1.2, ease: "easeOut" }}
-            className="relative flex flex-col items-center px-8 py-10 mx-6"
+            className="relative flex flex-col items-center px-6 py-7 mx-2 w-full"
             style={{
               border: "1px solid var(--color-glow)",
               boxShadow: "0 0 60px var(--color-glow-soft), inset 0 0 40px rgba(var(--rgb-dark),0.3)",
               borderRadius: "16px",
               maxWidth: "420px",
-              width: "100%",
             }}
           >
             {/* Sudut dekorasi box */}
@@ -153,7 +153,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.0, duration: 1 }}
               className="font-script leading-tight text-center"
-              style={{ color: "var(--color-primary-light)", fontSize: "clamp(3rem, 12vw, 5rem)" }}
+              style={{ color: "var(--color-primary-light)", fontSize: "clamp(2.6rem, 10vw, 4rem)" }}
             >
               {brideNick}
             </motion.h1>
@@ -162,7 +162,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.3, duration: 0.8 }}
-              className="font-serif text-lg my-1 tracking-widest" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}
+              className="font-serif text-base my-0.5 tracking-widest" style={{ color: "rgba(var(--rgb-primary-light),0.60)" }}
             >
               &amp;
             </motion.p>
@@ -172,7 +172,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.4, duration: 1 }}
               className="font-script leading-tight text-center"
-              style={{ color: "var(--color-primary-light)", fontSize: "clamp(3rem, 12vw, 5rem)" }}
+              style={{ color: "var(--color-primary-light)", fontSize: "clamp(2.6rem, 10vw, 4rem)" }}
             >
               {groomNick}
             </motion.h1>
@@ -182,7 +182,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ delay: 1.6, duration: 0.8 }}
-              className="w-24 h-px mt-5 mb-5" style={{ background: "rgba(var(--rgb-primary),0.60)" }}
+              className="w-24 h-px mt-3 mb-3" style={{ background: "rgba(var(--rgb-primary),0.60)" }}
             />
 
             {/* Tanggal */}
@@ -224,7 +224,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
             whileHover={{ scale: 1.05, boxShadow: "0 8px 30px rgba(var(--rgb-primary),0.5)" }}
             whileTap={{ scale: 0.97 }}
             onClick={handleOpen}
-            className="mt-10 px-10 py-3 font-sans text-sm tracking-[0.2em] uppercase transition-all duration-300"
+            className="mt-6 px-10 py-3 font-sans text-sm tracking-[0.2em] uppercase transition-all duration-300"
             style={{
               background: "var(--gradient-primary)",
               color: "white",
@@ -244,7 +244,7 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.5, duration: 1 }}
-            className="absolute bottom-8 flex flex-col items-center gap-1"
+            className="mt-6 flex flex-col items-center gap-1"
           >
             <motion.div
               animate={{ y: [0, 8, 0] }}
@@ -254,6 +254,8 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
               ❧
             </motion.div>
           </motion.div>
+
+          </div>{/* end min-h-full wrapper */}
         </motion.div>
       )}
     </AnimatePresence>

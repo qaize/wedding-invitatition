@@ -127,7 +127,7 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
   akad_embed_url: 1000,
   resepsi_time: 50,      resepsi_venue: 200,    resepsi_address: 300, resepsi_maps_url: 500,
   resepsi_embed_url: 1000,
-  love_story: 8000,      bank_accounts: 2000,
+  love_story: 8000,      bank_accounts: 3000,
   gift_recipient: 150,   gift_address: 300,
   appreciation_photo_url: 500, appreciation_message: 1000,
   event_subtitle: 400,   gift_subtitle: 400,

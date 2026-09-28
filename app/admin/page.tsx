@@ -85,7 +85,14 @@ type Tab = "galeri" | "rsvp" | "settings" | "tema";
 // Settings types
 // ──────────────────────────────────────────────
 interface LoveStoryItem { year: string; title: string; icon: string; text: string; }
-interface BankAccount   { id: string; bank: string; number: string; holder: string; }
+interface BankAccount   { id: string; bank: string; number: string; holder: string; logo_key?: string; }
+
+// Logo bank tersedia di /public/images/logo_{key}.png
+const BANK_LOGO_OPTIONS: { key: string; label: string }[] = [
+  { key: "",        label: "— Tanpa Logo —" },
+  { key: "bca",     label: "BCA" },
+  { key: "mandiri", label: "Mandiri" },
+];
 interface SettingsForm {
   bride_nickname: string; bride_fullname: string;
   bride_father: string;   bride_mother: string;
@@ -252,8 +259,8 @@ export default function AdminDashboard() {
   const [settingsMsg, setSettingsMsg]         = useState<{ type: "ok"|"err"; text: string } | null>(null);
   const [loveStory, setLoveStory]             = useState<LoveStoryItem[]>([]);
   const [bankAccounts, setBankAccounts]       = useState<BankAccount[]>([
-    { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
-    { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+    { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama", logo_key: "bca"     },
+    { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari",    logo_key: "mandiri" },
   ]);
   const bridePhotoRef = useRef<HTMLInputElement>(null);
   const groomPhotoRef = useRef<HTMLInputElement>(null);
@@ -294,7 +301,12 @@ export default function AdminDashboard() {
       const d = await r.json();
       if (d.settings) {
         const s = d.settings as Record<string, string>;
-        setSettingsForm((prev) => ({ ...prev, ...s }));
+        // Filter hanya key yang dikenal di SettingsForm — hindari key asing dari DB
+        // masuk ke state dan berpotensi lolos ke payload save
+        const safeEntries = Object.fromEntries(
+          Object.entries(s).filter(([k]) => SETTINGS_WHITELIST.has(k))
+        );
+        setSettingsForm((prev) => ({ ...prev, ...safeEntries }));
         try { setLoveStory(JSON.parse(s.love_story ?? "[]")); } catch { setLoveStory([]); }
         try { setBankAccounts(JSON.parse(s.bank_accounts ?? "[]")); } catch { /* pakai default */ }
       }
@@ -508,7 +520,7 @@ export default function AdminDashboard() {
 
   // Bank account helpers
   const addBankAccount = () =>
-    setBankAccounts((prev) => [...prev, { id: `bank-${Date.now()}`, bank: "", number: "", holder: "" }]);
+    setBankAccounts((prev) => [...prev, { id: `bank-${Date.now()}`, bank: "", number: "", holder: "", logo_key: "" }]);
   const removeBankAccount = (idx: number) =>
     setBankAccounts((prev) => prev.filter((_, i) => i !== idx));
   const updateBankAccount = (idx: number, field: keyof BankAccount, value: string) =>
@@ -1709,6 +1721,33 @@ export default function AdminDashboard() {
                                     placeholder="Nama pemilik rekening"
                                     className="w-full px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none"
                                     style={{ borderColor: "rgba(0,0,0,0.15)" }} />
+                                </div>
+                                {/* Pilih Logo Bank */}
+                                <div className="sm:col-span-2">
+                                  <label className="block font-sans text-xs text-gray-500 mb-1">Logo Bank</label>
+                                  <div className="flex items-center gap-3">
+                                    <select
+                                      value={acc.logo_key ?? ""}
+                                      onChange={(e) => updateBankAccount(idx, "logo_key", e.target.value)}
+                                      className="flex-1 px-3 py-1.5 font-sans text-sm border rounded-lg focus:outline-none bg-white"
+                                      style={{ borderColor: "rgba(0,0,0,0.15)" }}
+                                    >
+                                      {BANK_LOGO_OPTIONS.map((opt) => (
+                                        <option key={opt.key} value={opt.key}>{opt.label}</option>
+                                      ))}
+                                    </select>
+                                    {/* Preview logo */}
+                                    {acc.logo_key ? (
+                                      <img
+                                        src={`/images/logo_${acc.logo_key}.png`}
+                                        alt={`Logo ${acc.logo_key}`}
+                                        className="h-8 w-auto object-contain rounded"
+                                        style={{ maxWidth: 80 }}
+                                      />
+                                    ) : (
+                                      <span className="font-sans text-xs text-gray-400 italic">tidak ada logo</span>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
                             </div>
