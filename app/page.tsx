@@ -187,6 +187,8 @@ function StickyNav({ visible }: { visible: boolean }) {
 export default function WeddingPage() {
   const [invitationOpened, setInvitationOpened] = useState(false);
   const [showIntro, setShowIntro]               = useState(false);
+  // Guard agar handleOpenInvitation tidak bisa dipanggil lebih dari sekali
+  const openedRef = useRef(false);
   const [sectionFlags, setSectionFlags] = useState<Record<string, string> | null>(null);
   const [introData, setIntroData] = useState({
     brideName:  "Mona",
@@ -196,6 +198,7 @@ export default function WeddingPage() {
   });
   const [hashtag, setHashtag] = useState<string>("#BanaMona");
   const [profileBgUrl, setProfileBgUrl] = useState<string>("/images/bg-mempelai.jpg");
+  const [appreciationPhotoUrl, setAppreciationPhotoUrl] = useState<string>("");
   const [templateConfig, setTemplateConfig] = useState({
     ornamentStyle:   "classic",
     petalIntensity:  "medium",
@@ -219,6 +222,7 @@ export default function WeddingPage() {
         });
         setHashtag(s.wedding_hashtag || "#BanaMona");
         setProfileBgUrl(s.profile_bg_url || "/images/bg-mempelai.jpg");
+        setAppreciationPhotoUrl(s.appreciation_photo_url || "");
         setTemplateConfig({
           ornamentStyle:   s.ornament_style   || "classic",
           petalIntensity:  s.petal_intensity  || "medium",
@@ -263,9 +267,11 @@ export default function WeddingPage() {
   }, [sectionFlags]);
 
   const handleOpenInvitation = () => {
+    if (openedRef.current) return;   // jangan trigger dua kali
+    openedRef.current = true;
     // Panggil play TEPAT saat user gesture (klik tombol) masih aktif
     audioRef.current?.playOnOpen();
-    // Tampilkan layar intro suku (bloom ada di background WeddingIntro)
+    // Tampilkan layar intro
     setShowIntro(true);
   };
 
@@ -273,9 +279,10 @@ export default function WeddingPage() {
   const handleIntroDone = () => {
     setShowIntro(false);
     setInvitationOpened(true);
-    setTimeout(() => {
+    // Scroll ke konten setelah render
+    requestAnimationFrame(() => {
       contentRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 300);
+    });
   };
 
   return (
@@ -293,6 +300,7 @@ export default function WeddingPage() {
           brideTribe={introData.brideTribe}
           groomTribe={introData.groomTribe}
           hashtag={hashtag}
+          bgPhotoUrl={appreciationPhotoUrl}
           onDone={handleIntroDone}
         />
       )}
@@ -320,7 +328,7 @@ export default function WeddingPage() {
         );
       })()}
 
-      {/* ── Fixed background layer — gambar dari settings, di bawah semua section ── */}
+      {/* ── Fixed background layer — hanya tampil setelah undangan dibuka ── */}
       <div
         aria-hidden="true"
         style={{
@@ -331,7 +339,8 @@ export default function WeddingPage() {
           backgroundSize:     "cover",
           backgroundPosition: "center",
           backgroundRepeat:   "no-repeat",
-          opacity:            0.5,
+          opacity:            invitationOpened ? 0.5 : 0,
+          transition:         "opacity 1s ease",
           pointerEvents:      "none",
         }}
       />

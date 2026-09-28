@@ -24,23 +24,12 @@ function randomBetween(min: number, max: number) {
   return Math.random() * (max - min) + min;
 }
 
-// SVG kelopak — 3 variasi shape
+// Simbol yang jatuh — hati saja
 const PetalShapes = [
-  // Oval tipis
-  (color: string) => (
-    <ellipse cx="6" cy="10" rx="4.5" ry="9" fill={color} />
-  ),
-  // Hati kecil
+  // Hati (love)
   (color: string) => (
     <path
-      d="M6 14 C6 14 1 10 1 6.5 C1 4 3 2 6 4.5 C9 2 11 4 11 6.5 C11 10 6 14 6 14Z"
-      fill={color}
-    />
-  ),
-  // Kelopak asimetris
-  (color: string) => (
-    <path
-      d="M6 1 C9 3 11 7 9 12 C7 16 3 15 2 11 C1 7 3 2 6 1Z"
+      d="M6 15 C6 15 1 10.5 1 6.5 C1 3.9 3.1 2 6 4.8 C8.9 2 11 3.9 11 6.5 C11 10.5 6 15 6 15Z"
       fill={color}
     />
   ),
@@ -110,7 +99,7 @@ export default function FloatingPetals({
         rotate,
         rotateEnd:   rotate + 180 + randomBetween(0, 180),
         swayAmount:  randomBetween(30, 90),
-        shape:       Math.floor(randomBetween(0, 3)),
+        shape:       0, // hanya satu shape (hati)
         colorIdx:    Math.floor(randomBetween(0, palette.length)),
       };
     });
@@ -126,8 +115,8 @@ export default function FloatingPetals({
         aria-hidden="true"
       >
         {petals.map((p) => {
-          const color  = palette[p.colorIdx % palette.length];
-          const ShapeFn = PetalShapes[p.shape];
+          const color   = palette[p.colorIdx % palette.length];
+          const ShapeFn = PetalShapes[p.shape % PetalShapes.length];
 
           return (
             <div
@@ -137,7 +126,7 @@ export default function FloatingPetals({
                 left:     `${p.left}%`,
                 top:      0,
                 width:    p.size,
-                height:   p.size * 1.6,
+                height:   p.size,
                 ["--rot-start" as any]:     `${p.rotate}deg`,
                 ["--rot-end" as any]:       `${p.rotateEnd}deg`,
                 ["--petal-opacity" as any]: p.opacity,
@@ -150,8 +139,8 @@ export default function FloatingPetals({
             >
               <svg
                 width={p.size}
-                height={p.size * 1.6}
-                viewBox="0 0 12 18"
+                height={p.size}
+                viewBox="0 0 12 15"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >

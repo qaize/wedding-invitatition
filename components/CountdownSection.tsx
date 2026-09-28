@@ -60,24 +60,12 @@ function CountdownTimer({
 
   const isLight = variant === "light";
 
-  const boxBg = isLight
-    ? "rgba(var(--rgb-primary),0.07)"
-    : "rgba(var(--rgb-dark),0.85)";
   const boxBorder = isLight
-    ? "rgba(var(--rgb-primary),0.25)"
-    : "rgba(var(--rgb-primary),0.50)";
-  const boxShadow = isLight
-    ? "0 4px 16px rgba(var(--rgb-dark-mid),0.08)"
-    : "0 4px 20px rgba(0,0,0,0.30)";
-  const numColor = isLight
-    ? "var(--color-dark-mid)"
-    : "var(--color-primary-light)";
+    ? "rgba(var(--rgb-primary),0.20)"
+    : "rgba(var(--rgb-primary-light),0.25)";
   const lblColor = isLight
     ? "var(--color-primary)"
     : "rgba(var(--rgb-primary-light),0.70)";
-  const sepColor = isLight
-    ? "var(--color-primary)"
-    : "var(--color-primary-light)";
 
   const units = [
     { label: "Hari", value: timeLeft.days },
@@ -95,7 +83,7 @@ function CountdownTimer({
         />
         <p
           className="font-script text-3xl sm:text-4xl"
-          style={{ color: numColor }}
+          style={{ color: isLight ? "var(--color-dark-mid)" : "var(--color-primary-light)" }}
         >
           Hari yang Dinantikan
         </p>
@@ -110,53 +98,120 @@ function CountdownTimer({
   }
 
   return (
-    <div className="flex items-center justify-center gap-3 sm:gap-6">
+    <div className="flex items-center justify-center gap-2 sm:gap-5">
       {units.map(({ label, value }, i) => (
-        <div key={label} className="flex items-center gap-3 sm:gap-6">
+        <div key={label} className="flex items-center gap-2 sm:gap-5">
           <div className="flex flex-col items-center">
-            {/* Flip-style box */}
+            {/* Box angka — elegant glass style */}
             <div
-              className="relative w-[72px] h-[72px] sm:w-24 sm:h-24 flex items-center justify-center rounded-2xl font-heading font-bold text-3xl sm:text-4xl select-none"
+              className="relative flex items-center justify-center select-none"
               style={{
-                background: boxBg,
-                border: `1px solid ${boxBorder}`,
-                boxShadow,
-                color: numColor,
-                letterSpacing: "-1px",
+                width:        "clamp(58px, 17vw, 84px)",
+                height:       "clamp(64px, 19vw, 92px)",
+                borderRadius: "16px",
+                background:   isLight
+                  ? "rgba(255,255,255,0.85)"
+                  : "rgba(255,255,255,0.06)",
+                border:       `1px solid ${boxBorder}`,
+                boxShadow:    isLight
+                  ? "0 2px 20px rgba(var(--rgb-primary),0.12), inset 0 1px 0 rgba(255,255,255,0.9)"
+                  : "0 2px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08)",
               }}
             >
-              {/* Top highlight strip */}
+              {/* Inner glow top */}
               <div
-                className="absolute top-0 left-0 right-0 h-1/2 rounded-t-2xl pointer-events-none"
-                style={{ background: "rgba(255,255,255,0.04)" }}
-              />
-              {/* Separator line */}
-              <div
-                className="absolute left-0 right-0 pointer-events-none"
+                className="absolute top-0 left-0 right-0 pointer-events-none"
                 style={{
-                  top: "50%",
-                  height: "1px",
-                  background: `rgba(${isLight ? "var(--rgb-primary)" : "255,255,255"},0.12)`,
+                  height:           "50%",
+                  borderRadius:     "16px 16px 0 0",
+                  background:       isLight
+                    ? "linear-gradient(180deg, rgba(255,255,255,0.6) 0%, transparent 100%)"
+                    : "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%)",
                 }}
               />
-              {String(value).padStart(2, "0")}
+              {/* Separator line tengah */}
+              <div
+                className="absolute left-3 right-3 pointer-events-none"
+                style={{
+                  top:        "50%",
+                  height:     "1px",
+                  background: isLight
+                    ? "rgba(var(--rgb-primary),0.10)"
+                    : "rgba(255,255,255,0.07)",
+                }}
+              />
+              {/* Angka — pakai Cormorant Garamond agar elegan */}
+              <span
+                style={{
+                  fontFamily:    "'Cormorant Garamond', 'Playfair Display', Georgia, serif",
+                  fontSize:      "clamp(1.6rem, 5.5vw, 2.4rem)",
+                  fontWeight:    600,
+                  letterSpacing: "-0.02em",
+                  lineHeight:    1,
+                  color:         isLight
+                    ? "var(--color-dark-mid)"
+                    : "var(--color-primary-light)",
+                  textShadow:    isLight
+                    ? "0 1px 0 rgba(255,255,255,0.8)"
+                    : "0 0 20px rgba(var(--rgb-primary-light),0.4)",
+                }}
+              >
+                {String(value).padStart(2, "0")}
+              </span>
             </div>
+
+            {/* Label — spaced caps tipis */}
             <span
-              className="font-sans text-xs mt-2 tracking-widest uppercase font-medium"
-              style={{ color: lblColor }}
+              style={{
+                fontFamily:    "'Cinzel', 'Cormorant Garamond', serif",
+                fontSize:      "clamp(7px, 1.8vw, 10px)",
+                fontWeight:    400,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                marginTop:     "10px",
+                color:         lblColor,
+                opacity:       0.85,
+              }}
             >
               {label}
             </span>
           </div>
 
-          {/* Separator */}
+          {/* Separator — titik dua elegan */}
           {i < 3 && (
-            <span
-              className="font-heading text-3xl sm:text-4xl font-bold mb-6 select-none"
-              style={{ color: sepColor, opacity: 0.7 }}
+            <div
+              className="flex flex-col gap-1.5 mb-6"
+              style={{ flexShrink: 0 }}
             >
-              :
-            </span>
+              <span
+                className="block rounded-full"
+                style={{
+                  width:      "clamp(4px, 1.2vw, 6px)",
+                  height:     "clamp(4px, 1.2vw, 6px)",
+                  background: isLight
+                    ? "var(--color-primary)"
+                    : "var(--color-primary-light)",
+                  opacity:    0.6,
+                  boxShadow:  isLight
+                    ? "0 0 6px rgba(var(--rgb-primary),0.5)"
+                    : "0 0 8px rgba(var(--rgb-primary-light),0.6)",
+                }}
+              />
+              <span
+                className="block rounded-full"
+                style={{
+                  width:      "clamp(4px, 1.2vw, 6px)",
+                  height:     "clamp(4px, 1.2vw, 6px)",
+                  background: isLight
+                    ? "var(--color-primary)"
+                    : "var(--color-primary-light)",
+                  opacity:    0.6,
+                  boxShadow:  isLight
+                    ? "0 0 6px rgba(var(--rgb-primary),0.5)"
+                    : "0 0 8px rgba(var(--rgb-primary-light),0.6)",
+                }}
+              />
+            </div>
           )}
         </div>
       ))}

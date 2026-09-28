@@ -31,18 +31,32 @@ function MapTile({
   mapsUrl: string;
   embedUrl: string;
 }) {
-  const iframeSrc =
-    embedUrl ||
-    (() => {
-      if (!mapsUrl) return null;
-      try {
-        const u = new URL(mapsUrl);
-        const q = u.searchParams.get("q") ?? venue;
-        return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&output=embed&z=16`;
-      } catch {
-        return null;
-      }
-    })();
+  const [iframeError, setIframeError] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+
+  // Bangun src iframe — prioritas embedUrl (resmi dari admin), fallback maps.google embed
+  const iframeSrc = embedUrl || (() => {
+    if (!mapsUrl) return null;
+    try {
+      const u = new URL(mapsUrl);
+      const q = u.searchParams.get("q") ?? venue;
+      return `https://www.google.com/maps/embed/v1/place?key=AIzaSyD-placeholder&q=${encodeURIComponent(q)}`;
+    } catch { return null; }
+  })();
+
+  // Fallback src pakai maps.google.com biasa (lebih kompatibel dari embed/v1 tanpa API key)
+  const fallbackSrc = (() => {
+    if (!mapsUrl) return null;
+    try {
+      const u = new URL(mapsUrl);
+      const q = u.searchParams.get("q") ?? venue;
+      return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&output=embed&z=16&hl=id`;
+    } catch { return null; }
+  })();
+
+  // Src yang benar-benar dipakai: jika embedUrl ada, pakai embedUrl langsung,
+  // otherwise pakai fallbackSrc (maps.google.com output=embed)
+  const activeSrc = embedUrl || fallbackSrc;
 
   return (
     <div
@@ -73,38 +87,74 @@ function MapTile({
         </span>
       </div>
 
-      {/* Embed map */}
-      {iframeSrc ? (
-        <div style={{ height: "260px" }}>
+      {/* Map area */}
+      {activeSrc && !iframeError ? (
+        <div className="relative" style={{ height: "220px" }}>
+          {/* Loading placeholder */}
+          {!iframeLoaded && (
+            <div
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2 animate-pulse"
+              style={{ background: "rgba(var(--rgb-primary),0.04)" }}
+            >
+              <FaMapMarkerAlt
+                className="text-2xl"
+                style={{ color: "rgba(var(--rgb-primary),0.3)" }}
+              />
+              <span
+                className="font-sans text-xs"
+                style={{ color: "rgba(var(--rgb-primary),0.35)" }}
+              >
+                Memuat peta...
+              </span>
+            </div>
+          )}
           <iframe
-            src={iframeSrc}
+            src={activeSrc}
             width="100%"
-            height="260"
+            height="220"
             style={{ border: 0, display: "block" }}
             allowFullScreen={false}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             title={`Peta lokasi ${venue}`}
+            onLoad={() => setIframeLoaded(true)}
+            onError={() => setIframeError(true)}
           />
         </div>
       ) : (
+        /* Fallback: jika iframe gagal, tampilkan placeholder elegan */
         <div
-          className="flex items-center justify-center"
+          className="flex flex-col items-center justify-center gap-3"
           style={{
-            height: "260px",
-            background: "rgba(var(--rgb-primary),0.04)",
+            height: "180px",
+            background: "linear-gradient(135deg, rgba(var(--rgb-primary),0.05) 0%, rgba(var(--rgb-primary),0.10) 100%)",
           }}
         >
-          <span
-            className="font-sans text-xs"
-            style={{ color: "rgba(var(--rgb-primary),0.4)" }}
+          <div
+            className="w-14 h-14 rounded-full flex items-center justify-center"
+            style={{ background: "rgba(var(--rgb-primary),0.12)" }}
           >
-            Peta tidak tersedia
-          </span>
+            <FaMapMarkerAlt
+              className="text-2xl"
+              style={{ color: "var(--color-primary)" }}
+            />
+          </div>
+          <p
+            className="font-heading font-semibold text-sm text-center px-4"
+            style={{ color: "var(--color-dark-mid)" }}
+          >
+            {venue}
+          </p>
+          <p
+            className="font-sans text-xs text-center px-6"
+            style={{ color: "var(--color-dark-light)" }}
+          >
+            Ketuk tombol di bawah untuk membuka peta
+          </p>
         </div>
       )}
 
-      {/* Info venue */}
+      {/* Info venue + tombol */}
       <div className="px-5 py-4">
         <p
           className="font-heading font-semibold text-base mb-1"
@@ -114,7 +164,7 @@ function MapTile({
         </p>
         {address && (
           <p
-            className="font-sans text-xs leading-relaxed"
+            className="font-sans text-xs leading-relaxed mb-3"
             style={{ color: "var(--color-dark-light)" }}
           >
             {address}
@@ -125,10 +175,9 @@ function MapTile({
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 mt-3 py-2 px-4 rounded-full font-sans text-xs font-semibold tracking-wide transition-all duration-200 hover:shadow-lg active:scale-95"
+            className="inline-flex items-center gap-1.5 py-2.5 px-5 rounded-full font-sans text-xs font-semibold tracking-wide transition-all duration-200 hover:shadow-lg active:scale-95"
             style={{
-              background:
-                "linear-gradient(135deg, var(--color-primary) 0%, var(--color-dark-light) 100%)",
+              background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-dark-light) 100%)",
               color: "#FFFFFF",
               boxShadow: "0 4px 14px rgba(var(--rgb-primary),0.30)",
             }}
