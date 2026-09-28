@@ -224,19 +224,6 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
 
       <div className="relative max-w-4xl mx-auto">
         <ScrollReveal direction="up" delay={0} duration={0.8} className="text-center mb-14">
-          <p
-            className="mb-3"
-            style={{
-              fontFamily:    "'Scheherazade New', serif",
-              fontSize:      "clamp(1.1rem, 3.5vw, 1.5rem)",
-              direction:     "rtl",
-              wordSpacing:   "0px",
-              letterSpacing: "0px",
-              color:         c.label,
-            }}
-          >
-            بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ
-          </p>
           <h2 className="font-script mb-4" style={{ fontSize: "clamp(2.5rem, 8vw, 4rem)", color: c.titleScript }}>
             Kedua Mempelai
           </h2>
@@ -245,23 +232,6 @@ export default function BrideGroomSection({ variant = "light" }: { variant?: Sec
             <span className="text-base" style={{ color: c.dividerIcon }}>❧</span>
             <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
-          <p className="font-serif text-sm italic mt-5 max-w-md mx-auto leading-relaxed" style={{ color: c.subtitle }}>
-            <span
-              className="block mb-3 leading-loose not-italic"
-              style={{
-                fontFamily:    "'Scheherazade New', serif",
-                fontSize:      "clamp(1.1rem, 3.5vw, 1.5rem)",
-                direction:     "rtl",
-                wordSpacing:   "0px",
-                letterSpacing: "0px",
-                color:         c.title,
-              }}
-            >
-              وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةً ۗاِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ
-            </span>
-            "Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang."
-          </p>
-          <p className="font-sans text-xs mt-2 tracking-wide" style={{ color: c.label }}>— Q.S. Ar-Rum: 21</p>
         </ScrollReveal>
 
         <ScrollReveal
