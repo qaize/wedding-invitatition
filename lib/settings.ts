@@ -102,6 +102,11 @@ export interface WeddingSettings {
   show_section_galeri:   boolean;
   show_section_gift:     boolean;
   show_section_rsvp:     boolean;
+  show_section_ayat:     boolean;
+  show_section_map:      boolean;
+  show_section_doa:      boolean;
+  show_section_countdown: boolean;
+  show_section_adab:     boolean;
 }
 
 // ──────────────────────────────────────────────
@@ -114,6 +119,7 @@ const DEFAULTS: Omit<WeddingSettings,
   "bride_mother_deceased" | "groom_mother_deceased" | "love_story" |
   "bank_accounts" | "gift_show_bank" | "gift_show_address" | "gift_collapse" |
   "show_section_kisah" | "show_section_galeri" | "show_section_gift" | "show_section_rsvp" |
+  "show_section_ayat" | "show_section_map" | "show_section_doa" | "show_section_countdown" | "show_section_adab" |
   "show_bride_socmed" | "show_groom_socmed" | "same_venue" |
   "bride_photos" | "groom_photos"
 > & {
@@ -128,6 +134,11 @@ const DEFAULTS: Omit<WeddingSettings,
   show_section_galeri:   string;
   show_section_gift:     string;
   show_section_rsvp:     string;
+  show_section_ayat:     string;
+  show_section_map:      string;
+  show_section_doa:      string;
+  show_section_countdown: string;
+  show_section_adab:     string;
   show_bride_socmed:     string;
   same_venue:            string;
   show_groom_socmed:     string;
@@ -211,10 +222,15 @@ const DEFAULTS: Omit<WeddingSettings,
   // Hashtag pernikahan
   wedding_hashtag:   "#BanaMona",
   // Visibilitas section — semua tampil by default
-  show_section_kisah:  "1",
-  show_section_galeri: "1",
-  show_section_gift:   "1",
-  show_section_rsvp:   "1",
+  show_section_kisah:     "1",
+  show_section_galeri:    "1",
+  show_section_gift:      "1",
+  show_section_rsvp:      "1",
+  show_section_ayat:      "1",
+  show_section_map:       "1",
+  show_section_doa:       "1",
+  show_section_countdown: "1",
+  show_section_adab:      "1",
 };
 
 export async function getWeddingSettings(): Promise<WeddingSettings> {
@@ -311,10 +327,15 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     petal_intensity:       get("petal_intensity") || "medium",
     section_ornament:      get("section_ornament") || "corner",
     wedding_hashtag:       get("wedding_hashtag") || "#BanaMona",
-    show_section_kisah:    get("show_section_kisah") !== "0",
-    show_section_galeri:   get("show_section_galeri") !== "0",
-    show_section_gift:     get("show_section_gift") !== "0",
-    show_section_rsvp:     get("show_section_rsvp") !== "0",
+    show_section_kisah:     get("show_section_kisah")     !== "0",
+    show_section_galeri:    get("show_section_galeri")    !== "0",
+    show_section_gift:      get("show_section_gift")      !== "0",
+    show_section_rsvp:      get("show_section_rsvp")      !== "0",
+    show_section_ayat:      get("show_section_ayat")      !== "0",
+    show_section_map:       get("show_section_map")       !== "0",
+    show_section_doa:       get("show_section_doa")       !== "0",
+    show_section_countdown: get("show_section_countdown") !== "0",
+    show_section_adab:      get("show_section_adab")      !== "0",
     same_venue:            get("same_venue") === "1",
   };
 }

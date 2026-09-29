@@ -112,6 +112,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "section_ornament",
   "wedding_hashtag",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
+  "show_section_ayat", "show_section_map", "show_section_doa", "show_section_countdown", "show_section_adab",
   "visitor_count",
 ]);
 
@@ -144,6 +145,7 @@ const BOOLEAN_KEYS = new Set([
   "show_bride_socmed", "show_groom_socmed",
   "gift_show_bank", "gift_show_address", "gift_collapse",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
+  "show_section_ayat", "show_section_map", "show_section_doa", "show_section_countdown", "show_section_adab",
   "same_venue",
 ]);
 

@@ -37,6 +37,7 @@ const RSVPSection        = dynamic(() => import("@/components/RSVPSection"), {
 const MapSection          = dynamic(() => import("@/components/MapSection"),         { ssr: false });
 const CountdownSection    = dynamic(() => import("@/components/CountdownSection"),   { ssr: false });
 const AppreciationSection = dynamic(() => import("@/components/AppreciationSection"), { ssr: false });
+const AdabWalimahSection  = dynamic(() => import("@/components/AdabWalimahSection"),  { ssr: false });
 
 // Footer sederhana
 function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: string; brideNick?: string; groomNick?: string; weddingDate?: string }) {
@@ -243,17 +244,18 @@ export default function WeddingPage() {
       sectionFlags === null || sectionFlags[key] !== "0";
 
     const sections: { id: string; visible: boolean }[] = [
-      { id: "ayat",        visible: true },
-      { id: "profile",     visible: true },
-      { id: "acara",       visible: true },
-      { id: "map",         visible: true },
-      { id: "kisah",       visible: isVisible("show_section_kisah")  },
-      { id: "galeri",      visible: isVisible("show_section_galeri") },
-      { id: "doa",         visible: isVisible("show_section_gift")   },
-      { id: "gift",        visible: isVisible("show_section_gift")   },
-      { id: "rsvp",        visible: isVisible("show_section_rsvp")   },
-      { id: "countdown",   visible: true },
+      { id: "ayat",         visible: isVisible("show_section_ayat")      },
+      { id: "profile",      visible: true },
+      { id: "acara",        visible: true },
+      { id: "map",          visible: isVisible("show_section_map")       },
+      { id: "kisah",        visible: isVisible("show_section_kisah")     },
+      { id: "galeri",       visible: isVisible("show_section_galeri")    },
+      { id: "doa",          visible: isVisible("show_section_doa")       },
+      { id: "gift",         visible: isVisible("show_section_gift")      },
+      { id: "rsvp",         visible: isVisible("show_section_rsvp")      },
+      { id: "countdown",    visible: isVisible("show_section_countdown") },
       { id: "appreciation", visible: true },
+      { id: "adab",         visible: isVisible("show_section_adab")      },
     ];
     let idx = 0;
     const map: Record<string, V> = {};
@@ -358,8 +360,8 @@ export default function WeddingPage() {
           opacity:    invitationOpened ? 1 : 0,
         }}
       >
-        {/* Ayat Suci — selalu tampil */}
-        <AyatSection variant={variants["ayat"] ?? "light"} />
+        {/* Ayat Suci */}
+        {show("show_section_ayat") && <AyatSection variant={variants["ayat"] ?? "light"} />}
 
         {/* Profile Mempelai — selalu tampil */}
         <BrideGroomSection variant={variants["profile"] ?? "dark"} />
@@ -367,8 +369,8 @@ export default function WeddingPage() {
         {/* Detail Acara — selalu tampil */}
         <EventSection variant={variants["acara"] ?? "light"} />
 
-        {/* Peta Lokasi — tepat bawah detail acara */}
-        <MapSection variant={variants["map"] ?? "dark"} />
+        {/* Peta Lokasi */}
+        {show("show_section_map") && <MapSection variant={variants["map"] ?? "dark"} />}
 
         {/* Kisah Cinta */}
         {show("show_section_kisah") && <LoveStorySection variant={variants["kisah"] ?? "light"} />}
@@ -377,7 +379,7 @@ export default function WeddingPage() {
         {show("show_section_galeri") && <GallerySection variant={variants["galeri"] ?? "dark"} />}
 
         {/* Doa Mempelai */}
-        {show("show_section_gift") && <DoaSection variant={variants["doa"] ?? "light"} />}
+        {show("show_section_doa") && <DoaSection variant={variants["doa"] ?? "light"} />}
 
         {/* Wedding Gift */}
         {show("show_section_gift") && <WeddingGiftSection variant={variants["gift"] ?? "dark"} />}
@@ -386,10 +388,13 @@ export default function WeddingPage() {
         {show("show_section_rsvp") && <RSVPSection variant={variants["rsvp"] ?? "light"} />}
 
         {/* Hitung Mundur */}
-        <CountdownSection variant={variants["countdown"] ?? "dark"} />
+        {show("show_section_countdown") && <CountdownSection variant={variants["countdown"] ?? "dark"} />}
 
         {/* Ucapan Terima Kasih — selalu tampil */}
         <AppreciationSection variant={variants["appreciation"] ?? "light"} />
+
+        {/* Adab Walimah */}
+        {show("show_section_adab") && <AdabWalimahSection variant={variants["adab"] ?? "dark"} />}
 
         {/* Footer */}
         <Footer

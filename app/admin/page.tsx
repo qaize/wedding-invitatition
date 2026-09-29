@@ -48,6 +48,7 @@ import {
   FaGift, FaUniversity, FaMapMarkerAlt, FaFont, FaEye, FaEyeSlash,
   FaInstagram, FaFacebook, FaTiktok, FaPalette, FaMagic,
   FaArrowLeft, FaArrowRight,
+  FaChartBar, FaBars, FaHeart, FaEnvelope, FaPercentage, FaExternalLinkAlt,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FONT_OPTIONS } from "@/lib/font-options";
@@ -80,7 +81,7 @@ interface Wish {
   deleted_at: string | null;
 }
 
-type Tab = "galeri" | "rsvp" | "settings" | "tema";
+type Tab = "dashboard" | "galeri" | "rsvp" | "settings" | "tema";
 
 // ──────────────────────────────────────────────
 // Settings types
@@ -149,10 +150,15 @@ interface SettingsForm {
   // Hashtag pernikahan
   wedding_hashtag: string;
   // Visibilitas Section
-  show_section_kisah:  string;  // "1" | "0"
-  show_section_galeri: string;  // "1" | "0"
-  show_section_gift:   string;  // "1" | "0"
-  show_section_rsvp:   string;  // "1" | "0"
+  show_section_kisah:     string;  // "1" | "0"
+  show_section_galeri:    string;  // "1" | "0"
+  show_section_gift:      string;  // "1" | "0"
+  show_section_rsvp:      string;  // "1" | "0"
+  show_section_ayat:      string;  // "1" | "0"
+  show_section_map:       string;  // "1" | "0"
+  show_section_doa:       string;  // "1" | "0"
+  show_section_countdown: string;  // "1" | "0"
+  show_section_adab:      string;  // "1" | "0"
   // Tracker
   visitor_count: string;
 }
@@ -179,7 +185,8 @@ function AttendanceBadge({ attendance }: { attendance: Wish["attendance"] }) {
 // ──────────────────────────────────────────────
 export default function AdminDashboard() {
   const router  = useRouter();
-  const [tab, setTab] = useState<Tab>("galeri");
+  const [tab, setTab] = useState<Tab>("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // ── Galeri state ──
   const [photos, setPhotos]         = useState<Photo[]>([]);
@@ -251,10 +258,15 @@ export default function AdminDashboard() {
     // Hashtag
     wedding_hashtag: "#BanaMona",
     // Visibilitas Section
-    show_section_kisah:  "1",
-    show_section_galeri: "1",
-    show_section_gift:   "1",
-    show_section_rsvp:   "1",
+    show_section_kisah:     "1",
+    show_section_galeri:    "1",
+    show_section_gift:      "1",
+    show_section_rsvp:      "1",
+    show_section_ayat:      "1",
+    show_section_map:       "1",
+    show_section_doa:       "1",
+    show_section_countdown: "1",
+    show_section_adab:      "1",
     // Tracker
     visitor_count: "0",
   };
@@ -470,6 +482,7 @@ export default function AdminDashboard() {
     "ornament_style","petal_intensity","section_ornament",
     "wedding_hashtag",
     "show_section_kisah","show_section_galeri","show_section_gift","show_section_rsvp",
+    "show_section_ayat","show_section_map","show_section_doa","show_section_countdown","show_section_adab",
     "visitor_count",
   ]);
 
@@ -633,129 +646,374 @@ export default function AdminDashboard() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* ── Toast Global — muncul di semua tab ── */}
+    <div className="min-h-screen flex" style={{ background: "#F0F4F8" }}>
+
+      {/* ═══════════════════════════════════════
+          SIDEBAR
+          ═══════════════════════════════════════ */}
+
+      {/* Overlay mobile */}
       <AnimatePresence>
-        {settingsMsg && (
+        {sidebarOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0,  scale: 1    }}
-            exit={{    opacity: 0, y: 16, scale: 0.95  }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-sans text-sm font-medium pointer-events-none"
-            style={{
-              background: settingsMsg.type === "ok"
-                ? "linear-gradient(135deg, #16a34a, #15803d)"
-                : "linear-gradient(135deg, #dc2626, #b91c1c)",
-              color: "white",
-              boxShadow: settingsMsg.type === "ok"
-                ? "0 8px 32px rgba(22,163,74,0.35)"
-                : "0 8px 32px rgba(220,38,38,0.35)",
-            }}
-          >
-            <span className="text-base">{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
-            {settingsMsg.text}
-          </motion.div>
+            key="overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
       </AnimatePresence>
-      {/* ── Top Bar ── */}
-      <header
-        className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3"
+
+      <motion.aside
+        initial={false}
+        animate={{ x: sidebarOpen ? 0 : "-100%" }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        className="fixed inset-y-0 left-0 z-40 w-64 flex flex-col lg:hidden"
         style={{
-          background: "rgba(15,35,64,0.97)",
-          borderBottom: "1px solid rgba(74,144,217,0.25)",
-          backdropFilter: "blur(8px)",
+          background: "linear-gradient(180deg, var(--color-dark) 0%, var(--color-dark-mid) 100%)",
+          boxShadow: "4px 0 24px rgba(0,0,0,0.18)",
         }}
       >
-        <div className="flex items-center gap-3">
-          <span className="font-script text-blue-300 text-2xl leading-none">Admin</span>
-          <span className="font-sans text-blue-200/40 text-xs hidden sm:inline">
-            Undangan Bana &amp; Mona
-          </span>
+        {/* Logo area */}
+        <div className="px-6 py-6 border-b" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(var(--rgb-primary),0.2)", border: "1px solid rgba(var(--rgb-primary),0.35)" }}>
+              <FaHeart className="text-blue-300 text-sm" />
+            </div>
+            <div>
+              <p className="font-heading font-bold text-white text-sm leading-tight">Admin Panel</p>
+              <p className="font-sans text-[11px] leading-tight" style={{ color: "rgba(125,184,232,0.6)" }}>Mona &amp; Bana</p>
+            </div>
+          </div>
         </div>
 
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 font-sans text-xs text-blue-200/60 hover:text-blue-300 transition-colors px-3 py-1.5 rounded-full"
-          style={{ border: "1px solid rgba(74,144,217,0.2)" }}
-        >
-          <FaSignOutAlt />
-          Keluar
-        </button>
-      </header>
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-
-        {/* ── Stats cards ── */}
-        <motion.div
-          className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6"
-          variants={containerVariants}
-          initial="initial"
-          animate="animate"
-        >
-          {[
-            { label: "Total Foto",       value: photos.length,                    color: "#1A3A5C",  icon: <FaCamera /> },
-            { label: "Hadir",            value: statsHadir,                       color: "#16a34a",  icon: <FaCheckCircle /> },
-            { label: "Tidak Hadir",      value: statsTidak,                       color: "#dc2626",  icon: <FaTimesCircle /> },
-            { label: "Masih Ragu",       value: statsRagu,                        color: "#d97706",  icon: <FaQuestionCircle /> },
-            { label: "Total Tamu",       value: statsTotalTamu,                   color: "#2C72C0",  icon: <FaUsers /> },
-            { label: "Total Kunjungan",  value: visitorCount ?? "—",              color: "#7c3aed",  icon: <span>👁</span> },
-          ].map((s) => (
-            <motion.div
-              key={s.label}
-              variants={itemVariants}
-              className="bg-white p-4 shadow-sm"
-              style={{ border: "1px solid rgba(0,0,0,0.08)" }}
-              whileHover={{ y: -2, boxShadow: "0 4px 16px rgba(0,0,0,0.1)", transition: { duration: 0.18 } }}
-            >
-              <div className="flex items-center gap-2 mb-1" style={{ color: s.color }}>
-                {s.icon}
-                <span className="font-sans text-xs text-gray-500">{s.label}</span>
-              </div>
-              <p className="font-heading font-bold text-2xl text-gray-800">{s.value}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* ── Tab nav ── */}
-        <div className="flex gap-0 mb-6 border-b border-gray-200 overflow-x-auto">
+        {/* Nav items */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {([
-            { key: "galeri",   label: "Galeri Foto",     icon: <FaImages /> },
-            { key: "rsvp",     label: "RSVP & Ucapan",   icon: <FaUsers /> },
-            { key: "settings", label: "Konten",           icon: <FaCog /> },
-            { key: "tema",     label: "Tema & Template",  icon: <FaPalette /> },
-          ] as const).map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
-              className={`relative flex items-center gap-2 px-5 py-3 font-sans text-sm font-semibold transition-colors -mb-px ${
-                tab === t.key ? "text-blue-700" : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <motion.span
-                animate={{ scale: tab === t.key ? 1.1 : 1 }}
-                transition={{ duration: 0.2 }}
+            { key: "dashboard", label: "Dashboard",      icon: <FaChartBar />,  badge: null },
+            { key: "rsvp",      label: "RSVP & Ucapan",  icon: <FaEnvelope />,  badge: wishes.filter(w => !w.deleted_at).length || null },
+            { key: "galeri",    label: "Galeri Foto",     icon: <FaImages />,    badge: photos.length || null },
+            { key: "settings",  label: "Konten",          icon: <FaCog />,       badge: null },
+            { key: "tema",      label: "Tema & Template", icon: <FaPalette />,   badge: null },
+          ] as const).map((item) => {
+            const isActive = tab === item.key;
+            return (
+              <button
+                key={item.key}
+                onClick={() => { setTab(item.key); setSidebarOpen(false); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-sans text-sm font-medium transition-all duration-200 text-left"
+                style={{
+                  background: isActive ? "rgba(var(--rgb-primary),0.2)" : "transparent",
+                  color: isActive ? "var(--color-primary-light)" : "rgba(255,255,255,0.55)",
+                  border: isActive ? "1px solid rgba(var(--rgb-primary),0.3)" : "1px solid transparent",
+                }}
+                onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.06)"; }}
+                onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
               >
-                {t.icon}
-              </motion.span>
-              <span>{t.label}</span>
-              {/* Sliding underline indicator */}
-              {tab === t.key && (
-                <motion.span
-                  layoutId="tab-indicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"
-                  initial={false}
-                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                />
-              )}
-            </button>
-          ))}
+                <span className={`text-sm flex-shrink-0 ${isActive ? "text-blue-400" : "text-white/40"}`}>{item.icon}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge !== null && (
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                    style={{ background: isActive ? "rgba(var(--rgb-primary),0.35)" : "rgba(255,255,255,0.12)", color: isActive ? "var(--color-primary-light)" : "rgba(255,255,255,0.5)" }}>
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Bottom: user info + logout */}
+        <div className="px-4 py-4 border-t space-y-1" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-sans text-xs font-medium transition-all duration-200"
+            style={{ color: "rgba(255,255,255,0.4)", display: "flex" }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "rgba(var(--rgb-primary-light),0.9)"; (e.currentTarget as HTMLAnchorElement).style.background = "rgba(var(--rgb-primary),0.1)"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.4)"; (e.currentTarget as HTMLAnchorElement).style.background = "transparent"; }}
+          >
+            <FaExternalLinkAlt className="text-xs" />
+            <span>Lihat Site</span>
+          </a>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-sans text-xs font-medium transition-all duration-200"
+            style={{ color: "rgba(255,255,255,0.4)" }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "rgba(239,68,68,0.8)"; (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.08)"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.4)"; (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+          >
+            <FaSignOutAlt className="text-sm" />
+            <span>Keluar</span>
+          </button>
+        </div>
+      </motion.aside>
+
+      {/* Sidebar Desktop — static, selalu tampil di lg+ */}
+      <aside
+        className="hidden lg:flex flex-col w-64 flex-shrink-0 sticky top-0 h-screen"
+        style={{
+          background: "linear-gradient(180deg, var(--color-dark) 0%, var(--color-dark-mid) 100%)",
+          boxShadow: "4px 0 24px rgba(0,0,0,0.12)",
+        }}
+      >
+        {/* Logo area */}
+        <div className="px-6 py-6 border-b" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(var(--rgb-primary),0.2)", border: "1px solid rgba(var(--rgb-primary),0.35)" }}>
+              <FaHeart className="text-blue-300 text-sm" />
+            </div>
+            <div>
+              <p className="font-heading font-bold text-white text-sm leading-tight">Admin Panel</p>
+              <p className="font-sans text-[11px] leading-tight" style={{ color: "rgba(125,184,232,0.6)" }}>Mona &amp; Bana</p>
+            </div>
+          </div>
         </div>
 
-        {/* ══════════════════════════════════
-            Tab: GALERI
-            ══════════════════════════════════ */}
-        <AnimatePresence mode="wait">
+        {/* Nav items */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          {([
+            { key: "dashboard", label: "Dashboard",      icon: <FaChartBar />,  badge: null },
+            { key: "rsvp",      label: "RSVP & Ucapan",  icon: <FaEnvelope />,  badge: wishes.filter(w => !w.deleted_at).length || null },
+            { key: "galeri",    label: "Galeri Foto",     icon: <FaImages />,    badge: photos.length || null },
+            { key: "settings",  label: "Konten",          icon: <FaCog />,       badge: null },
+            { key: "tema",      label: "Tema & Template", icon: <FaPalette />,   badge: null },
+          ] as const).map((item) => {
+            const isActive = tab === item.key;
+            return (
+              <button
+                key={item.key}
+                onClick={() => setTab(item.key)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-sans text-sm font-medium transition-all duration-200 text-left"
+                style={{
+                  background: isActive ? "rgba(var(--rgb-primary),0.2)" : "transparent",
+                  color: isActive ? "var(--color-primary-light)" : "rgba(255,255,255,0.55)",
+                  border: isActive ? "1px solid rgba(var(--rgb-primary),0.3)" : "1px solid transparent",
+                }}
+                onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.06)"; }}
+                onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+              >
+                <span className={`text-sm flex-shrink-0 ${isActive ? "text-blue-400" : "text-white/40"}`}>{item.icon}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge !== null && (
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                    style={{ background: isActive ? "rgba(var(--rgb-primary),0.35)" : "rgba(255,255,255,0.12)", color: isActive ? "var(--color-primary-light)" : "rgba(255,255,255,0.5)" }}>
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Logout */}
+        <div className="px-4 py-4 border-t space-y-1" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-sans text-xs font-medium transition-all duration-200"
+            style={{ color: "rgba(255,255,255,0.4)", display: "flex" }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "rgba(var(--rgb-primary-light),0.9)"; (e.currentTarget as HTMLAnchorElement).style.background = "rgba(var(--rgb-primary),0.1)"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.4)"; (e.currentTarget as HTMLAnchorElement).style.background = "transparent"; }}
+          >
+            <FaExternalLinkAlt className="text-xs" />
+            <span>Lihat Site</span>
+          </a>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-sans text-xs font-medium transition-all duration-200"
+            style={{ color: "rgba(255,255,255,0.4)" }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "rgba(239,68,68,0.8)"; (e.currentTarget as HTMLButtonElement).style.background = "rgba(239,68,68,0.08)"; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.4)"; (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
+          >
+            <FaSignOutAlt className="text-sm" />
+            <span>Keluar</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* ═══════════════════════════════════════
+          MAIN CONTENT AREA
+          ═══════════════════════════════════════ */}
+      <div className="flex-1 flex flex-col min-w-0">
+
+        {/* Topbar */}
+        <header className="sticky top-0 z-20 flex items-center gap-4 px-5 py-3.5"
+          style={{ background: "rgba(240,244,248,0.92)", borderBottom: "1px solid rgba(0,0,0,0.07)", backdropFilter: "blur(8px)" }}>
+          {/* Hamburger — mobile only */}
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="lg:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-200 transition-colors"
+          >
+            <FaBars />
+          </button>
+
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2">
+            <span className="font-sans text-xs text-gray-400">Admin</span>
+            <span className="text-gray-300">/</span>
+            <span className="font-sans text-sm font-semibold text-gray-700">
+              { tab === "dashboard" ? "Dashboard" : tab === "rsvp" ? "RSVP & Ucapan" : tab === "galeri" ? "Galeri Foto" : tab === "settings" ? "Konten" : "Tema & Template" }
+            </span>
+          </div>
+
+          <div className="flex-1" />
+
+          {/* Visitor badge */}
+          {visitorCount !== null && (
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full font-sans text-xs font-medium"
+              style={{ background: "rgba(124,58,237,0.08)", color: "#7c3aed", border: "1px solid rgba(124,58,237,0.15)" }}>
+              <span>👁</span>
+              <span>{visitorCount} kunjungan</span>
+            </div>
+          )}
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 overflow-y-auto p-5 sm:p-6">
+
+          {/* ══════════════════════════════════
+              DASHBOARD TAB
+              ══════════════════════════════════ */}
+          <AnimatePresence mode="wait">
+            {tab === "dashboard" && (
+              <motion.div key="dashboard" variants={tabVariants} initial="initial" animate="animate" exit="exit">
+                <motion.div variants={containerVariants} initial="initial" animate="animate" className="space-y-6">
+
+                  {/* Greeting */}
+                  <motion.div variants={itemVariants}>
+                    <h1 className="font-heading font-bold text-2xl text-gray-800">Selamat datang 👋</h1>
+                    <p className="font-sans text-sm text-gray-500 mt-0.5">Ringkasan undangan Mona &amp; Bana</p>
+                  </motion.div>
+
+                  {/* Stat cards */}
+                  <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[
+                      { label: "Total Kunjungan", value: visitorCount ?? "—", color: "#7c3aed", bg: "rgba(124,58,237,0.06)", icon: "👁", border: "rgba(124,58,237,0.12)" },
+                      { label: "Konfirmasi Hadir",  value: statsHadir,          color: "#16a34a", bg: "rgba(22,163,74,0.06)",   icon: "✅", border: "rgba(22,163,74,0.12)" },
+                      { label: "Tidak Hadir",       value: statsTidak,          color: "#dc2626", bg: "rgba(220,38,38,0.06)",   icon: "❌", border: "rgba(220,38,38,0.12)" },
+                      { label: "Masih Ragu",        value: statsRagu,           color: "#d97706", bg: "rgba(217,119,6,0.06)",   icon: "🤔", border: "rgba(217,119,6,0.12)" },
+                      { label: "Estimasi Tamu",     value: statsTotalTamu,      color: "#2C72C0", bg: "rgba(44,114,192,0.06)",  icon: "👥", border: "rgba(44,114,192,0.12)" },
+                      { label: "Foto Galeri",       value: photos.length,       color: "#0891b2", bg: "rgba(8,145,178,0.06)",   icon: "🖼️", border: "rgba(8,145,178,0.12)" },
+                    ].map((s) => (
+                      <motion.div key={s.label}
+                        whileHover={{ y: -2, transition: { duration: 0.15 } }}
+                        className="bg-white rounded-2xl p-5"
+                        style={{ border: `1px solid ${s.border}`, boxShadow: "0 1px 8px rgba(0,0,0,0.04)" }}>
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl"
+                            style={{ background: s.bg }}>
+                            {s.icon}
+                          </div>
+                        </div>
+                        <p className="font-heading font-bold text-3xl mb-1" style={{ color: s.color }}>{s.value}</p>
+                        <p className="font-sans text-xs text-gray-500">{s.label}</p>
+                      </motion.div>
+                    ))}
+                  </motion.div>
+
+                  {/* RSVP breakdown + recent wishes */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+                    {/* Donut-style attendance breakdown */}
+                    <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6"
+                      style={{ border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 1px 8px rgba(0,0,0,0.04)" }}>
+                      <h3 className="font-heading font-semibold text-base text-gray-800 mb-5">Distribusi Kehadiran</h3>
+                      {(() => {
+                        const total = statsHadir + statsTidak + statsRagu;
+                        if (total === 0) return (
+                          <div className="flex flex-col items-center justify-center py-8 text-gray-300">
+                            <FaUsers className="text-4xl mb-2" />
+                            <p className="font-sans text-sm">Belum ada respons</p>
+                          </div>
+                        );
+                        const bars = [
+                          { label: "Hadir",       value: statsHadir, pct: Math.round(statsHadir / total * 100), color: "#16a34a" },
+                          { label: "Tidak Hadir", value: statsTidak, pct: Math.round(statsTidak / total * 100), color: "#dc2626" },
+                          { label: "Masih Ragu",  value: statsRagu,  pct: Math.round(statsRagu  / total * 100), color: "#d97706" },
+                        ];
+                        return (
+                          <div className="space-y-4">
+                            {bars.map((b) => (
+                              <div key={b.label}>
+                                <div className="flex items-center justify-between mb-1.5">
+                                  <span className="font-sans text-sm text-gray-600">{b.label}</span>
+                                  <span className="font-sans text-sm font-bold" style={{ color: b.color }}>{b.value} <span className="font-normal text-gray-400 text-xs">({b.pct}%)</span></span>
+                                </div>
+                                <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                                  <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${b.pct}%` }}
+                                    transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
+                                    className="h-full rounded-full"
+                                    style={{ background: b.color }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                            <div className="pt-3 mt-3 border-t border-gray-100 flex items-center justify-between">
+                              <span className="font-sans text-xs text-gray-400">Total respons</span>
+                              <span className="font-sans text-sm font-bold text-gray-700">{total} tamu</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </motion.div>
+
+                    {/* Recent RSVP */}
+                    <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6"
+                      style={{ border: "1px solid rgba(0,0,0,0.07)", boxShadow: "0 1px 8px rgba(0,0,0,0.04)" }}>
+                      <div className="flex items-center justify-between mb-5">
+                        <h3 className="font-heading font-semibold text-base text-gray-800">RSVP Terbaru</h3>
+                        <button onClick={() => setTab("rsvp")}
+                          className="font-sans text-xs text-blue-500 hover:text-blue-700 font-semibold transition-colors">
+                          Lihat Semua →
+                        </button>
+                      </div>
+                      {wishes.filter(w => !w.deleted_at).length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-8 text-gray-300">
+                          <FaEnvelope className="text-4xl mb-2" />
+                          <p className="font-sans text-sm">Belum ada RSVP</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {wishes.filter(w => !w.deleted_at).slice(0, 5).map((w) => (
+                            <div key={w.id} className="flex items-start gap-3 p-3 rounded-xl"
+                              style={{ background: "rgba(0,0,0,0.02)", border: "1px solid rgba(0,0,0,0.05)" }}>
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-sans font-bold text-sm text-white"
+                                style={{ background: w.attendance === "hadir" ? "#16a34a" : w.attendance === "tidak_hadir" ? "#dc2626" : "#d97706" }}>
+                                {w.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="font-sans text-sm font-semibold text-gray-800 truncate">{w.name}</p>
+                                  <AttendanceBadge attendance={w.attendance} />
+                                </div>
+                                {w.message && (
+                                  <p className="font-sans text-xs text-gray-400 mt-0.5 truncate italic">"{w.message}"</p>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  </div>
+
+                </motion.div>
+              </motion.div>
+            )}
+
+          {/* ══════════════════════════════════
+              Tab: GALERI
+              ══════════════════════════════════ */}
           {tab === "galeri" && (
             <motion.div key="galeri"
               variants={tabVariants}
@@ -906,7 +1164,7 @@ export default function AdminDashboard() {
                         </button>
                         <button onClick={() => saveCaption(editingCaption)}
                           className="flex items-center gap-1 px-4 py-2 font-sans text-sm text-white font-semibold rounded-full"
-                          style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", border: "1px solid rgba(125,184,232,0.5)" }}>
+                          style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-dark-light))", border: "1px solid rgba(125,184,232,0.5)" }}>
                           <FaSave /> Simpan
                         </button>
                       </div>
@@ -1761,14 +2019,19 @@ export default function AdminDashboard() {
                       <FaEye className="text-blue-500" /> Tampilkan / Sembunyikan Section
                     </h3>
                     <p className="font-sans text-xs text-gray-400 mb-5">
-                      Aktifkan atau nonaktifkan section yang tampil di halaman undangan. Section Mempelai dan Acara selalu tampil.
+                      Aktifkan atau nonaktifkan section yang tampil di halaman undangan.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {([
-                        { key: "show_section_kisah",  label: "Kisah Cinta",   desc: "Timeline perjalanan cinta",   emoji: "💙" },
-                        { key: "show_section_galeri", label: "Galeri Foto",   desc: "Album foto pre-wedding",      emoji: "📷" },
-                        { key: "show_section_gift",   label: "Wedding Gift",  desc: "Rekening & alamat hadiah",    emoji: "🎁" },
-                        { key: "show_section_rsvp",   label: "RSVP & Ucapan", desc: "Konfirmasi kehadiran & doa", emoji: "💌" },
+                        { key: "show_section_ayat",      label: "Ayat Suci",      desc: "Basmalah & QS Ar-Rum: 21",         emoji: "📖" },
+                        { key: "show_section_map",       label: "Peta Lokasi",    desc: "Google Maps embed acara",           emoji: "🗺️" },
+                        { key: "show_section_kisah",     label: "Kisah Cinta",    desc: "Timeline perjalanan cinta",         emoji: "💙" },
+                        { key: "show_section_galeri",    label: "Galeri Foto",    desc: "Album foto pre-wedding",            emoji: "📷" },
+                        { key: "show_section_doa",       label: "Doa Mempelai",   desc: "Doa & harapan pernikahan",          emoji: "🤲" },
+                        { key: "show_section_gift",      label: "Wedding Gift",   desc: "Rekening & alamat hadiah",          emoji: "🎁" },
+                        { key: "show_section_rsvp",      label: "RSVP & Ucapan",  desc: "Konfirmasi kehadiran & doa",        emoji: "💌" },
+                        { key: "show_section_countdown", label: "Hitung Mundur",  desc: "Countdown menuju hari pernikahan",  emoji: "⏳" },
+                        { key: "show_section_adab",      label: "Adab Walimah",   desc: "Tata cara menghadiri walimah",      emoji: "☪" },
                       ] as const).map(({ key, label, desc, emoji }) => {
                         const isOn = settingsForm[key] !== "0";
                         return (
@@ -1783,12 +2046,8 @@ export default function AdminDashboard() {
                             }`}
                           >
                             {/* Toggle pill */}
-                            <div
-                              className={`flex-shrink-0 w-11 h-6 rounded-full relative transition-colors duration-200 ${isOn ? "bg-blue-500" : "bg-gray-300"}`}
-                            >
-                              <span
-                                className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${isOn ? "translate-x-5" : "translate-x-0.5"}`}
-                              />
+                            <div className={`flex-shrink-0 w-11 h-6 rounded-full relative transition-colors duration-200 ${isOn ? "bg-blue-500" : "bg-gray-300"}`}>
+                              <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${isOn ? "translate-x-5" : "translate-x-0.5"}`} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className={`font-sans text-sm font-semibold flex items-center gap-1.5 ${isOn ? "text-gray-800" : "text-gray-400"}`}>
@@ -2140,7 +2399,7 @@ export default function AdminDashboard() {
                   <motion.div variants={itemVariants} className="flex justify-end pb-8">
                     <button onClick={handleSaveSettings} disabled={settingsSaving}
                       className="flex items-center gap-2 px-8 py-3 font-sans text-sm font-semibold rounded-full text-white disabled:opacity-60 transition-all"
-                      style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", boxShadow: "0 4px 20px rgba(74,144,217,0.4)" }}>
+                      style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-dark-light))", boxShadow: "0 4px 20px rgba(var(--rgb-primary),0.4)" }}>
                       {settingsSaving ? <FaSpinner className="animate-spin" /> : <FaSave />}
                       {settingsSaving ? "Menyimpan..." : "Simpan Semua Settings"}
                     </button>
@@ -2431,7 +2690,7 @@ export default function AdminDashboard() {
                   <motion.div variants={itemVariants} className="flex justify-end pb-8">
                     <button onClick={handleSaveSettings} disabled={settingsSaving}
                       className="flex items-center gap-2 px-8 py-3 font-sans text-sm font-semibold rounded-full text-white disabled:opacity-60 transition-all"
-                      style={{ background: "linear-gradient(135deg, #4A90D9, #2C5282)", boxShadow: "0 4px 20px rgba(74,144,217,0.4)" }}>
+                      style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-dark-light))", boxShadow: "0 4px 20px rgba(var(--rgb-primary),0.4)" }}>
                       {settingsSaving ? <FaSpinner className="animate-spin" /> : <FaSave />}
                       {settingsSaving ? "Menyimpan..." : "Simpan Settings Tema"}
                     </button>
@@ -2441,7 +2700,35 @@ export default function AdminDashboard() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        </main>
       </div>
+
+      {/* ── Toast Global ── */}
+      <AnimatePresence>
+        {settingsMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl font-sans text-sm font-semibold pointer-events-none"
+            style={{
+              background: settingsMsg.type === "ok"
+                ? "linear-gradient(135deg, #16a34a, #15803d)"
+                : "linear-gradient(135deg, #dc2626, #b91c1c)",
+              color: "white",
+              boxShadow: settingsMsg.type === "ok"
+                ? "0 8px 32px rgba(22,163,74,0.45)"
+                : "0 8px 32px rgba(220,38,38,0.45)",
+            }}
+          >
+            <span className="text-base">{settingsMsg.type === "ok" ? "✓" : "✕"}</span>
+            {settingsMsg.text}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }
