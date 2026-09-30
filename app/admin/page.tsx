@@ -164,6 +164,37 @@ interface SettingsForm {
 }
 
 // ──────────────────────────────────────────────
+// Whitelist key settings yang boleh dikirim ke DB.
+// Dideklarasikan di module scope agar bisa dipakai
+// di fetchSettings (saat init) dan handleSaveSettings
+// tanpa risiko temporal dead zone.
+// ──────────────────────────────────────────────
+const SETTINGS_WHITELIST = new Set([
+  "bride_nickname","bride_fullname","bride_father","bride_mother",
+  "bride_mother_deceased","bride_photo_url","bride_tribe","bride_child_order",
+  "bride_ig","bride_fb","bride_x","bride_tiktok","show_bride_socmed",
+  "groom_nickname","groom_fullname","groom_father","groom_mother",
+  "groom_mother_deceased","groom_photo_url","groom_tribe","groom_child_order",
+  "groom_ig","groom_fb","groom_x","groom_tiktok","show_groom_socmed",
+  "profile_bg_url",
+  "wedding_day","wedding_date","wedding_date_iso",
+  "akad_time","akad_venue","akad_address","akad_maps_url","akad_embed_url",
+  "resepsi_time","resepsi_venue","resepsi_address","resepsi_maps_url","resepsi_embed_url",
+  "same_venue",
+  "love_story","bank_accounts","bride_photos","groom_photos",
+  "gift_recipient","gift_address","gift_show_bank","gift_show_address","gift_collapse",
+  "appreciation_photo_url","appreciation_message",
+  "event_subtitle","gift_subtitle",
+  "font_family","color_theme",
+  "ornament_style","petal_intensity","section_ornament",
+  "wedding_hashtag",
+  "show_section_kisah","show_section_galeri","show_section_gift","show_section_rsvp",
+  "show_section_ayat","show_section_map","show_section_doa","show_section_countdown","show_section_adab",
+  // visitor_count sengaja tidak dimasukkan — nilainya dikelola oleh
+  // /api/visitor (read-only tracker), bukan di-set via settings PUT.
+]);
+
+// ──────────────────────────────────────────────
 // Badge kehadiran
 // ──────────────────────────────────────────────
 function AttendanceBadge({ attendance }: { attendance: Wish["attendance"] }) {
@@ -179,6 +210,76 @@ function AttendanceBadge({ attendance }: { attendance: Wish["attendance"] }) {
     </span>
   );
 }
+
+// ──────────────────────────────────────────────
+// Default settings — nilai awal form sebelum
+// data dari DB dimuat. Dideklarasikan di module
+// scope agar tidak dibuat ulang setiap render.
+// ──────────────────────────────────────────────
+const EMPTY_SETTINGS: SettingsForm = {
+  bride_nickname: "Mona",    bride_fullname: "Mona Fioni, S.T.",
+  bride_father: "Jhoni Gunawan", bride_mother: "Fivi Sumanti",
+  bride_mother_deceased: "0", bride_photo_url: "",
+  bride_tribe: "Minang",
+  bride_child_order: "Pertama",
+  bride_ig: "", bride_fb: "", bride_x: "", bride_tiktok: "",
+  show_bride_socmed: "1",
+  groom_nickname: "Bana",    groom_fullname: "Ikhwani Syahbana, S.T.",
+  groom_father: "Suriansah Taufik", groom_mother: "Nurkhasanah",
+  groom_mother_deceased: "1", groom_photo_url: "",
+  groom_tribe: "Sasak",
+  groom_child_order: "Pertama",
+  groom_ig: "", groom_fb: "", groom_x: "", groom_tiktok: "",
+  show_groom_socmed: "1",
+  profile_bg_url: "",
+  wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
+  wedding_date_iso: "2026-12-11",
+  akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
+  akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "", akad_embed_url: "",
+  resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "", resepsi_embed_url: "",
+  same_venue: "0",  // default: venue berbeda → 2 card
+  love_story: "[]",
+  // Gift
+  bank_accounts:     JSON.stringify([
+    { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
+    { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
+  ]),
+  bride_photos: "[]",
+  groom_photos: "[]",
+  gift_recipient:    "Bana & Mona",
+  gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
+  gift_show_bank:    "1",
+  gift_show_address: "1",
+  gift_collapse:     "1",  // default: pakai tombol buka
+  // Appreciation
+  appreciation_photo_url: "",
+  appreciation_message:   "Atas kehadiran dan doa restu yang Bapak/Ibu/Saudara/i berikan, kami mengucapkan terima kasih. Semoga Allah SWT senantiasa melimpahkan rahmat dan berkah-Nya kepada kita semua.",
+  // Subtitle section
+  event_subtitle: "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:",
+  gift_subtitle:  "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
+  // Font
+  font_family: "dancing-script",
+  // Tema Warna
+  color_theme: "blue",
+  // Ornamen & Animasi
+  ornament_style:   "classic",
+  petal_intensity:  "medium",
+  section_ornament: "corner",
+  // Hashtag
+  wedding_hashtag: "#BanaMona",
+  // Visibilitas Section
+  show_section_kisah:     "1",
+  show_section_galeri:    "1",
+  show_section_gift:      "1",
+  show_section_rsvp:      "1",
+  show_section_ayat:      "1",
+  show_section_map:       "1",
+  show_section_doa:       "1",
+  show_section_countdown: "1",
+  show_section_adab:      "1",
+  // Tracker — read-only, tidak disimpan via settings PUT
+  visitor_count: "0",
+};
 
 // ──────────────────────────────────────────────
 // Main Dashboard
@@ -206,70 +307,7 @@ export default function AdminDashboard() {
   const [showHiddenWishes, setShowHiddenWishes] = useState(false);
 
   // ── Settings state ──
-  const EMPTY_SETTINGS: SettingsForm = {
-    bride_nickname: "Mona",    bride_fullname: "Mona Fioni, S.T.",
-    bride_father: "Jhoni Gunawan", bride_mother: "Fivi Sumanti",
-    bride_mother_deceased: "0", bride_photo_url: "",
-    bride_tribe: "Minang",
-    bride_child_order: "Pertama",
-    bride_ig: "", bride_fb: "", bride_x: "", bride_tiktok: "",
-    show_bride_socmed: "1",
-    groom_nickname: "Bana",    groom_fullname: "Ikhwani Syahbana, S.T.",
-    groom_father: "Suriansah Taufik", groom_mother: "Nurkhasanah",
-    groom_mother_deceased: "1", groom_photo_url: "",
-    groom_tribe: "Sasak",
-    groom_child_order: "Pertama",
-    groom_ig: "", groom_fb: "", groom_x: "", groom_tiktok: "",
-    show_groom_socmed: "1",
-    profile_bg_url: "",
-    wedding_day: "Jum'at",     wedding_date: "11 Desember 2026",
-    wedding_date_iso: "2026-12-11",
-    akad_time: "08.00 – 10.00 WIB",    resepsi_time: "10.00 – 21.00 WIB",
-    akad_venue: "Masjid Raya Baiturrahmah", akad_address: "", akad_maps_url: "", akad_embed_url: "",
-    resepsi_venue: "Gedung Serbaguna Minang Fantasi", resepsi_address: "", resepsi_maps_url: "", resepsi_embed_url: "",
-    same_venue: "0",  // default: venue berbeda → 2 card
-    love_story: "[]",
-    // Gift
-    bank_accounts:     JSON.stringify([
-      { id: "bca",     bank: "Bank BCA",     number: "1234567890", holder: "Bana Pratama" },
-      { id: "mandiri", bank: "Bank Mandiri", number: "0987654321", holder: "Mona Sari"    },
-    ]),
-    bride_photos: "[]",
-    groom_photos: "[]",
-    gift_recipient:    "Bana & Mona",
-    gift_address:      "Jl. Bypass Kuranji No. 1, Kuranji, Kota Padang, Sumatera Barat 25154",
-    gift_show_bank:    "1",
-    gift_show_address: "1",
-    gift_collapse:     "1",  // default: pakai tombol buka
-    // Appreciation
-    appreciation_photo_url: "",
-    appreciation_message:   "Atas kehadiran dan doa restu yang Bapak/Ibu/Saudara/i berikan, kami mengucapkan terima kasih. Semoga Allah SWT senantiasa melimpahkan rahmat dan berkah-Nya kepada kita semua.",
-    // Subtitle section
-    event_subtitle: "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:",
-    gift_subtitle:  "Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:",
-    // Font
-    font_family: "dancing-script",
-    // Tema Warna
-    color_theme: "blue",
-    // Ornamen & Animasi
-    ornament_style:   "classic",
-    petal_intensity:  "medium",
-    section_ornament: "corner",
-    // Hashtag
-    wedding_hashtag: "#BanaMona",
-    // Visibilitas Section
-    show_section_kisah:     "1",
-    show_section_galeri:    "1",
-    show_section_gift:      "1",
-    show_section_rsvp:      "1",
-    show_section_ayat:      "1",
-    show_section_map:       "1",
-    show_section_doa:       "1",
-    show_section_countdown: "1",
-    show_section_adab:      "1",
-    // Tracker
-    visitor_count: "0",
-  };
+  // EMPTY_SETTINGS didefinisikan di module scope (atas file).
   const [settingsForm, setSettingsForm]   = useState<SettingsForm>(EMPTY_SETTINGS);
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [settingsSaving,  setSettingsSaving]  = useState(false);
@@ -391,8 +429,17 @@ export default function AdminDashboard() {
     if (!confirm("Yakin hapus foto ini? Tindakan tidak bisa dibatalkan.")) return;
     setDeletingId(id);
     try {
-      await fetch(`/api/photos/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/photos/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        // API gagal — jangan hapus dari UI agar data tidak inconsistent
+        const d = await res.json().catch(() => ({}));
+        alert(d.error ?? `Gagal menghapus foto (${res.status}). Silakan coba lagi.`);
+        return;
+      }
+      // Hapus dari state hanya setelah server konfirmasi sukses
       setPhotos((prev) => prev.filter((p) => p.id !== id));
+    } catch {
+      alert("Terjadi kesalahan jaringan. Silakan coba lagi.");
     } finally {
       setDeletingId(null);
     }
@@ -407,15 +454,25 @@ export default function AdminDashboard() {
   };
 
   const saveCaption = async (id: number) => {
-    await fetch(`/api/photos/${id}`, {
-      method:  "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ caption: captionValue }),
-    });
-    setPhotos((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, caption: captionValue } : p))
-    );
-    setEditingCaption(null);
+    try {
+      const res = await fetch(`/api/photos/${id}`, {
+        method:  "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ caption: captionValue }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error ?? `Gagal menyimpan caption (${res.status}). Silakan coba lagi.`);
+        return;
+      }
+      // Update UI hanya setelah server konfirmasi sukses
+      setPhotos((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, caption: captionValue } : p))
+      );
+      setEditingCaption(null);
+    } catch {
+      alert("Terjadi kesalahan jaringan. Silakan coba lagi.");
+    }
   };
 
   // ─────────────────────────────────────────
@@ -461,31 +518,9 @@ export default function AdminDashboard() {
 
   // ─────────────────────────────────────────
   // Save settings
+  // SETTINGS_WHITELIST didefinisikan di module scope
+  // (atas file) — dipakai di sini dan fetchSettings.
   // ─────────────────────────────────────────
-  const SETTINGS_WHITELIST = new Set([
-    "bride_nickname","bride_fullname","bride_father","bride_mother",
-    "bride_mother_deceased","bride_photo_url","bride_tribe","bride_child_order",
-    "bride_ig","bride_fb","bride_x","bride_tiktok","show_bride_socmed",
-    "groom_nickname","groom_fullname","groom_father","groom_mother",
-    "groom_mother_deceased","groom_photo_url","groom_tribe","groom_child_order",
-    "groom_ig","groom_fb","groom_x","groom_tiktok","show_groom_socmed",
-    "profile_bg_url",
-    "wedding_day","wedding_date","wedding_date_iso",
-    "akad_time","akad_venue","akad_address","akad_maps_url","akad_embed_url",
-    "resepsi_time","resepsi_venue","resepsi_address","resepsi_maps_url","resepsi_embed_url",
-    "same_venue",
-    "love_story","bank_accounts","bride_photos","groom_photos",
-    "gift_recipient","gift_address","gift_show_bank","gift_show_address","gift_collapse",
-    "appreciation_photo_url","appreciation_message",
-    "event_subtitle","gift_subtitle",
-    "font_family","color_theme",
-    "ornament_style","petal_intensity","section_ornament",
-    "wedding_hashtag",
-    "show_section_kisah","show_section_galeri","show_section_gift","show_section_rsvp",
-    "show_section_ayat","show_section_map","show_section_doa","show_section_countdown","show_section_adab",
-    "visitor_count",
-  ]);
-
   const handleSaveSettings = async () => {
     setSettingsSaving(true);
     setSettingsMsg(null);
@@ -561,8 +596,10 @@ export default function AdminDashboard() {
       const res = await fetch("/api/settings/upload-photos", { method: "POST", body: form });
       const d = await res.json();
       if (res.ok) {
-        if (target === "bride") setBridePhotos(d.urls);
-        else setGroomPhotos(d.urls);
+        // Append URL baru ke array yang sudah ada — jangan replace.
+        // Jika user upload dua kali secara berurutan, semua foto terkumpul.
+        if (target === "bride") setBridePhotos((prev) => [...prev, ...d.urls]);
+        else setGroomPhotos((prev) => [...prev, ...d.urls]);
         setSettingsMsg({ type: "ok", text: `✓ ${files.length} foto berhasil diupload!` });
         setTimeout(() => setSettingsMsg(null), 3000);
       } else {
@@ -682,7 +719,7 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{ background: "rgba(var(--rgb-primary),0.2)", border: "1px solid rgba(var(--rgb-primary),0.35)" }}>
-              <FaHeart className="text-blue-300 text-sm" />
+              <FaHeart className="text-sm" style={{ color: "var(--color-primary-light)" }} />
             </div>
             <div>
               <p className="font-heading font-bold text-white text-sm leading-tight">Admin Panel</p>
@@ -767,7 +804,7 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{ background: "rgba(var(--rgb-primary),0.2)", border: "1px solid rgba(var(--rgb-primary),0.35)" }}>
-              <FaHeart className="text-blue-300 text-sm" />
+              <FaHeart className="text-sm" style={{ color: "var(--color-primary-light)" }} />
             </div>
             <div>
               <p className="font-heading font-bold text-white text-sm leading-tight">Admin Panel</p>
@@ -1395,7 +1432,12 @@ export default function AdminDashboard() {
                       <div>
                         <p className="font-sans text-xs text-gray-500 mb-2">Foto Mempelai Wanita</p>
                         <input ref={bridePhotoRef} type="file" accept="image/*" className="hidden"
-                          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadCouplePhoto("bride", f); }} />
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleUploadCouplePhoto("bride", f);
+                            // Reset value agar file yang sama bisa dipilih ulang
+                            e.target.value = "";
+                          }} />
                         <button onClick={() => bridePhotoRef.current?.click()} disabled={uploadingPhoto === "bride"}
                           className="flex items-center gap-2 px-3 py-1.5 font-sans text-xs font-semibold rounded-full disabled:opacity-60"
                           style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}>
@@ -1534,7 +1576,12 @@ export default function AdminDashboard() {
                       <div>
                         <p className="font-sans text-xs text-gray-500 mb-2">Foto Mempelai Pria</p>
                         <input ref={groomPhotoRef} type="file" accept="image/*" className="hidden"
-                          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadCouplePhoto("groom", f); }} />
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleUploadCouplePhoto("groom", f);
+                            // Reset value agar file yang sama bisa dipilih ulang
+                            e.target.value = "";
+                          }} />
                         <button onClick={() => groomPhotoRef.current?.click()} disabled={uploadingPhoto === "groom"}
                           className="flex items-center gap-2 px-3 py-1.5 font-sans text-xs font-semibold rounded-full disabled:opacity-60"
                           style={{ background: "rgba(74,144,217,0.1)", color: "#1A3A5C", border: "1px solid rgba(74,144,217,0.3)" }}>

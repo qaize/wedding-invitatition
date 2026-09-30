@@ -38,16 +38,22 @@ export default function AdminLoginPage() {
   return (
     <div
       className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden"
-      style={{ background: "linear-gradient(160deg, #0F2340 0%, #1A3A5C 55%, #2C5282 100%)" }}
+      style={{ background: "var(--gradient-dark)" }}
     >
-      {/* Ornamen blur */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
+      {/* Ornamen blur — warna mengikuti tema */}
+      <div
+        className="absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl pointer-events-none"
+        style={{ background: "rgba(var(--rgb-primary), 0.10)" }}
+      />
+      <div
+        className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full blur-3xl pointer-events-none"
+        style={{ background: "rgba(var(--rgb-primary), 0.10)" }}
+      />
       {/* Dot pattern */}
       <div
         className="absolute inset-0 opacity-5 pointer-events-none"
         style={{
-          backgroundImage: "radial-gradient(circle, #7DB8E8 1px, transparent 1px)",
+          backgroundImage: "radial-gradient(circle, var(--color-primary-light) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
         }}
       />
@@ -63,28 +69,31 @@ export default function AdminLoginPage() {
           className="p-8 rounded-3xl"
           style={{
             background: "rgba(255,255,255,0.97)",
-            border: "1px solid rgba(74,144,217,0.2)",
-            boxShadow: "0 8px 48px rgba(15,35,64,0.4)",
+            border: "1px solid rgba(var(--rgb-primary), 0.20)",
+            boxShadow: "0 8px 48px rgba(var(--rgb-dark), 0.4)",
           }}
         >
           {/* Header */}
           <div className="text-center mb-8">
             <div
               className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
-              style={{ background: "linear-gradient(135deg, #4A90D9, #2C72C0)", boxShadow: "0 4px 16px rgba(74,144,217,0.4)" }}
+              style={{
+                background: "var(--gradient-primary)",
+                boxShadow: "0 4px 16px var(--color-glow)",
+              }}
             >
               <FaLock className="text-white text-xl" />
             </div>
-            <p className="font-script text-2xl mb-1" style={{ color: "#1A3A5C" }}>
+            <p className="font-script text-2xl mb-1" style={{ color: "var(--color-dark-mid)" }}>
               Admin Panel
             </p>
             <p className="font-sans text-gray-400 text-xs tracking-[0.3em] uppercase">
               Wedding Dashboard
             </p>
             <div className="flex items-center justify-center gap-2 mt-3">
-              <div className="h-px w-10 bg-blue-300/50" />
-              <span className="text-blue-400/60 text-xs">✦</span>
-              <div className="h-px w-10 bg-blue-300/50" />
+              <div className="h-px w-10" style={{ background: "rgba(var(--rgb-primary), 0.30)" }} />
+              <span className="text-xs" style={{ color: "rgba(var(--rgb-primary), 0.60)" }}>✦</span>
+              <div className="h-px w-10" style={{ background: "rgba(var(--rgb-primary), 0.30)" }} />
             </div>
           </div>
 
@@ -92,7 +101,10 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Username */}
             <div className="relative">
-              <FaUser className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400/60 text-sm" />
+              <FaUser
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"
+                style={{ color: "rgba(var(--rgb-primary), 0.60)" }}
+              />
               <input
                 type="text"
                 value={username}
@@ -101,13 +113,13 @@ export default function AdminLoginPage() {
                 required
                 autoComplete="username"
                 className="w-full pl-10 pr-4 py-3 font-sans text-sm text-gray-700 bg-white focus:outline-none rounded-xl transition-all duration-200"
-                style={{ border: "1.5px solid rgba(74,144,217,0.2)" }}
+                style={{ border: "1.5px solid rgba(var(--rgb-primary), 0.20)" }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#4A90D9";
-                  e.target.style.boxShadow = "0 0 0 3px rgba(74,144,217,0.12)";
+                  e.target.style.borderColor = "var(--color-primary)";
+                  e.target.style.boxShadow = "0 0 0 3px var(--color-glow-soft)";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "rgba(74,144,217,0.2)";
+                  e.target.style.borderColor = "rgba(var(--rgb-primary), 0.20)";
                   e.target.style.boxShadow = "none";
                 }}
               />
@@ -115,7 +127,10 @@ export default function AdminLoginPage() {
 
             {/* Password */}
             <div className="relative">
-              <FaLock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-400/60 text-sm" />
+              <FaLock
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"
+                style={{ color: "rgba(var(--rgb-primary), 0.60)" }}
+              />
               <input
                 type="password"
                 value={password}
@@ -124,13 +139,13 @@ export default function AdminLoginPage() {
                 required
                 autoComplete="current-password"
                 className="w-full pl-10 pr-4 py-3 font-sans text-sm text-gray-700 bg-white focus:outline-none rounded-xl transition-all duration-200"
-                style={{ border: "1.5px solid rgba(74,144,217,0.2)" }}
+                style={{ border: "1.5px solid rgba(var(--rgb-primary), 0.20)" }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#4A90D9";
-                  e.target.style.boxShadow = "0 0 0 3px rgba(74,144,217,0.12)";
+                  e.target.style.borderColor = "var(--color-primary)";
+                  e.target.style.boxShadow = "0 0 0 3px var(--color-glow-soft)";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "rgba(74,144,217,0.2)";
+                  e.target.style.borderColor = "rgba(var(--rgb-primary), 0.20)";
                   e.target.style.boxShadow = "none";
                 }}
               />
@@ -152,8 +167,8 @@ export default function AdminLoginPage() {
               disabled={loading}
               className="w-full flex items-center justify-center gap-2 py-3 font-sans text-sm font-semibold tracking-wide text-white rounded-full transition-all duration-200 disabled:opacity-60 mt-2 active:scale-95"
               style={{
-                background: "linear-gradient(135deg, #4A90D9 0%, #2C72C0 100%)",
-                boxShadow: "0 4px 20px rgba(74,144,217,0.4)",
+                background: "var(--gradient-primary)",
+                boxShadow: "0 4px 20px var(--color-glow)",
               }}
             >
               {loading ? <FaSpinner className="animate-spin" /> : <FaLock className="text-xs" />}
