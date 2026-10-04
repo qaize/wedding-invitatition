@@ -113,7 +113,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   "wedding_hashtag",
   "show_section_kisah", "show_section_galeri", "show_section_gift", "show_section_rsvp",
   "show_section_ayat", "show_section_map", "show_section_doa", "show_section_countdown", "show_section_adab",
-  "visitor_count",
+  // visitor_count dikelola oleh /api/visitor — tidak boleh di-set via PUT /api/settings
 ]);
 
 /** Max length per settings value */
@@ -137,7 +137,6 @@ const SETTINGS_VALUE_MAX: Record<string, number> = {
   event_subtitle: 400,   gift_subtitle: 400,
   font_family: 80,       color_theme: 20,       ornament_style: 20,
   petal_intensity: 20,   section_ornament: 20,  wedding_hashtag: 80,
-  visitor_count: 20,
 };
 
 const BOOLEAN_KEYS = new Set([

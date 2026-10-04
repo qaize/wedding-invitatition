@@ -128,14 +128,23 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
       .catch(() => {});
   }, []);
 
+  // ── Pagination state ──
+  const WISHES_PER_PAGE = 5;
+  const [wishPage, setWishPage]           = useState(1);
+  const [wishTotal, setWishTotal]         = useState(0);
+  const [wishTotalPages, setWishTotalPages] = useState(1);
+  const [showQuickChat, setShowQuickChat] = useState(false);
+
   // Ambil ucapan dari API
-  const fetchWishes = useCallback(async () => {
+  const fetchWishes = useCallback(async (page = 1) => {
     try {
       setFetching(true);
-      const res = await fetch("/api/wishes");
+      const res = await fetch(`/api/wishes?page=${page}&limit=${WISHES_PER_PAGE}`);
       if (!res.ok) throw new Error("Gagal mengambil data.");
       const data = await res.json();
       setWishes(data.wishes ?? []);
+      setWishTotal(data.total ?? 0);
+      setWishTotalPages(data.totalPages ?? 1);
     } catch {
       // non-fatal
     } finally {
@@ -143,7 +152,7 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
     }
   }, []);
 
-  useEffect(() => { fetchWishes(); }, [fetchWishes]);
+  useEffect(() => { fetchWishes(wishPage); }, [fetchWishes, wishPage]);
 
   // Submit form
   const handleSubmit = async (e: React.FormEvent) => {
@@ -169,11 +178,12 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
         const data = await res.json();
         throw new Error(data.error ?? "Gagal mengirim ucapan.");
       }
-      const data = await res.json();
-      setWishes((prev) => [data.wish, ...prev]);
       setForm(EMPTY_FORM);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 4000);
+      // Kembali ke halaman 1 agar ucapan baru langsung kelihatan
+      setWishPage(1);
+      fetchWishes(1);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Gagal mengirim. Coba lagi.");
     } finally {
@@ -353,34 +363,62 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
                 Ucapan & Doa <span style={{ color: "var(--color-primary)" }}>*</span>
               </label>
 
-              {/* Quick chat — pilihan ucapan cepat */}
-              <div className="flex flex-wrap gap-2 mb-2">
-                {[
-                  // Islami
-                  { label: "🤲 Barakallah",      text: "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fi khair. Semoga Allah memberkahi kalian berdua dan menyatukan kalian dalam kebaikan. 🤲" },
-                  { label: "☪️ Doa Islami",        text: "Semoga pernikahan ini menjadi ibadah yang berkah, sakinah mawaddah warahmah. Selamat menempuh hidup baru, semoga Allah meridhoi setiap langkah kalian. ☪️" },
-                  { label: "🌙 Masha Allah",       text: "Masha Allah tabarakallah! Semoga rumah tangga kalian dipenuhi kebahagiaan, keberkahan, dan selalu dalam lindungan Allah SWT. 🌙" },
-                  // Umum / non-islami
-                  { label: "💙 Selamat",           text: "Selamat menempuh hidup baru! Semoga kalian selalu bahagia, saling mencintai, dan tumbuh bersama selamanya. 💙" },
-                  { label: "🌸 Doa & Restu",       text: "Dengan sepenuh hati kami mendoakan semoga pernikahan ini membawa kebahagiaan yang abadi dan cinta yang selalu tumbuh seiring waktu. 🌸" },
-                  { label: "✨ Singkat & Hangat",  text: "Selamat berbahagia! Semoga cinta kalian abadi dan rumah tangga kalian selalu dipenuhi tawa dan kebahagiaan. ✨" },
-                ].map(({ label, text }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, message: text }))}
-                    className="px-3 py-1.5 font-sans text-xs rounded-full transition-all duration-150 active:scale-95 hover:shadow-sm"
-                    style={{
-                      background: form.message === text
-                        ? "rgba(var(--rgb-primary),0.15)"
-                        : "rgba(var(--rgb-primary),0.06)",
-                      border: `1px solid ${form.message === text ? "rgba(var(--rgb-primary),0.5)" : "rgba(var(--rgb-primary),0.2)"}`,
-                      color: "var(--color-dark-mid)",
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
+              {/* Quick chat — pilihan ucapan cepat (collapseable) */}
+              <div className="mb-2">
+                <button
+                  type="button"
+                  onClick={() => setShowQuickChat((v) => !v)}
+                  className="flex items-center gap-1.5 font-sans text-xs font-semibold mb-2 transition-all active:scale-95"
+                  style={{ color: "var(--color-primary)" }}
+                >
+                  <span
+                    className="inline-block transition-transform duration-200"
+                    style={{ transform: showQuickChat ? "rotate(90deg)" : "rotate(0deg)" }}
+                  >▶</span>
+                  {showQuickChat ? "Sembunyikan template ucapan" : "Pilih template ucapan cepat"}
+                </button>
+                <AnimatePresence initial={false}>
+                  {showQuickChat && (
+                    <motion.div
+                      key="quick-chat"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: "easeInOut" }}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <div className="flex flex-wrap gap-2 pt-1 pb-1">
+                        {[
+                          { label: "🤲 Barakallah",      text: "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fi khair. Semoga Allah memberkahi kalian berdua dan menyatukan kalian dalam kebaikan. 🤲" },
+                          { label: "☪️ Doa Islami",        text: "Semoga pernikahan ini menjadi ibadah yang berkah, sakinah mawaddah warahmah. Selamat menempuh hidup baru, semoga Allah meridhoi setiap langkah kalian. ☪️" },
+                          { label: "🌙 Masha Allah",       text: "Masha Allah tabarakallah! Semoga rumah tangga kalian dipenuhi kebahagiaan, keberkahan, dan selalu dalam lindungan Allah SWT. 🌙" },
+                          { label: "💙 Selamat",           text: "Selamat menempuh hidup baru! Semoga kalian selalu bahagia, saling mencintai, dan tumbuh bersama selamanya. 💙" },
+                          { label: "🌸 Doa & Restu",       text: "Dengan sepenuh hati kami mendoakan semoga pernikahan ini membawa kebahagiaan yang abadi dan cinta yang selalu tumbuh seiring waktu. 🌸" },
+                          { label: "✨ Singkat & Hangat",  text: "Selamat berbahagia! Semoga cinta kalian abadi dan rumah tangga kalian selalu dipenuhi tawa dan kebahagiaan. ✨" },
+                        ].map(({ label, text }) => (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => {
+                              setForm((f) => ({ ...f, message: text }));
+                              setShowQuickChat(false);
+                            }}
+                            className="px-3 py-1.5 font-sans text-xs rounded-full transition-all duration-150 active:scale-95 hover:shadow-sm"
+                            style={{
+                              background: form.message === text
+                                ? "rgba(var(--rgb-primary),0.15)"
+                                : "rgba(var(--rgb-primary),0.06)",
+                              border: `1px solid ${form.message === text ? "rgba(var(--rgb-primary),0.5)" : "rgba(var(--rgb-primary),0.2)"}`,
+                              color: "var(--color-dark-mid)",
+                            }}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               <textarea
@@ -464,20 +502,83 @@ export default function RSVPSection({ variant = "light" }: { variant?: SectionVa
               Belum ada ucapan. Jadilah yang pertama! 🌸
             </p>
           ) : (
-            <div
-              className="overflow-y-auto pr-2"
-              style={{ maxHeight: "480px", scrollbarWidth: "thin", scrollbarColor: "rgba(var(--rgb-primary),0.4) transparent" }}
-            >
+            <>
               <div className="space-y-0">
                 {wishes.map((wish) => <WishCard key={wish.id} wish={wish} variant={variant} />)}
               </div>
-            </div>
-          )}
 
-          {wishes.length > 0 && (
-            <p className="font-sans text-xs text-center mt-4" style={{ color: c.subtitle }}>
-              {wishes.length} ucapan telah diterima
-            </p>
+              {/* ── Pagination ── */}
+              {wishTotalPages > 1 && (
+                <div className="mt-5 flex flex-col items-center gap-3">
+                  <p className="font-sans text-xs" style={{ color: c.subtitle }}>
+                    Halaman <strong>{wishPage}</strong> dari <strong>{wishTotalPages}</strong>
+                    {" · "}{wishTotal} ucapan
+                  </p>
+                  <div className="flex items-center gap-1.5">
+                    {/* Prev */}
+                    <button
+                      onClick={() => setWishPage((p) => Math.max(1, p - 1))}
+                      disabled={wishPage === 1 || fetching}
+                      className="w-9 h-9 flex items-center justify-center rounded-full font-sans text-xs font-semibold transition-all disabled:opacity-30 active:scale-90"
+                      style={{ background: "rgba(var(--rgb-primary),0.1)", color: "var(--color-dark-mid)", border: "1px solid rgba(var(--rgb-primary),0.2)" }}
+                      aria-label="Halaman sebelumnya"
+                    >
+                      ‹
+                    </button>
+
+                    {/* Page numbers */}
+                    {Array.from({ length: wishTotalPages }, (_, i) => i + 1)
+                      .filter((p) => p === 1 || p === wishTotalPages || Math.abs(p - wishPage) <= 1)
+                      .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+                        if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push("...");
+                        acc.push(p);
+                        return acc;
+                      }, [])
+                      .map((p, idx) =>
+                        p === "..." ? (
+                          <span key={`e-${idx}`} className="w-9 h-9 flex items-center justify-center font-sans text-xs" style={{ color: c.subtitle }}>…</span>
+                        ) : (
+                          <button
+                            key={p}
+                            onClick={() => setWishPage(p as number)}
+                            disabled={fetching}
+                            className="w-9 h-9 flex items-center justify-center rounded-full font-sans text-xs font-semibold transition-all active:scale-90 disabled:opacity-60"
+                            style={{
+                              background: wishPage === p
+                                ? "linear-gradient(135deg, var(--color-primary), var(--color-dark-light))"
+                                : "rgba(var(--rgb-primary),0.08)",
+                              color:  wishPage === p ? "#fff" : "var(--color-dark-mid)",
+                              border: wishPage === p
+                                ? "none"
+                                : "1px solid rgba(var(--rgb-primary),0.2)",
+                            }}
+                          >
+                            {p}
+                          </button>
+                        )
+                      )
+                    }
+
+                    {/* Next */}
+                    <button
+                      onClick={() => setWishPage((p) => Math.min(wishTotalPages, p + 1))}
+                      disabled={wishPage === wishTotalPages || fetching}
+                      className="w-9 h-9 flex items-center justify-center rounded-full font-sans text-xs font-semibold transition-all disabled:opacity-30 active:scale-90"
+                      style={{ background: "rgba(var(--rgb-primary),0.1)", color: "var(--color-dark-mid)", border: "1px solid rgba(var(--rgb-primary),0.2)" }}
+                      aria-label="Halaman berikutnya"
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {wishTotalPages <= 1 && (
+                <p className="font-sans text-xs text-center mt-4" style={{ color: c.subtitle }}>
+                  {wishTotal} ucapan telah diterima
+                </p>
+              )}
+            </>
           )}
         </ScrollReveal>
       </div>

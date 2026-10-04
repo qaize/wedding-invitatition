@@ -14,7 +14,7 @@ import { getThemeByKey, buildThemeCSSVars } from "@/lib/theme-options";
 // ──────────────────────────────────────────────
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL ?? "https://localhost:3000",
+    process.env.NEXT_PUBLIC_BASE_URL ?? "https://undangan.monabanawedding.com",
   ),
   title: "Undangan Pernikahan Mona & Bana | 11 Desember 2026",
   description:
@@ -40,20 +40,11 @@ export const metadata: Metadata = {
     title: "Undangan Pernikahan Mona & Bana",
     description: "Jum'at, 11 Desember 2026 — Pangkalan Kerinci, Riau",
     siteName: "Undangan Pernikahan Mona & Bana",
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Undangan Pernikahan Mona & Bana",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Undangan Pernikahan Mona & Bana",
     description: "Jum'at, 11 Desember 2026 — Pangkalan Kerinci, Riau",
-    images: ["/images/og-image.jpg"],
   },
   robots: {
     index: false,

@@ -49,6 +49,7 @@ import {
   FaInstagram, FaFacebook, FaTiktok, FaPalette, FaMagic,
   FaArrowLeft, FaArrowRight,
   FaChartBar, FaBars, FaHeart, FaEnvelope, FaPercentage, FaExternalLinkAlt,
+  FaWhatsapp, FaFileExcel, FaDownload, FaTable, FaMobileAlt,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FONT_OPTIONS } from "@/lib/font-options";
@@ -81,7 +82,7 @@ interface Wish {
   deleted_at: string | null;
 }
 
-type Tab = "dashboard" | "galeri" | "rsvp" | "settings" | "tema";
+type Tab = "dashboard" | "galeri" | "rsvp" | "settings" | "tema" | "blast";
 
 // ──────────────────────────────────────────────
 // Settings types
@@ -169,6 +170,9 @@ interface SettingsForm {
 // di fetchSettings (saat init) dan handleSaveSettings
 // tanpa risiko temporal dead zone.
 // ──────────────────────────────────────────────
+const BLAST_PAGE_SIZE = 30; // baris per halaman di tabel tamu blast WA
+const RSVP_PAGE_SIZE  = 10; // baris per halaman di tabel RSVP admin
+
 const SETTINGS_WHITELIST = new Set([
   "bride_nickname","bride_fullname","bride_father","bride_mother",
   "bride_mother_deceased","bride_photo_url","bride_tribe","bride_child_order",
@@ -305,6 +309,10 @@ export default function AdminDashboard() {
   const [deletingWishId, setDeletingWishId] = useState<number | null>(null);
   const [restoringWishId, setRestoringWishId] = useState<number | null>(null);
   const [showHiddenWishes, setShowHiddenWishes] = useState(false);
+  const [rsvpPage, setRsvpPage]           = useState(1);
+  const [rsvpTotal, setRsvpTotal]         = useState(0);
+  const [rsvpTotalPages, setRsvpTotalPages] = useState(1);
+  const [rsvpStats, setRsvpStats]         = useState({ hadir: 0, tidak_hadir: 0, masih_ragu: 0, total_tamu: 0, total_hidden: 0 });
 
   // ── Settings state ──
   // EMPTY_SETTINGS didefinisikan di module scope (atas file).
@@ -328,6 +336,20 @@ export default function AdminDashboard() {
   const [groomPhotos, setGroomPhotos] = useState<string[]>([]);
   const [uploadingPhotos, setUploadingPhotos] = useState<"bride"|"groom"|null>(null);
 
+  // ── Blast WA state ──
+  // GuestEntry dideklarasikan di luar hook agar TypeScript bisa mengenal tipenya
+  const [guestList, setGuestList]         = useState<{no:number;nama:string;nomor:string;status:"pending"|"sent"|"error"}[]>([]);
+  const [blastTemplate, setBlastTemplate] = useState(
+    "Assalamu'alaikum, {nama}.\n\nKami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami.\n\nSilakan buka undangan Anda di:\n{url}\n\nAtas kehadiran Anda, kami ucapkan terima kasih 🙏"
+  );
+  const [blastUrl, setBlastUrl]           = useState("");
+  const [blastSending, setBlastSending]   = useState(false);
+  const [blastProgress, setBlastProgress] = useState(0);
+  const [blastDelay, setBlastDelay]       = useState(3);
+  const [blastMsg, setBlastMsg]           = useState<{type:"ok"|"err"; text:string}|null>(null);
+  const blastFileRef = useRef<HTMLInputElement>(null);
+  const [blastPage, setBlastPage] = useState(1);
+
   // ─────────────────────────────────────────
   // Fetch data
   // ─────────────────────────────────────────
@@ -342,12 +364,20 @@ export default function AdminDashboard() {
     }
   }, []);
 
-  const fetchWishes = useCallback(async () => {
+  const fetchWishes = useCallback(async (page = 1, showHidden = false) => {
     setWishesLoading(true);
     try {
-      const r = await fetch("/api/wishes/all");
+      const params = new URLSearchParams({
+        page:        String(page),
+        limit:       String(RSVP_PAGE_SIZE),
+        show_hidden: showHidden ? "1" : "0",
+      });
+      const r = await fetch(`/api/wishes/all?${params}`);
       const d = await r.json();
       setWishes(d.wishes ?? []);
+      setRsvpTotal(d.total ?? 0);
+      setRsvpTotalPages(d.totalPages ?? 1);
+      if (d.stats) setRsvpStats(d.stats);
     } finally {
       setWishesLoading(false);
     }
@@ -377,7 +407,8 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => { fetchPhotos(); }, [fetchPhotos]);
-  useEffect(() => { fetchWishes(); }, [fetchWishes]);
+  // Fetch saat mount, ganti halaman, atau toggle showHidden
+  useEffect(() => { fetchWishes(rsvpPage, showHiddenWishes); }, [fetchWishes, rsvpPage, showHiddenWishes]);
   useEffect(() => { fetchSettings(); }, [fetchSettings]);
 
   // Live-apply tema warna ke CSS vars saat user pilih tema di admin
@@ -391,6 +422,119 @@ export default function AdminDashboard() {
       document.documentElement.style.setProperty(decl.slice(0, idx).trim(), decl.slice(idx + 1).trim());
     });
   }, [settingsForm.color_theme]);
+
+  // ─────────────────────────────────────────
+  // Blast WA — parse Excel & kirim undangan
+  // ─────────────────────────────────────────
+  const handleBlastExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const XLSX = await import("xlsx");
+      const buf  = await file.arrayBuffer();
+      const wb   = XLSX.read(buf, { type: "array" });
+      const ws   = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: "" });
+      if (rows.length === 0) {
+        setBlastMsg({ type: "err", text: "File Excel kosong atau tidak memiliki data." });
+        return;
+      }
+      const headerKeys = Object.keys(rows[0]);
+      const namaKey  = headerKeys.find(k => /nama/i.test(k)) ?? headerKeys[0];
+      const nomorKey = headerKeys.find(k => /nomor|no\.?\s*wa|whatsapp|hp|telepon|phone/i.test(k)) ?? headerKeys[1];
+      const parsed = rows
+        .map((row, i) => ({
+          no: i + 1,
+          nama:  String(row[namaKey]  ?? "").trim(),
+          nomor: String(row[nomorKey] ?? "").trim().replace(/\D/g, ""),
+          status: "pending" as const,
+        }))
+        .filter(g => g.nama && g.nomor);
+      if (parsed.length === 0) {
+        setBlastMsg({ type: "err", text: `Kolom terdeteksi: "${namaKey}" dan "${nomorKey}". Pastikan header kolom ada "Nama" dan "Nomor WA".` });
+        return;
+      }
+      setGuestList(parsed);
+      setBlastPage(1);
+      setBlastMsg({ type: "ok", text: `Berhasil memuat ${parsed.length} tamu dari "${file.name}".` });
+    } catch (err) {
+      setBlastMsg({ type: "err", text: "Gagal membaca file Excel. Pastikan format .xlsx / .xls." });
+      console.error(err);
+    }
+  };
+
+  const handleBlastSend = async () => {
+    const pending = guestList.filter(g => g.status !== "sent");
+    if (pending.length === 0) {
+      setBlastMsg({ type: "err", text: "Semua tamu sudah terkirim." });
+      return;
+    }
+    const invitationUrl = blastUrl.trim();
+    if (!invitationUrl) {
+      setBlastMsg({ type: "err", text: "Isi Base URL Undangan terlebih dahulu." });
+      return;
+    }
+    setBlastSending(true);
+    setBlastProgress(0);
+    setBlastMsg(null);
+    for (let i = 0; i < pending.length; i++) {
+      const guest = pending[i];
+      const guestUrl = `${invitationUrl}?to=${encodeURIComponent(guest.nama)}`;
+      const msg = blastTemplate
+        .replace(/\{nama\}/gi, guest.nama)
+        .replace(/\{url\}/gi, guestUrl);
+      const raw = guest.nomor;
+      const nomor = raw.startsWith("0") ? "62" + raw.slice(1) : raw.startsWith("62") ? raw : "62" + raw;
+      window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(msg)}`, "_blank");
+      setGuestList(prev => prev.map(g => g.no === guest.no ? { ...g, status: "sent" as const } : g));
+      setBlastProgress(Math.round(((i + 1) / pending.length) * 100));
+      if (i < pending.length - 1) {
+        await new Promise(res => setTimeout(res, blastDelay * 1000));
+      }
+    }
+    setBlastSending(false);
+    setBlastMsg({ type: "ok", text: `Selesai! ${pending.length} undangan telah dibuka di WhatsApp.` });
+  };
+
+  const handleExportExcel = async () => {
+    if (guestList.length === 0) {
+      setBlastMsg({ type: "err", text: "Tidak ada data tamu untuk di-export." });
+      return;
+    }
+    try {
+      const XLSX = await import("xlsx");
+      const data = guestList.map(g => ({
+        "No":       g.no,
+        "Nama":     g.nama,
+        "Nomor WA": g.nomor,
+        "Status":   g.status === "sent" ? "Terkirim" : g.status === "error" ? "Error" : "Pending",
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      ws["!cols"] = [{ wch: 5 }, { wch: 30 }, { wch: 18 }, { wch: 12 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Tamu Undangan");
+      XLSX.writeFile(wb, "daftar-tamu-undangan.xlsx");
+      setBlastMsg({ type: "ok", text: "File Excel berhasil di-download." });
+    } catch (err) {
+      setBlastMsg({ type: "err", text: "Gagal export Excel." });
+      console.error(err);
+    }
+  };
+
+  const handleDownloadTemplate = async () => {
+    const XLSX = await import("xlsx");
+    const data = [
+      { "No": 1, "Nama": "Budi Santoso",  "Nomor WA": "08123456789" },
+      { "No": 2, "Nama": "Siti Rahayu",   "Nomor WA": "08987654321" },
+      { "No": 3, "Nama": "Ahmad Fauzi",   "Nomor WA": "08567891234" },
+    ];
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws["!cols"] = [{ wch: 5 }, { wch: 30 }, { wch: 18 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Tamu Undangan");
+    XLSX.writeFile(wb, "template-tamu-undangan.xlsx");
+  };
 
   // ─────────────────────────────────────────
   // Upload foto
@@ -484,9 +628,8 @@ export default function AdminDashboard() {
     try {
       const res = await fetch(`/api/wishes/${id}`, { method: "DELETE" });
       if (res.ok) {
-        setWishes((prev) => prev.map((w) =>
-          w.id === id ? { ...w, deleted_at: new Date().toISOString() } : w
-        ));
+        // Refetch halaman saat ini agar count & data akurat
+        await fetchWishes(rsvpPage, showHiddenWishes);
       } else {
         const d = await res.json();
         alert(d.error ?? "Gagal menyembunyikan RSVP.");
@@ -504,9 +647,7 @@ export default function AdminDashboard() {
     try {
       const res = await fetch(`/api/wishes/${id}`, { method: "PATCH" });
       if (res.ok) {
-        setWishes((prev) => prev.map((w) =>
-          w.id === id ? { ...w, deleted_at: null } : w
-        ));
+        await fetchWishes(rsvpPage, showHiddenWishes);
       } else {
         const d = await res.json();
         alert(d.error ?? "Gagal merestore RSVP.");
@@ -665,14 +806,12 @@ export default function AdminDashboard() {
   };
 
   // ─────────────────────────────────────────
-  // Stats
+  // Stats — dari server (mencakup semua halaman, bukan hanya halaman aktif)
   // ─────────────────────────────────────────
-  const statsHadir      = wishes.filter((w) => w.attendance === "hadir").length;
-  const statsTidak      = wishes.filter((w) => w.attendance === "tidak_hadir").length;
-  const statsRagu       = wishes.filter((w) => w.attendance === "masih_ragu").length;
-  const statsTotalTamu  = wishes
-    .filter((w) => w.attendance === "hadir")
-    .reduce((sum, w) => sum + (w.guest_count ?? 1), 0);
+  const statsHadir      = rsvpStats.hadir;
+  const statsTidak      = rsvpStats.tidak_hadir;
+  const statsRagu       = rsvpStats.masih_ragu;
+  const statsTotalTamu  = rsvpStats.total_tamu;
 
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
   useEffect(() => {
@@ -736,6 +875,7 @@ export default function AdminDashboard() {
             { key: "galeri",    label: "Galeri Foto",     icon: <FaImages />,    badge: photos.length || null },
             { key: "settings",  label: "Konten",          icon: <FaCog />,       badge: null },
             { key: "tema",      label: "Tema & Template", icon: <FaPalette />,   badge: null },
+            { key: "blast",     label: "Blast WA",        icon: <FaWhatsapp />,  badge: guestList.length || null },
           ] as const).map((item) => {
             const isActive = tab === item.key;
             return (
@@ -821,6 +961,7 @@ export default function AdminDashboard() {
             { key: "galeri",    label: "Galeri Foto",     icon: <FaImages />,    badge: photos.length || null },
             { key: "settings",  label: "Konten",          icon: <FaCog />,       badge: null },
             { key: "tema",      label: "Tema & Template", icon: <FaPalette />,   badge: null },
+            { key: "blast",     label: "Blast WA",        icon: <FaWhatsapp />,  badge: guestList.length || null },
           ] as const).map((item) => {
             const isActive = tab === item.key;
             return (
@@ -897,7 +1038,7 @@ export default function AdminDashboard() {
             <span className="font-sans text-xs text-gray-400">Admin</span>
             <span className="text-gray-300">/</span>
             <span className="font-sans text-sm font-semibold text-gray-700">
-              { tab === "dashboard" ? "Dashboard" : tab === "rsvp" ? "RSVP & Ucapan" : tab === "galeri" ? "Galeri Foto" : tab === "settings" ? "Konten" : "Tema & Template" }
+              { tab === "dashboard" ? "Dashboard" : tab === "rsvp" ? "RSVP & Ucapan" : tab === "galeri" ? "Galeri Foto" : tab === "settings" ? "Konten" : tab === "blast" ? "Blast WA" : "Tema & Template" }
             </span>
           </div>
 
@@ -1226,10 +1367,22 @@ export default function AdminDashboard() {
                 <div className="flex justify-center py-16">
                   <FaSpinner className="animate-spin text-blue-600 text-3xl" />
                 </div>
-              ) : wishes.length === 0 ? (
+              ) : rsvpTotal === 0 && rsvpStats.total_hidden === 0 ? (
                 <div className="text-center py-16 text-gray-400">
                   <FaUsers className="text-5xl mx-auto mb-3 opacity-30" />
                   <p className="font-sans text-sm">Belum ada tamu yang RSVP.</p>
+                </div>
+              ) : rsvpTotal === 0 && rsvpStats.total_hidden > 0 ? (
+                <div className="text-center py-16 text-gray-400">
+                  <FaUsers className="text-5xl mx-auto mb-3 opacity-30" />
+                  <p className="font-sans text-sm mb-3">Semua respons disembunyikan ({rsvpStats.total_hidden} tersembunyi).</p>
+                  <button
+                    type="button"
+                    onClick={() => { setRsvpPage(1); setShowHiddenWishes(true); }}
+                    className="inline-flex items-center gap-2 px-4 py-2 font-sans text-xs font-semibold rounded-xl border transition-all bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100"
+                  >
+                    <FaEye /> Tampilkan yang disembunyikan
+                  </button>
                 </div>
               ) : (
                 <div className="bg-white shadow-sm overflow-hidden"
@@ -1239,18 +1392,18 @@ export default function AdminDashboard() {
                   <div className="px-4 py-3 flex items-center justify-between border-b bg-gray-50/80"
                     style={{ borderColor: "rgba(0,0,0,0.07)" }}>
                     <span className="font-sans text-xs text-gray-500">
-                      {(() => {
-                        const visible = wishes.filter((w) => !w.deleted_at).length;
-                        const hidden  = wishes.filter((w) =>  w.deleted_at).length;
-                        return hidden > 0
-                          ? `${visible} tampil · ${hidden} disembunyikan`
-                          : `${visible} respons`;
-                      })()}
+                      {rsvpStats.total_hidden > 0
+                        ? `${rsvpTotal} ${showHiddenWishes ? "tampil (termasuk hidden)" : "respons"} · ${rsvpStats.total_hidden} disembunyikan`
+                        : `${rsvpTotal} respons`
+                      }
                     </span>
-                    {wishes.some((w) => w.deleted_at) && (
+                    {rsvpStats.total_hidden > 0 && (
                       <button
                         type="button"
-                        onClick={() => setShowHiddenWishes((v) => !v)}
+                        onClick={() => {
+                          setRsvpPage(1);
+                          setShowHiddenWishes((v) => !v);
+                        }}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full font-sans text-xs font-semibold border transition-all ${
                           showHiddenWishes
                             ? "bg-amber-50 text-amber-700 border-amber-300"
@@ -1281,7 +1434,6 @@ export default function AdminDashboard() {
                     animate="animate"
                   >
                     {wishes
-                      .filter((w) => showHiddenWishes ? true : !w.deleted_at)
                       .map((wish) => {
                         const isHidden = !!wish.deleted_at;
                         return (
@@ -1380,10 +1532,10 @@ export default function AdminDashboard() {
                   <div className="px-4 py-3 bg-gray-50 border-t flex items-center justify-between"
                     style={{ borderColor: "rgba(0,0,0,0.08)" }}>
                     <span className="font-sans text-xs text-gray-400">
-                      {wishes.length} respons diterima
-                      {wishes.some((w) => w.deleted_at) && (
+                      {rsvpTotal} respons diterima
+                      {rsvpStats.total_hidden > 0 && (
                         <span className="ml-1 text-amber-500">
-                          ({wishes.filter((w) => w.deleted_at).length} disembunyikan)
+                          ({rsvpStats.total_hidden} disembunyikan)
                         </span>
                       )}
                     </span>
@@ -1391,6 +1543,67 @@ export default function AdminDashboard() {
                       Total tamu konfirmasi hadir: {statsTotalTamu} orang
                     </span>
                   </div>
+
+                  {/* ── Pagination ── */}
+                  {rsvpTotalPages > 1 && (
+                    <div className="px-4 py-3 bg-white border-t flex items-center justify-between flex-wrap gap-3"
+                      style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+                      <p className="font-sans text-xs text-gray-400">
+                        Halaman <strong className="text-gray-600">{rsvpPage}</strong> dari <strong className="text-gray-600">{rsvpTotalPages}</strong>
+                        {" · "}menampilkan <strong className="text-gray-600">
+                          {(rsvpPage - 1) * RSVP_PAGE_SIZE + 1}–{Math.min(rsvpPage * RSVP_PAGE_SIZE, rsvpTotal)}
+                        </strong> dari <strong className="text-gray-600">{rsvpTotal}</strong>
+                      </p>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setRsvpPage((p) => Math.max(1, p - 1))}
+                          disabled={rsvpPage === 1 || wishesLoading}
+                          className="w-8 h-8 flex items-center justify-center rounded-lg font-sans text-xs font-semibold transition-all disabled:opacity-30"
+                          style={{ background: "rgba(0,0,0,0.04)", color: "#374151" }}
+                        >
+                          <FaArrowLeft className="text-[10px]" />
+                        </button>
+
+                        {Array.from({ length: rsvpTotalPages }, (_, i) => i + 1)
+                          .filter((p) => p === 1 || p === rsvpTotalPages || Math.abs(p - rsvpPage) <= 1)
+                          .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+                            if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push("...");
+                            acc.push(p);
+                            return acc;
+                          }, [])
+                          .map((p, idx) =>
+                            p === "..." ? (
+                              <span key={`e-${idx}`} className="w-8 h-8 flex items-center justify-center font-sans text-xs text-gray-400">…</span>
+                            ) : (
+                              <button
+                                key={p}
+                                onClick={() => setRsvpPage(p as number)}
+                                disabled={wishesLoading}
+                                className="w-8 h-8 flex items-center justify-center rounded-lg font-sans text-xs font-semibold transition-all disabled:opacity-60"
+                                style={{
+                                  background: rsvpPage === p
+                                    ? "linear-gradient(135deg, #4A90D9, #2C5282)"
+                                    : "rgba(0,0,0,0.04)",
+                                  color: rsvpPage === p ? "#fff" : "#374151",
+                                }}
+                              >
+                                {p}
+                              </button>
+                            )
+                          )
+                        }
+
+                        <button
+                          onClick={() => setRsvpPage((p) => Math.min(rsvpTotalPages, p + 1))}
+                          disabled={rsvpPage === rsvpTotalPages || wishesLoading}
+                          className="w-8 h-8 flex items-center justify-center rounded-lg font-sans text-xs font-semibold transition-all disabled:opacity-30"
+                          style={{ background: "rgba(0,0,0,0.04)", color: "#374151" }}
+                        >
+                          <FaArrowRight className="text-[10px]" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </motion.div>
@@ -2744,6 +2957,339 @@ export default function AdminDashboard() {
                   </motion.div>
                 </motion.div>
               )}
+            </motion.div>
+          )}
+
+          {/* ══════════════════════════════════
+              Tab: BLAST WA
+              ══════════════════════════════════ */}
+          {tab === "blast" && (
+            <motion.div key="blast"
+              variants={tabVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              <motion.div
+                className="space-y-6 max-w-3xl"
+                variants={containerVariants}
+                initial="initial"
+                animate="animate"
+              >
+
+                {/* ── Header Info ── */}
+                <motion.section variants={itemVariants} className="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-2xl flex items-start gap-4" style={{ border: "1px solid rgba(16,185,129,0.2)" }}>
+                  <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0">
+                    <FaWhatsapp className="text-green-600 text-xl" />
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-semibold text-sm text-green-800 mb-1">Blast Undangan WhatsApp</h3>
+                    <p className="font-sans text-xs text-green-700 leading-relaxed">
+                      Upload file Excel berisi daftar tamu (kolom <strong>Nama</strong> &amp; <strong>Nomor WA</strong>),
+                      lalu kirim undangan personal ke setiap tamu via WhatsApp Web. Setiap pesan akan terbuka di tab baru.
+                    </p>
+                  </div>
+                </motion.section>
+
+                {/* ── Upload Excel ── */}
+                <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                    <FaFileExcel className="text-green-600" /> Upload Daftar Tamu (Excel)
+                  </h3>
+                  <p className="font-sans text-xs text-gray-400 mb-4">
+                    Format: file <strong>.xlsx</strong> / <strong>.xls</strong> dengan kolom{" "}
+                    <code className="bg-gray-100 px-1 rounded">Nama</code> dan{" "}
+                    <code className="bg-gray-100 px-1 rounded">Nomor WA</code> di baris pertama.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <input ref={blastFileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleBlastExcelUpload} />
+                    <button
+                      onClick={() => blastFileRef.current?.click()}
+                      className="flex items-center gap-2 px-4 py-2.5 font-sans text-sm font-semibold rounded-xl text-white transition-all"
+                      style={{ background: "linear-gradient(135deg, #10b981, #059669)", boxShadow: "0 4px 14px rgba(16,185,129,0.35)" }}
+                    >
+                      <FaUpload /> Upload Excel
+                    </button>
+                    <button
+                      onClick={handleDownloadTemplate}
+                      className="flex items-center gap-2 px-4 py-2.5 font-sans text-sm font-semibold rounded-xl transition-all"
+                      style={{ background: "rgba(16,185,129,0.08)", color: "#059669", border: "1px solid rgba(16,185,129,0.3)" }}
+                    >
+                      <FaDownload /> Download Template
+                    </button>
+                    {guestList.length > 0 && (
+                      <button
+                        onClick={handleExportExcel}
+                        className="flex items-center gap-2 px-4 py-2.5 font-sans text-sm font-semibold rounded-xl transition-all"
+                        style={{ background: "rgba(59,130,246,0.08)", color: "#2563eb", border: "1px solid rgba(59,130,246,0.3)" }}
+                      >
+                        <FaTable /> Export Status
+                      </button>
+                    )}
+                  </div>
+                  {blastMsg && (
+                    <div className={`mt-4 flex items-center gap-2 px-4 py-2.5 rounded-xl font-sans text-xs font-semibold ${
+                      blastMsg.type === "ok"
+                        ? "bg-green-50 text-green-700 border border-green-200"
+                        : "bg-red-50 text-red-600 border border-red-200"
+                    }`}>
+                      {blastMsg.type === "ok" ? <FaCheckCircle /> : <FaTimesCircle />}
+                      <span>{blastMsg.text}</span>
+                    </div>
+                  )}
+                </motion.section>
+
+                {/* ── Template Pesan ── */}
+                <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                  <h3 className="font-heading font-semibold text-base mb-1 flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                    <FaEnvelope className="text-blue-500" /> Template Pesan
+                  </h3>
+                  <p className="font-sans text-xs text-gray-400 mb-4">
+                    Gunakan <code className="bg-gray-100 px-1 rounded">{"{nama}"}</code> untuk nama tamu
+                    dan <code className="bg-gray-100 px-1 rounded">{"{url}"}</code> untuk link undangan personal
+                    (sudah otomatis termasuk <code className="bg-gray-100 px-1 rounded">?to=nama</code>).
+                  </p>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="font-sans text-xs text-gray-500 mb-1 block">Base URL Undangan</label>
+                      <input
+                        type="text"
+                        value={blastUrl}
+                        onChange={(e) => setBlastUrl(e.target.value)}
+                        placeholder="https://namadomain.com"
+                        className="w-full px-3 py-2 font-sans text-sm rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-blue-400 transition"
+                      />
+                      <p className="font-sans text-[11px] text-gray-400 mt-1.5 flex items-center gap-1 flex-wrap">
+                        <span className="text-blue-400">→</span>
+                        URL per-tamu otomatis:{" "}
+                        {blastUrl.trim() ? (
+                          <code className="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded text-[11px]">
+                            {blastUrl.trim()}?to=<span className="text-green-600">Nama Tamu</span>
+                          </code>
+                        ) : (
+                          <span className="text-amber-500 italic">isi Base URL dulu</span>
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="font-sans text-xs text-gray-500 mb-1 block">Teks Pesan</label>
+                      <textarea
+                        value={blastTemplate}
+                        onChange={(e) => setBlastTemplate(e.target.value)}
+                        rows={7}
+                        className="w-full px-3 py-2.5 font-sans text-sm rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-blue-400 transition resize-y"
+                      />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <label className="font-sans text-xs text-gray-500 whitespace-nowrap">Jeda antar pesan</label>
+                      <input
+                        type="number" min={1} max={60}
+                        value={blastDelay}
+                        onChange={(e) => setBlastDelay(Number(e.target.value))}
+                        className="w-20 px-2 py-1.5 font-sans text-sm rounded-lg border border-gray-200 bg-gray-50 text-center focus:outline-none focus:border-blue-400"
+                      />
+                      <span className="font-sans text-xs text-gray-400">detik (supaya browser tidak spam-block)</span>
+                    </div>
+                  </div>
+                </motion.section>
+
+                {/* ── Preview & Kirim ── */}
+                {guestList.length > 0 ? (
+                  <motion.section variants={itemVariants} className="bg-white p-6 shadow-sm rounded-2xl" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+                      <h3 className="font-heading font-semibold text-base flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                        <FaUsers className="text-blue-400" /> Daftar Tamu ({guestList.length} orang)
+                      </h3>
+                      <div className="flex gap-2 flex-wrap">
+                        <button
+                          onClick={() => setGuestList((prev) => prev.map((g) => ({ ...g, status: "pending" as const })))}
+                          className="flex items-center gap-1.5 px-3 py-1.5 font-sans text-xs font-semibold rounded-lg transition-all"
+                          style={{ background: "rgba(251,191,36,0.12)", color: "#b45309", border: "1px solid rgba(251,191,36,0.4)" }}
+                        >
+                          <FaTimes className="text-[10px]" /> Reset Status
+                        </button>
+                        <button
+                          onClick={handleBlastSend}
+                          disabled={blastSending || guestList.filter((g) => g.status !== "sent").length === 0}
+                          className="flex items-center gap-2 px-5 py-2 font-sans text-sm font-semibold rounded-xl text-white disabled:opacity-50 transition-all"
+                          style={{ background: "linear-gradient(135deg, #25D366, #128C7E)", boxShadow: "0 4px 14px rgba(37,211,102,0.35)" }}
+                        >
+                          {blastSending ? <FaSpinner className="animate-spin" /> : <FaMobileAlt />}
+                          {blastSending
+                            ? `Mengirim... ${blastProgress}%`
+                            : `Kirim ${guestList.filter((g) => g.status !== "sent").length} Undangan`}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Progress bar */}
+                    {blastSending && (
+                      <div className="mb-4">
+                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${blastProgress}%`, background: "linear-gradient(90deg, #25D366, #128C7E)" }}
+                          />
+                        </div>
+                        <p className="font-sans text-xs text-gray-400 mt-1 text-right">{blastProgress}%</p>
+                      </div>
+                    )}
+
+                    {/* Badge ringkasan status */}
+                    <div className="flex gap-3 mb-4 flex-wrap">
+                      {[
+                        { label: "Pending",  count: guestList.filter((g) => g.status === "pending").length, cls: "bg-amber-100 text-amber-700" },
+                        { label: "Terkirim", count: guestList.filter((g) => g.status === "sent").length,   cls: "bg-green-100 text-green-700" },
+                        { label: "Error",    count: guestList.filter((g) => g.status === "error").length,  cls: "bg-red-100 text-red-600"    },
+                      ].map((s) => (
+                        <span key={s.label} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-sans text-xs font-semibold ${s.cls}`}>
+                          {s.label}: {s.count}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Tabel tamu */}
+                    <div className="overflow-auto rounded-xl border" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
+                      <table className="w-full text-sm font-sans">
+                        <thead>
+                          <tr className="text-xs text-gray-500 uppercase tracking-wide" style={{ background: "rgba(248,250,252,1)" }}>
+                            <th className="text-center px-3 py-2.5 w-12">No</th>
+                            <th className="text-left px-4 py-2.5">Nama</th>
+                            <th className="text-left px-4 py-2.5">Nomor WA</th>
+                            <th className="text-center px-3 py-2.5">Status</th>
+                            <th className="text-center px-3 py-2.5">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {guestList
+                            .slice((blastPage - 1) * BLAST_PAGE_SIZE, blastPage * BLAST_PAGE_SIZE)
+                            .map((g, i) => (
+                            <tr key={g.no} className={i % 2 === 0 ? "bg-white" : "bg-gray-50/60"} style={{ borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+                              <td className="text-center px-3 py-2 text-gray-400 text-xs">{g.no}</td>
+                              <td className="px-4 py-2 font-medium text-gray-800">{g.nama}</td>
+                              <td className="px-4 py-2 text-gray-500 font-mono text-xs">{g.nomor}</td>
+                              <td className="text-center px-3 py-2">
+                                {g.status === "sent"
+                                  ? <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-semibold"><FaCheckCircle className="text-[10px]" /> Terkirim</span>
+                                  : g.status === "error"
+                                  ? <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-600 rounded-full text-xs font-semibold"><FaTimesCircle className="text-[10px]" /> Error</span>
+                                  : <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-xs font-semibold">Pending</span>
+                                }
+                              </td>
+                              <td className="text-center px-3 py-2">
+                                <button
+                                  onClick={() => {
+                                    const invUrl = blastUrl.trim();
+                                    if (!invUrl) { setBlastMsg({ type: "err", text: "Isi Base URL Undangan terlebih dahulu." }); return; }
+                                    const guestUrl = `${invUrl}?to=${encodeURIComponent(g.nama)}`;
+                                    const msg = blastTemplate
+                                      .replace(/\{nama\}/gi, g.nama)
+                                      .replace(/\{url\}/gi, guestUrl);
+                                    const raw = g.nomor;
+                                    const nomor = raw.startsWith("0")
+                                      ? "62" + raw.slice(1)
+                                      : raw.startsWith("62") ? raw : "62" + raw;
+                                    window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(msg)}`, "_blank");
+                                    setGuestList((prev) => prev.map((x) => x.no === g.no ? { ...x, status: "sent" as const } : x));
+                                  }}
+                                  disabled={blastSending}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-sans text-xs font-semibold transition-all disabled:opacity-40"
+                                  style={{ background: "rgba(37,211,102,0.1)", color: "#128C7E", border: "1px solid rgba(37,211,102,0.3)" }}
+                                >
+                                  <FaWhatsapp /> Kirim
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Pagination */}
+                    {guestList.length > BLAST_PAGE_SIZE && (() => {
+                      const totalPages = Math.ceil(guestList.length / BLAST_PAGE_SIZE);
+                      const start = (blastPage - 1) * BLAST_PAGE_SIZE + 1;
+                      const end   = Math.min(blastPage * BLAST_PAGE_SIZE, guestList.length);
+                      return (
+                        <div className="flex items-center justify-between mt-4 flex-wrap gap-3">
+                          <p className="font-sans text-xs text-gray-400">
+                            Menampilkan <strong className="text-gray-600">{start}–{end}</strong> dari <strong className="text-gray-600">{guestList.length}</strong> tamu
+                          </p>
+                          <div className="flex items-center gap-1">
+                            {/* Prev */}
+                            <button
+                              onClick={() => setBlastPage((p) => Math.max(1, p - 1))}
+                              disabled={blastPage === 1}
+                              className="w-8 h-8 flex items-center justify-center rounded-lg font-sans text-xs font-semibold transition-all disabled:opacity-30"
+                              style={{ background: "rgba(0,0,0,0.04)", color: "#374151" }}
+                            >
+                              <FaArrowLeft className="text-[10px]" />
+                            </button>
+
+                            {/* Page numbers */}
+                            {Array.from({ length: totalPages }, (_, i) => i + 1)
+                              .filter((p) => p === 1 || p === totalPages || Math.abs(p - blastPage) <= 1)
+                              .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+                                if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push("...");
+                                acc.push(p);
+                                return acc;
+                              }, [])
+                              .map((p, idx) =>
+                                p === "..." ? (
+                                  <span key={`ellipsis-${idx}`} className="w-8 h-8 flex items-center justify-center font-sans text-xs text-gray-400">…</span>
+                                ) : (
+                                  <button
+                                    key={p}
+                                    onClick={() => setBlastPage(p as number)}
+                                    className="w-8 h-8 flex items-center justify-center rounded-lg font-sans text-xs font-semibold transition-all"
+                                    style={{
+                                      background: blastPage === p ? "linear-gradient(135deg, #25D366, #128C7E)" : "rgba(0,0,0,0.04)",
+                                      color: blastPage === p ? "#fff" : "#374151",
+                                    }}
+                                  >
+                                    {p}
+                                  </button>
+                                )
+                              )
+                            }
+
+                            {/* Next */}
+                            <button
+                              onClick={() => setBlastPage((p) => Math.min(totalPages, p + 1))}
+                              disabled={blastPage === totalPages}
+                              className="w-8 h-8 flex items-center justify-center rounded-lg font-sans text-xs font-semibold transition-all disabled:opacity-30"
+                              style={{ background: "rgba(0,0,0,0.04)", color: "#374151" }}
+                            >
+                              <FaArrowRight className="text-[10px]" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </motion.section>
+                ) : (
+                  /* ── Empty state ── */
+                  <motion.section variants={itemVariants} className="bg-white p-10 shadow-sm rounded-2xl flex flex-col items-center gap-4 text-center" style={{ border: "1px solid rgba(0,0,0,0.08)" }}>
+                    <div className="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center">
+                      <FaWhatsapp className="text-green-300 text-3xl" />
+                    </div>
+                    <div>
+                      <p className="font-heading font-semibold text-gray-700 mb-1">Belum ada daftar tamu</p>
+                      <p className="font-sans text-xs text-gray-400 max-w-xs">
+                        Upload file Excel dengan kolom <strong>Nama</strong> dan <strong>Nomor WA</strong> untuk mulai blast undangan.
+                      </p>
+                    </div>
+                    <button
+                      onClick={handleDownloadTemplate}
+                      className="flex items-center gap-2 px-4 py-2 font-sans text-xs font-semibold rounded-xl transition-all"
+                      style={{ background: "rgba(16,185,129,0.08)", color: "#059669", border: "1px solid rgba(16,185,129,0.3)" }}
+                    >
+                      <FaDownload /> Download Template Excel
+                    </button>
+                  </motion.section>
+                )}
+
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>

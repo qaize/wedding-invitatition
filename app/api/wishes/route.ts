@@ -6,13 +6,31 @@ import { sanitizeString, sanitizeInt } from "@/lib/sanitize";
 
 // GET /api/wishes
 // - Selalu filter deleted_at IS NULL untuk request publik
-// - Admin dashboard fetch langsung semua via admin tab (tidak pakai endpoint ini)
-export async function GET() {
+// - Support pagination: ?page=1&limit=5
+export async function GET(req: NextRequest) {
   try {
-    const result = await db.execute(
-      "SELECT id, name, attendance, guest_count, message, created_at FROM wishes WHERE deleted_at IS NULL ORDER BY created_at DESC"
+    const { searchParams } = req.nextUrl;
+    const page   = Math.max(1, parseInt(searchParams.get("page")  ?? "1", 10));
+    const limit  = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") ?? "5", 10)));
+    const offset = (page - 1) * limit;
+
+    const countResult = await db.execute(
+      "SELECT COUNT(*) as total FROM wishes WHERE deleted_at IS NULL"
     );
-    return NextResponse.json({ wishes: toRows(result) });
+    const total = Number(toRows<{ total: number }>(countResult)[0]?.total ?? 0);
+
+    const result = await db.execute({
+      sql:  "SELECT id, name, attendance, guest_count, message, created_at FROM wishes WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT ? OFFSET ?",
+      args: [limit, offset],
+    });
+
+    return NextResponse.json({
+      wishes:     toRows(result),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
   } catch (error) {
     console.error("[GET /api/wishes]", error);
     return NextResponse.json({ error: "Gagal mengambil data ucapan." }, { status: 500 });
