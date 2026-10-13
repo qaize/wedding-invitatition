@@ -469,8 +469,7 @@ export default function EventSection({
 }: {
   variant?: SectionVariant;
 }) {
-  const [raw, setRaw] = useState<Record<string, string> | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [raw, setRaw] = useState<Record<string, string>>({});
   const c = SECTION_COLORS[variant];
   const DEFAULT_EVENT_SUBTITLE =
     "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara pernikahan kami pada:";
@@ -480,12 +479,8 @@ export default function EventSection({
       .then((r) => r.json())
       .then((data) => {
         setRaw(data.settings ?? {});
-        setLoaded(true);
       })
-      .catch(() => {
-        setRaw({});
-        setLoaded(true);
-      });
+      .catch(() => {});
   }, []);
 
   const get = (key: string, fallback: string) => raw?.[key] ?? fallback;
@@ -586,55 +581,43 @@ export default function EventSection({
         </ScrollReveal>
 
         {/* Card area */}
-        {!loaded ? (
-          <div className="flex justify-center gap-6">
-            {[0, 1].map((i) => (
-              <div
-                key={i}
-                className="rounded-3xl w-full max-w-sm h-80 animate-pulse"
-                style={{ background: "rgba(var(--rgb-primary),0.08)", border: "1px solid rgba(var(--rgb-primary),0.10)" }}
-              />
-            ))}
-          </div>
-        ) : (
-          <motion.div
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.22 } },
-            }}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-          >
-            {sameVenue ? (
-              <div className="flex justify-center">
-                <SingleVenueCard
-                  day={day}
-                  date={date}
-                  akadTime={akadTime}
-                  resepsiTime={resepsiTime}
-                  venue={get("akad_venue", "Masjid Raya Baiturrahmah")}
-                  address={get("akad_address", "")}
-                  calAkad={calAkad}
-                  calResepsi={calResepsi}
-                />
-              </div>
-            ) : (
-              <DualVenueCards
+        <motion.div
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.22 } },
+          }}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+        >
+          {sameVenue ? (
+            <div className="flex justify-center">
+              <SingleVenueCard
                 day={day}
                 date={date}
                 akadTime={akadTime}
                 resepsiTime={resepsiTime}
-                akadVenue={get("akad_venue", "Masjid Raya Baiturrahmah")}
-                akadAddress={get("akad_address", "")}
-                resepsiVenue={get("resepsi_venue", "Gedung Serbaguna Minang Fantasi")}
-                resepsiAddress={get("resepsi_address", "")}
+                venue={get("akad_venue", "Masjid Raya Baiturrahmah")}
+                address={get("akad_address", "")}
                 calAkad={calAkad}
                 calResepsi={calResepsi}
               />
-            )}
-          </motion.div>
-        )}
+            </div>
+          ) : (
+            <DualVenueCards
+              day={day}
+              date={date}
+              akadTime={akadTime}
+              resepsiTime={resepsiTime}
+              akadVenue={get("akad_venue", "Masjid Raya Baiturrahmah")}
+              akadAddress={get("akad_address", "")}
+              resepsiVenue={get("resepsi_venue", "Gedung Serbaguna Minang Fantasi")}
+              resepsiAddress={get("resepsi_address", "")}
+              calAkad={calAkad}
+              calResepsi={calResepsi}
+            />
+          )}
+        </motion.div>
       </div>
     </section>
   );

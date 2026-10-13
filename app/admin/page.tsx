@@ -150,6 +150,8 @@ interface SettingsForm {
   section_ornament: string;  // "none" | "corner" | "full"
   // Hashtag pernikahan
   wedding_hashtag: string;
+  // Credit musik latar
+  music_credit: string;
   // Visibilitas Section
   show_section_kisah:     string;  // "1" | "0"
   show_section_galeri:    string;  // "1" | "0"
@@ -192,6 +194,7 @@ const SETTINGS_WHITELIST = new Set([
   "font_family","color_theme",
   "ornament_style","petal_intensity","section_ornament",
   "wedding_hashtag",
+  "music_credit",
   "show_section_kisah","show_section_galeri","show_section_gift","show_section_rsvp",
   "show_section_ayat","show_section_map","show_section_doa","show_section_countdown","show_section_adab",
   // visitor_count sengaja tidak dimasukkan — nilainya dikelola oleh
@@ -271,6 +274,8 @@ const EMPTY_SETTINGS: SettingsForm = {
   section_ornament: "corner",
   // Hashtag
   wedding_hashtag: "#BanaMona",
+  // Credit musik latar
+  music_credit: "",
   // Visibilitas Section
   show_section_kisah:     "1",
   show_section_galeri:    "1",
@@ -2649,6 +2654,25 @@ export default function AdminDashboard() {
                         onChange={(e) => setSettingsForm((p) => ({ ...p, wedding_hashtag: e.target.value }))}
                         placeholder="#BanaMona"
                         maxLength={80}
+                        className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
+                        style={{ borderColor: "rgba(0,0,0,0.15)" }}
+                      />
+                    </div>
+
+                    {/* Credit Musik */}
+                    <div className="mt-5">
+                      <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                        Credit Musik
+                      </label>
+                      <p className="font-sans text-xs text-gray-400 mb-2">
+                        Ditampilkan kecil di bawah hashtag. Contoh: Speechless - Naomi Scott
+                      </p>
+                      <input
+                        type="text"
+                        value={settingsForm.music_credit}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, music_credit: e.target.value }))}
+                        placeholder="Speechless - Naomi Scott"
+                        maxLength={120}
                         className="w-full px-3 py-2 font-sans text-sm border rounded-xl focus:outline-none focus:border-blue-400"
                         style={{ borderColor: "rgba(0,0,0,0.15)" }}
                       />

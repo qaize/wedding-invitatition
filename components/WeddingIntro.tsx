@@ -107,16 +107,6 @@ export default function WeddingIntro({
             className="relative z-10 flex flex-col items-center px-10 text-center select-none"
             style={{ maxWidth: 420 }}
           >
-            {/* Label atas */}
-            <motion.p
-              initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.7 }}
-              className="font-sans text-xs tracking-[0.35em] uppercase mb-6"
-              style={{ color: "rgba(var(--rgb-primary-light),0.65)" }}
-            >
-              Bersatunya Dua Budaya
-            </motion.p>
-
             {/* Nama mempelai wanita */}
             <motion.div
               initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }}

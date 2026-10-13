@@ -14,35 +14,32 @@ import FloatingPetals from "./FloatingPetals";
 import { getOrnamentStyle } from "@/lib/template-options";
 
 interface CoverSectionProps {
-  onOpen: () => void; // dipanggil saat tamu klik "Buka Undangan"
+  onOpen:            () => void;
+  onOpenImmediate?:  () => void; // dipanggil langsung saat klik (untuk audio — harus dalam user gesture)
+  brideNick?:        string;
+  groomNick?:        string;
+  weddingDate?:      string;
+  ornamentKey?:      string;
+  settingsReady?:    boolean;
 }
 
-export default function CoverSection({ onOpen }: CoverSectionProps) {
+export default function CoverSection({
+  onOpen,
+  onOpenImmediate,
+  brideNick    = "Mona",
+  groomNick    = "Bana",
+  weddingDate  = "Jum'at, 11 Desember 2026",
+  ornamentKey  = "classic",
+  settingsReady = false,
+}: CoverSectionProps) {
   const searchParams = useSearchParams();
   const [guestName, setGuestName] = useState<string>("");
   const [visible, setVisible]     = useState(true);
-  const [brideNick,  setBrideNick]  = useState("Mona");
-  const [groomNick,  setGroomNick]  = useState("Bana");
-  const [weddingDate, setWeddingDate] = useState("Jum'at, 11 Desember 2026");
-  const [ornamentKey, setOrnamentKey] = useState("classic");
 
   useEffect(() => {
     const to = searchParams.get("to");
     setGuestName(to ? decodeURIComponent(to) : "");
   }, [searchParams]);
-
-  useEffect(() => {
-    fetch("/api/settings")
-      .then((r) => r.json())
-      .then((data) => {
-        const s = data.settings ?? {};
-        if (s.bride_nickname) setBrideNick(s.bride_nickname);
-        if (s.groom_nickname) setGroomNick(s.groom_nickname);
-        if (s.wedding_day && s.wedding_date) setWeddingDate(`${s.wedding_day}, ${s.wedding_date}`);
-        if (s.ornament_style) setOrnamentKey(s.ornament_style);
-      })
-      .catch(() => {});
-  }, []);
 
   // Visitor tracker — fire saat cover pertama kali muncul
   useEffect(() => {
@@ -52,6 +49,8 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
   const ornamentCfg = getOrnamentStyle(ornamentKey);
 
   const handleOpen = () => {
+    // Panggil audio LANGSUNG di sini — masih dalam user gesture context
+    onOpenImmediate?.();
     setVisible(false);
     // onOpen dipanggil via onExitComplete di AnimatePresence — tunggu exit selesai dulu
   };
@@ -68,7 +67,10 @@ export default function CoverSection({ onOpen }: CoverSectionProps) {
           style={{ background: "var(--gradient-dark)" }}
         >
           {/* Wrapper flex — min-height penuh layar, konten terpusat */}
-          <div className="min-h-full flex flex-col items-center justify-center py-10 px-4 relative">
+          <div
+            className="min-h-full flex flex-col items-center justify-center py-10 px-4 relative"
+            style={{ opacity: settingsReady ? 1 : 0, transition: "opacity 0.25s ease" }}
+          >
 
           {/* Ornamen latar */}
           <div className="absolute top-[-80px] left-[-80px] w-72 h-72 rounded-full blur-3xl pointer-events-none" style={{ background: "rgba(var(--rgb-primary),0.10)" }} />

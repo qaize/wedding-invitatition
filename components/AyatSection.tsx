@@ -64,33 +64,12 @@ export default function AyatSection({ variant = "light" }: { variant?: SectionVa
             <div className="h-px w-16" style={{ background: c.divider }} />
           </div>
 
-          {/* Ayat Arab — QS Ar-Rum: 21 */}
-          <p
-            className="leading-loose mb-6"
-            style={{
-              fontFamily:    "'Scheherazade New', serif",
-              fontSize:      "clamp(1.3rem, 5.5vw, 1.9rem)",
-              direction:     "rtl",
-              lineHeight:    "2.4",
-              color:         c.title,
-            }}
-          >
-            وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةً ۗاِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ
-          </p>
-
-          {/* Divider bawah */}
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <div className="h-px w-12" style={{ background: c.divider }} />
-            <span className="text-xs" style={{ color: c.dividerIcon }}>✦</span>
-            <div className="h-px w-12" style={{ background: c.divider }} />
-          </div>
-
           {/* Terjemahan */}
           <p
             className="font-serif text-sm italic leading-relaxed max-w-sm mx-auto mb-4 px-2"
             style={{ color: c.subtitle }}
           >
-            "Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang."
+            "Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya. Dia menjadikan di antaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir."
           </p>
 
           {/* Sumber */}

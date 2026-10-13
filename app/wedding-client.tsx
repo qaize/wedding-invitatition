@@ -7,7 +7,9 @@
 import { useState, useEffect, useRef, Suspense, useMemo } from "react";
 import dynamic from "next/dynamic";
 import type { AudioPlayerHandle } from "@/components/AudioPlayer";
+import AudioPlayer from "@/components/AudioPlayer";
 import FloatingPetals from "@/components/FloatingPetals";
+import CoverSection from "@/components/CoverSection";
 import {
   getPetalIntensity,
   getOrnamentStyle,
@@ -17,13 +19,6 @@ import {
 const WeddingIntro = dynamic(() => import("@/components/WeddingIntro"), { ssr: false });
 
 // Lazy-load komponen besar agar performa optimal
-const CoverSection     = dynamic(() => import("@/components/CoverSection"), {
-  ssr: false,
-  loading: () => null,
-});
-const AudioPlayer      = dynamic(() => import("@/components/AudioPlayer"), {
-  ssr: false,
-});
 const AyatSection        = dynamic(() => import("@/components/AyatSection"),        { ssr: false });
 const BrideGroomSection  = dynamic(() => import("@/components/BrideGroomSection"), { ssr: false });
 const EventSection       = dynamic(() => import("@/components/EventSection"),       { ssr: false });
@@ -40,7 +35,7 @@ const AppreciationSection = dynamic(() => import("@/components/AppreciationSecti
 const AdabWalimahSection  = dynamic(() => import("@/components/AdabWalimahSection"),  { ssr: false });
 
 // Footer sederhana
-function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: string; brideNick?: string; groomNick?: string; weddingDate?: string }) {
+function Footer({ hashtag, brideNick, groomNick, weddingDate, musicCredit }: { hashtag?: string; brideNick?: string; groomNick?: string; weddingDate?: string; musicCredit?: string }) {
   return (
     <footer
       className="pt-10 pb-28 px-4 text-center"
@@ -58,25 +53,17 @@ function Footer({ hashtag, brideNick, groomNick, weddingDate }: { hashtag?: stri
         <div className="h-px w-12" style={{ background: "rgba(var(--rgb-primary),0.55)" }} />
       </div>
       <p className="font-serif text-xs italic max-w-xs mx-auto" style={{ color: "rgba(var(--rgb-primary-light),0.90)" }}>
-        <span
-          className="block mb-2 not-italic leading-loose"
-          style={{
-            fontFamily:    "'Scheherazade New', serif",
-            fontSize:      "clamp(1rem, 3vw, 1.3rem)",
-            direction:     "rtl",
-            wordSpacing:   "0px",
-            letterSpacing: "0px",
-            color:         "rgba(var(--rgb-primary-light),0.95)",
-          }}
-        >
-          وَاَنْكِحُوا الْاَيَامٰى مِنْكُمْ وَالصّٰلِحِيْنَ مِنْ عِبَادِكُمْ وَاِمَاۤىِٕكُمْۗ اِنْ يَّكُوْنُوْا فُقَرَاۤءَ يُغْنِهِمُ اللّٰهُ مِنْ فَضْلِهٖۗ وَاللّٰهُ وَاسِعٌ عَلِيْمٌ
-        </span>
-        "Nikahkanlah orang-orang yang masih membujang di antara kamu dan juga orang-orang yang layak (menikah) dari hamba-hamba sahayamu. Jika mereka miskin, Allah akan memberi kemampuan kepada mereka dengan karunia-Nya."
+        "Nikahkanlah orang-orang yang masih membujang di antara kamu dan juga orang-orang yang layak (menikah) dari hamba-hamba sahayamu, baik laki-laki maupun perempuan. Jika mereka miskin, Allah akan memberi kemampuan kepada mereka dengan karunia-Nya. Allah Maha Luas (pemberian-Nya) lagi Maha Mengetahui."
       </p>
       <p className="font-sans text-xs mt-1" style={{ color: "rgba(var(--rgb-primary-light),0.80)" }}>— Q.S. An-Nur: 32</p>
       {hashtag && (
         <p className="font-sans text-sm tracking-widest mt-6" style={{ color: "rgba(var(--rgb-primary-light),0.85)" }}>
           {hashtag}
+        </p>
+      )}
+      {musicCredit && (
+        <p className="font-sans text-xs mt-3" style={{ color: "rgba(var(--rgb-primary-light),0.50)" }}>
+          ♪ {musicCredit}
         </p>
       )}
       <p className="font-sans text-xs mt-4" style={{ color: "rgba(var(--rgb-primary-light),0.55)" }}>
@@ -198,8 +185,15 @@ export default function WeddingPageClient() {
     groomTribe: "Sasak",
   });
   const [hashtag, setHashtag] = useState<string>("#BanaMona");
+  const [musicCredit, setMusicCredit] = useState<string>("");
   const [profileBgUrl, setProfileBgUrl] = useState<string>("/images/bg-mempelai.jpg");
   const [appreciationPhotoUrl, setAppreciationPhotoUrl] = useState<string>("");
+  const [coverSettings, setCoverSettings] = useState<{
+    brideNick: string;
+    groomNick: string;
+    weddingDate: string;
+    ornamentKey: string;
+  } | null>(null);
   const [templateConfig, setTemplateConfig] = useState({
     ornamentStyle:   "classic",
     petalIntensity:  "medium",
@@ -222,8 +216,17 @@ export default function WeddingPageClient() {
           groomTribe: s.groom_tribe    || "Sasak",
         });
         setHashtag(s.wedding_hashtag || "#BanaMona");
+        setMusicCredit(s.music_credit || "");
         setProfileBgUrl(s.profile_bg_url || "/images/bg-mempelai.jpg");
         setAppreciationPhotoUrl(s.appreciation_photo_url || "");
+        setCoverSettings({
+          brideNick:   s.bride_nickname || "Mona",
+          groomNick:   s.groom_nickname || "Bana",
+          weddingDate: s.wedding_day && s.wedding_date
+            ? `${s.wedding_day}, ${s.wedding_date}`
+            : "Jum'at, 11 Desember 2026",
+          ornamentKey: s.ornament_style || "classic",
+        });
         setTemplateConfig({
           ornamentStyle:   s.ornament_style   || "classic",
           petalIntensity:  s.petal_intensity  || "medium",
@@ -271,10 +274,16 @@ export default function WeddingPageClient() {
   const handleOpenInvitation = () => {
     if (openedRef.current) return;   // jangan trigger dua kali
     openedRef.current = true;
-    // Panggil play TEPAT saat user gesture (klik tombol) masih aktif
+    // Panggil play lagi di sini sebagai fallback (untuk env yang izinkan setelah gesture)
     audioRef.current?.playOnOpen();
     // Tampilkan layar intro
     setShowIntro(true);
+  };
+
+  // Dipanggil LANGSUNG saat klik tombol (masih dalam user gesture) — untuk audio
+  const handlePlayAudio = () => {
+    if (openedRef.current) return;  // sudah pernah klik, jangan play ulang
+    audioRef.current?.playOnOpen();
   };
 
   // Dipanggil setelah animasi WeddingIntro selesai
@@ -290,8 +299,18 @@ export default function WeddingPageClient() {
   return (
     <>
       {/* Cover Section — fixed overlay, akan dismiss saat dibuka */}
-      <Suspense fallback={null}>
-        <CoverSection onOpen={handleOpenInvitation} />
+      <Suspense fallback={
+        <div className="fixed inset-0 z-50" style={{ background: "var(--gradient-dark)" }} />
+      }>
+        <CoverSection
+          onOpen={handleOpenInvitation}
+          onOpenImmediate={handlePlayAudio}
+          brideNick={coverSettings?.brideNick}
+          groomNick={coverSettings?.groomNick}
+          weddingDate={coverSettings?.weddingDate}
+          ornamentKey={coverSettings?.ornamentKey}
+          settingsReady={coverSettings !== null}
+        />
       </Suspense>
 
       {/* Layar intro suku — muncul setelah cover, sebelum konten */}
@@ -402,6 +421,7 @@ export default function WeddingPageClient() {
           brideNick={introData.brideName}
           groomNick={introData.groomName}
           weddingDate={sectionFlags?.wedding_date}
+          musicCredit={musicCredit}
         />
       </main>
     </>

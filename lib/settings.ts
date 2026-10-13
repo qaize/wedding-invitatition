@@ -97,6 +97,8 @@ export interface WeddingSettings {
   section_ornament:      string;         // "none" | "corner" | "full"
   // Hashtag pernikahan
   wedding_hashtag:       string;         // mis. "#BanaMona"
+  // Credit musik latar
+  music_credit:          string;         // mis. "♪ Speechless - Naomi Scott"
   // Visibilitas Section
   show_section_kisah:    boolean;
   show_section_galeri:   boolean;
@@ -221,6 +223,8 @@ const DEFAULTS: Omit<WeddingSettings,
   section_ornament:  "corner",
   // Hashtag pernikahan
   wedding_hashtag:   "#BanaMona",
+  // Credit musik latar
+  music_credit:      "",
   // Visibilitas section — semua tampil by default
   show_section_kisah:     "1",
   show_section_galeri:    "1",
@@ -327,6 +331,7 @@ export async function getWeddingSettings(): Promise<WeddingSettings> {
     petal_intensity:       get("petal_intensity") || "medium",
     section_ornament:      get("section_ornament") || "corner",
     wedding_hashtag:       get("wedding_hashtag") || "#BanaMona",
+    music_credit:          get("music_credit") || "",
     show_section_kisah:     get("show_section_kisah")     !== "0",
     show_section_galeri:    get("show_section_galeri")    !== "0",
     show_section_gift:      get("show_section_gift")      !== "0",

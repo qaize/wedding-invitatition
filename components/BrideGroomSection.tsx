@@ -1,11 +1,8 @@
 "use client";
 
 // components/BrideGroomSection.tsx
-// Bagian profil mempelai wanita & pria — tema Soft Blue Elegance
-// Data diambil dari /api/settings
-
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaInstagram, FaFacebook, FaTiktok } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
@@ -44,6 +41,101 @@ interface ProfileCardProps {
   showSocmed?:      boolean;
 }
 
+// ── Slideshow terisolasi — state change tidak propagate ke parent ──────────
+interface PhotoSlideshowProps {
+  photos:      string[];
+  placeholder: string;
+  nickname:    string;
+}
+
+const PhotoSlideshow = React.memo(function PhotoSlideshow({
+  photos, placeholder, nickname,
+}: PhotoSlideshowProps) {
+  const allPhotos = photos.length > 0 ? photos : [placeholder];
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => { setCurrentIndex(0); }, [allPhotos.length]);
+
+  useEffect(() => {
+    if (allPhotos.length <= 1) return;
+    const id = setInterval(() => {
+      setCurrentIndex((idx) => (idx + 1) % allPhotos.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [allPhotos.length]);
+
+  const currentSrc = allPhotos[currentIndex] ?? placeholder;
+
+  const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
+    const threshold = 50;
+    if (info.offset.x < -threshold) {
+      setCurrentIndex((idx) => (idx + 1) % allPhotos.length);
+    } else if (info.offset.x > threshold) {
+      setCurrentIndex((idx) => (idx - 1 + allPhotos.length) % allPhotos.length);
+    }
+  };
+
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl" style={{ aspectRatio: "3 / 4" }}>
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={`slide-${currentIndex}`}
+          className="absolute inset-0 cursor-grab active:cursor-grabbing"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.2, ease: "easeInOut" }}
+          drag={allPhotos.length > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={handleDragEnd}
+        >
+          <Image
+            src={currentSrc}
+            alt={`Foto ${nickname}`}
+            fill
+            draggable={false}
+            className="object-cover object-top select-none"
+            sizes="(max-width: 640px) 280px, 300px"
+          />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Gradient gelap di bawah foto */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%)" }}
+      />
+
+      {/* Nickname overlay */}
+      <h3
+        className="absolute bottom-3 inset-x-0 text-center text-white font-script leading-tight px-2"
+        style={{ fontSize: "clamp(2rem, 7vw, 2.75rem)", textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}
+      >
+        {nickname}
+      </h3>
+
+      {/* Dot indicator kecil di dalam foto — ala IG */}
+      {allPhotos.length > 1 && (
+        <div className="absolute bottom-9 inset-x-0 flex justify-center gap-1 pointer-events-none">
+          {allPhotos.map((_, i) => (
+            <span
+              key={i}
+              className="rounded-full"
+              style={{
+                width:      i === currentIndex ? "14px" : "5px",
+                height:     "4px",
+                background: i === currentIndex ? "white" : "rgba(255,255,255,0.5)",
+                transition: "width 0.3s ease, background 0.3s ease",
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+});
+
 function ProfileCard({
   role, nickname, fullName, fatherName, motherName,
   motherDeceased = false, photo, photos, placeholder, childOrder, variant,
@@ -51,61 +143,16 @@ function ProfileCard({
 }: ProfileCardProps) {
   const c = SECTION_COLORS[variant];
 
-  // Gabungkan foto utama + foto tambahan, buang yang kosong
   const allPhotos = useMemo(() => {
     const combined = [photo, ...(photos ?? [])].filter(Boolean) as string[];
     return combined.length > 0 ? combined : [placeholder];
   }, [photo, photos, placeholder]);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [prevIndex, setPrevIndex] = useState<number | null>(null);
-
-  // Reset index bila daftar foto berubah (mis. setelah settings dimuat)
-  useEffect(() => {
-    setCurrentIndex(0);
-    setPrevIndex(null);
-  }, [allPhotos.length]);
-
-  // Slideshow otomatis tiap 4 detik (hanya jika lebih dari 1 foto)
-  useEffect(() => {
-    if (allPhotos.length <= 1) return;
-    const id = setInterval(() => {
-      setCurrentIndex((idx) => {
-        setPrevIndex(idx);
-        return (idx + 1) % allPhotos.length;
-      });
-    }, 4000);
-    return () => clearInterval(id);
-  }, [allPhotos.length]);
-
-  // Jump ke foto tertentu (via dot indicator)
-  const goTo = (i: number) => {
-    if (i === currentIndex) return;
-    setPrevIndex(currentIndex);
-    setCurrentIndex(i);
-  };
-
-  const currentSrc = allPhotos[currentIndex] ?? placeholder;
-  const prevSrc = prevIndex !== null ? allPhotos[prevIndex] : null;
-
-  // Daftar sosmed yang diisi + URL builder
   const socmedList = [
-    {
-      key: "ig",     username: ig,     icon: <FaInstagram />,
-      buildUrl: (u: string) => `https://instagram.com/${u.replace(/^@/, "")}`,
-    },
-    {
-      key: "fb",     username: fb,     icon: <FaFacebook />,
-      buildUrl: (u: string) => u.startsWith("http") ? u : `https://facebook.com/${u.replace(/^@/, "")}`,
-    },
-    {
-      key: "x",      username: x,      icon: <FaXTwitter />,
-      buildUrl: (u: string) => `https://x.com/${u.replace(/^@/, "")}`,
-    },
-    {
-      key: "tiktok", username: tiktok, icon: <FaTiktok />,
-      buildUrl: (u: string) => `https://tiktok.com/@${u.replace(/^@/, "")}`,
-    },
+    { key: "ig",     username: ig,     icon: <FaInstagram />,  buildUrl: (u: string) => `https://instagram.com/${u.replace(/^@/, "")}` },
+    { key: "fb",     username: fb,     icon: <FaFacebook />,   buildUrl: (u: string) => u.startsWith("http") ? u : `https://facebook.com/${u.replace(/^@/, "")}` },
+    { key: "x",      username: x,      icon: <FaXTwitter />,   buildUrl: (u: string) => `https://x.com/${u.replace(/^@/, "")}` },
+    { key: "tiktok", username: tiktok, icon: <FaTiktok />,     buildUrl: (u: string) => `https://tiktok.com/@${u.replace(/^@/, "")}` },
   ].filter((s) => s.username && s.username.trim() !== "");
 
   return (
@@ -116,99 +163,20 @@ function ProfileCard({
       viewport={{ once: true, amount: 0.2 }}
       className="flex flex-col items-center text-center px-4 w-full"
     >
-      {/* Card portrait 3:4 dengan Ken Burns crossfade slideshow */}
+      {/* Card portrait — slideshow terisolasi */}
       <div
         className="relative w-full mb-5 overflow-hidden rounded-2xl max-w-[280px] sm:max-w-[300px]"
         style={{
-          border:    "1px solid rgba(var(--rgb-primary),0.25)",
+          border:    "1px solid #e8dcc8",
           boxShadow: "0 8px 32px rgba(var(--rgb-dark-mid),0.15)",
-          background: "var(--color-soft-mid)",
+          background: "#f5efe6",
         }}
       >
-        {/* Kontainer foto rasio 3:4 */}
-        <div className="relative w-full overflow-hidden rounded-2xl" style={{ aspectRatio: "3 / 4" }}>
-          {/* Layer prev: foto sebelumnya, fade out */}
-          <AnimatePresence>
-            {prevSrc && prevSrc !== currentSrc && (
-              <motion.div
-                key={`prev-${prevIndex}`}
-                className="absolute inset-0"
-                initial={{ opacity: 1 }}
-                animate={{ opacity: 0 }}
-                transition={{ duration: 1.2, ease: "easeInOut" }}
-              >
-                <Image
-                  src={prevSrc}
-                  alt=""
-                  fill
-                  aria-hidden
-                  className="object-cover object-top"
-                  sizes="(max-width: 640px) 280px, 300px"
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Layer current: foto aktif, fade in + Ken Burns */}
-          <motion.div
-            key={`current-${currentIndex}`}
-            className="absolute inset-0"
-            initial={{ opacity: prevSrc && prevSrc !== currentSrc ? 0 : 1 }}
-            animate={{
-              opacity: 1,
-              // Ken Burns: zoom-in vs zoom-out bergantian per foto
-              scale: currentIndex % 2 === 0 ? [1, 1.08] : [1.08, 1],
-            }}
-            transition={{
-              opacity: { duration: 1.2, ease: "easeInOut" },
-              scale:   { duration: 4, ease: "linear" },
-            }}
-          >
-            <Image
-              src={currentSrc}
-              alt={`Foto ${nickname}`}
-              fill
-              className="object-cover object-top"
-              sizes="(max-width: 640px) 280px, 300px"
-            />
-          </motion.div>
-
-          {/* Gradient gelap di bawah foto */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%)" }}
-          />
-
-          {/* Nickname overlay di atas gradient */}
-          <h3
-            className="absolute bottom-3 inset-x-0 text-center text-white font-script leading-tight px-2"
-            style={{ fontSize: "clamp(2rem, 7vw, 2.75rem)", textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}
-          >
-            {nickname}
-          </h3>
-        </div>
-
-        {/* Dot indicator — hanya bila > 1 foto */}
-        {allPhotos.length > 1 && (
-          <div className="flex items-center justify-center gap-1.5 py-2.5">
-            {allPhotos.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Lihat foto ke-${i + 1}`}
-                onClick={() => goTo(i)}
-                className="rounded-full transition-all duration-300"
-                style={{
-                  width:      i === currentIndex ? "9px" : "6px",
-                  height:     i === currentIndex ? "9px" : "6px",
-                  background: i === currentIndex
-                    ? "rgba(var(--rgb-primary),1)"
-                    : "rgba(var(--rgb-primary),0.3)",
-                }}
-              />
-            ))}
-          </div>
-        )}
+        <PhotoSlideshow
+          photos={allPhotos}
+          placeholder={placeholder}
+          nickname={nickname}
+        />
       </div>
 
       <p className="font-sans text-xs tracking-[0.3em] uppercase mb-2" style={{ color: c.label }}>{role}</p>
@@ -483,6 +451,7 @@ function mapSettings(raw: Record<string, string>): WeddingSettings {
     show_section_countdown: raw.show_section_countdown  !== "0",
     show_section_adab:      raw.show_section_adab       !== "0",
     same_venue:            raw.same_venue              === "1",
+    music_credit:          raw.music_credit            ?? "",
   };
 }
 

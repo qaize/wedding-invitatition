@@ -29,7 +29,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
         if (!audio) return;
         audio.play()
           .then(() => setIsPlaying(true))
-          .catch(() => {}); // browser block — silent
+          .catch(() => {});
       },
     }));
 

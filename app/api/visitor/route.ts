@@ -6,6 +6,10 @@ import { NextRequest, NextResponse } from "next/server";
 import db, { toRows } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 
+// Simple in-memory rate limit: 1 hit per IP per 30 menit
+const recentIPs = new Map<string, number>();
+const COOLDOWN_MS = 30 * 60 * 1000; // 30 menit
+
 /** Ambil visitor count dari tabel settings */
 async function getCount(): Promise<number> {
   const result = await db.execute(
@@ -28,8 +32,26 @@ async function incrementCount(): Promise<number> {
 }
 
 // POST — dipanggil saat tamu membuka cover (tanpa auth)
-export async function POST() {
+export async function POST(req: NextRequest) {
   try {
+    // Rate limit: 1 hit per IP per 30 menit
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+      ?? req.headers.get("x-real-ip")
+      ?? "unknown";
+    const now = Date.now();
+    const last = recentIPs.get(ip);
+    if (last && now - last < COOLDOWN_MS) {
+      // Sudah hit dalam 30 menit, diam-diam abaikan (jangan error supaya UX tidak terpengaruh)
+      return NextResponse.json({ ok: true });
+    }
+    recentIPs.set(ip, now);
+    // Bersihkan entri lama secara periodik
+    if (recentIPs.size > 5000) {
+      for (const [k, v] of recentIPs) {
+        if (now - v > COOLDOWN_MS) recentIPs.delete(k);
+      }
+    }
+
     const count = await incrementCount();
     return NextResponse.json({ count });
   } catch (err) {

@@ -33,6 +33,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Validasi MIME type — hanya image yang diizinkan
+    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    for (const file of files) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        return NextResponse.json(
+          { error: `File "${file.name}" bukan format gambar yang didukung (JPEG, PNG, WebP, GIF).` },
+          { status: 400 }
+        );
+      }
+      // Max 10MB per file
+      if (file.size > 10 * 1024 * 1024) {
+        return NextResponse.json(
+          { error: `File "${file.name}" terlalu besar. Maksimal 10MB per file.` },
+          { status: 400 }
+        );
+      }
+    }
+
     // Upload tiap file ke Cloudinary (rasio 3:4)
     const timestamp = Date.now();
     const newUrls: string[] = [];
