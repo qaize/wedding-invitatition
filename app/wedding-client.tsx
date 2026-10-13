@@ -77,25 +77,17 @@ function Footer({ hashtag, brideNick, groomNick, weddingDate, musicCredit }: { h
 const ALL_NAV_ITEMS = [
   { href: "#profile",      label: "Mempelai", id: "profile",      alwaysShow: true  },
   { href: "#acara",        label: "Acara",    id: "acara",        alwaysShow: true  },
+  { href: "#map",          label: "Peta",     id: "map",          settingKey: "show_section_map"    },
   { href: "#kisah",        label: "Kisah",    id: "kisah",        settingKey: "show_section_kisah"  },
   { href: "#galeri",       label: "Galeri",   id: "galeri",       settingKey: "show_section_galeri" },
-  { href: "#doa",          label: "Doa",      id: "doa",          settingKey: "show_section_gift"   },
+  { href: "#doa",          label: "Doa",      id: "doa",          settingKey: "show_section_doa"    },
   { href: "#gift",         label: "Hadiah",   id: "gift",         settingKey: "show_section_gift"   },
   { href: "#rsvp",         label: "RSVP",     id: "rsvp",         settingKey: "show_section_rsvp"   },
   { href: "#appreciation", label: "Penutup",  id: "appreciation", alwaysShow: true  },
 ];
 
-function StickyNav({ visible }: { visible: boolean }) {
+function StickyNav({ visible, sectionFlags }: { visible: boolean; sectionFlags: Record<string, string> }) {
   const [activeId, setActiveId] = useState<string>("profile");
-  const [sectionFlags, setSectionFlags] = useState<Record<string, string>>({});
-
-  // Fetch section visibility flags satu kali
-  useEffect(() => {
-    fetch("/api/settings")
-      .then((r) => r.json())
-      .then((data) => setSectionFlags(data.settings ?? {}))
-      .catch(() => {});
-  }, []);
 
   // Filter nav items berdasarkan settings
   const navItems = useMemo(() => ALL_NAV_ITEMS.filter((item) => {
@@ -177,7 +169,7 @@ export default function WeddingPageClient() {
   const [showIntro, setShowIntro]               = useState(false);
   // Guard agar handleOpenInvitation tidak bisa dipanggil lebih dari sekali
   const openedRef = useRef(false);
-  const [sectionFlags, setSectionFlags] = useState<Record<string, string> | null>(null);
+  const [sectionFlags, setSectionFlags] = useState<Record<string, string>>({});
   const [introData, setIntroData] = useState({
     brideName:  "Mona",
     groomName:  "Bana",
@@ -237,14 +229,14 @@ export default function WeddingPageClient() {
   }, []);
 
   // null = belum selesai fetch, default tampilkan semua (hindari flicker)
-  const show = (key: string) => sectionFlags === null || sectionFlags[key] !== "0";
+  const show = (key: string) => sectionFlags[key] !== "0";
 
   // Hitung variant alternating berdasarkan sections yang benar-benar visible.
   // show() di-inline agar tidak ada stale closure risk.
   const variants = useMemo(() => {
     type V = "light" | "dark";
     const isVisible = (key: string) =>
-      sectionFlags === null || sectionFlags[key] !== "0";
+      sectionFlags[key] !== "0";
 
     const sections: { id: string; visible: boolean }[] = [
       { id: "ayat",         visible: isVisible("show_section_ayat")      },
@@ -327,7 +319,7 @@ export default function WeddingPageClient() {
       )}
 
       {/* Sticky Navigation — hanya tampil setelah undangan dibuka */}
-      <StickyNav visible={invitationOpened} />
+      <StickyNav visible={invitationOpened} sectionFlags={sectionFlags} />
 
       {/* Floating Audio Player */}
       <AudioPlayer
