@@ -68,8 +68,9 @@ export default function CoverSection({
         >
           {/* Wrapper flex — min-height penuh layar, konten terpusat */}
           <div
+            key={settingsReady ? "ready" : "loading"}
             className="min-h-full flex flex-col items-center justify-center py-10 px-4 relative"
-            style={{ opacity: settingsReady ? 1 : 0, transition: "opacity 0.25s ease" }}
+            style={{ opacity: settingsReady ? 1 : 0, transition: "opacity 0.2s ease" }}
           >
 
           {/* Ornamen latar */}

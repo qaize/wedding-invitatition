@@ -166,6 +166,7 @@ function StickyNav({ visible, sectionFlags }: { visible: boolean; sectionFlags: 
 
 export default function WeddingPageClient() {
   const [invitationOpened, setInvitationOpened] = useState(false);
+  const [contentReady, setContentReady]         = useState(false);
   const [showIntro, setShowIntro]               = useState(false);
   // Guard agar handleOpenInvitation tidak bisa dipanggil lebih dari sekali
   const openedRef = useRef(false);
@@ -282,10 +283,13 @@ export default function WeddingPageClient() {
   const handleIntroDone = () => {
     setShowIntro(false);
     setInvitationOpened(true);
-    // Scroll ke konten setelah render
-    requestAnimationFrame(() => {
-      contentRef.current?.scrollIntoView({ behavior: "smooth" });
-    });
+    // Tunggu 0.6 detik biar scroll smooth dulu, baru render konten
+    setTimeout(() => {
+      setContentReady(true);
+      requestAnimationFrame(() => {
+        contentRef.current?.scrollIntoView({ behavior: "smooth" });
+      });
+    }, 600);
   };
 
   return (
@@ -367,8 +371,9 @@ export default function WeddingPageClient() {
         style={{
           position:   "relative",
           zIndex:     1,
-          visibility: invitationOpened ? "visible" : "hidden",
-          opacity:    invitationOpened ? 1 : 0,
+          visibility: contentReady ? "visible" : "hidden",
+          opacity:    contentReady ? 1 : 0,
+          transition: "opacity 0.5s ease",
         }}
       >
         {/* Ayat Suci */}

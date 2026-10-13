@@ -81,13 +81,13 @@ export default function ScrollReveal({
   children,
   direction   = "up",
   delay       = 0,
-  duration    = 0.65,
-  distance    = 30,
+  duration    = 1.0,
+  distance    = 40,
   once        = true,
   amount      = 0.25,
   className,
   stagger     = false,
-  staggerDelay = 0.1,
+  staggerDelay = 0.12,
 }: ScrollRevealProps) {
   const variants = stagger
     ? {
@@ -127,8 +127,8 @@ export default function ScrollReveal({
 export function ScrollRevealItem({
   children,
   direction  = "up",
-  duration   = 0.5,
-  distance   = 24,
+  duration   = 0.9,
+  distance   = 36,
   className,
 }: Omit<ScrollRevealProps, "stagger" | "staggerDelay" | "once" | "amount" | "delay">) {
   const variants = buildVariants(direction, distance, duration, 0);

@@ -3,7 +3,7 @@
 // components/BrideGroomSection.tsx
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { FaInstagram, FaFacebook, FaTiktok } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import FlowerOrnament from "./FlowerOrnament";
@@ -64,8 +64,6 @@ const PhotoSlideshow = React.memo(function PhotoSlideshow({
     return () => clearInterval(id);
   }, [allPhotos.length]);
 
-  const currentSrc = allPhotos[currentIndex] ?? placeholder;
-
   const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
     const threshold = 50;
     if (info.offset.x < -threshold) {
@@ -76,62 +74,48 @@ const PhotoSlideshow = React.memo(function PhotoSlideshow({
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl" style={{ aspectRatio: "3 / 4" }}>
-      <AnimatePresence initial={false}>
+    <div
+      className="relative w-full overflow-hidden rounded-2xl cursor-grab active:cursor-grabbing"
+      style={{ aspectRatio: "3 / 4" }}
+    >
+      {/* Semua foto di-render sekaligus — tidak unmount, browser cache tetap hidup */}
+      {allPhotos.map((src, i) => (
         <motion.div
-          key={`slide-${currentIndex}`}
-          className="absolute inset-0 cursor-grab active:cursor-grabbing"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: "easeInOut" }}
+          key={src}
+          className="absolute inset-0"
+          animate={{ opacity: i === currentIndex ? 1 : 0 }}
+          transition={{ duration: 2, ease: "easeInOut" }}
           drag={allPhotos.length > 1 ? "x" : false}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.2}
           onDragEnd={handleDragEnd}
+          style={{ zIndex: i === currentIndex ? 1 : 0 }}
         >
           <Image
-            src={currentSrc}
-            alt={`Foto ${nickname}`}
+            src={src}
+            alt={i === 0 ? `Foto ${nickname}` : ""}
             fill
             draggable={false}
+            priority={i === 0}
             className="object-cover object-top select-none"
             sizes="(max-width: 640px) 280px, 300px"
           />
         </motion.div>
-      </AnimatePresence>
+      ))}
 
       {/* Gradient gelap di bawah foto */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%)" }}
+        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%)", zIndex: 2 }}
       />
 
       {/* Nickname overlay */}
       <h3
         className="absolute bottom-3 inset-x-0 text-center text-white font-script leading-tight px-2"
-        style={{ fontSize: "clamp(2rem, 7vw, 2.75rem)", textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}
+        style={{ fontSize: "clamp(2rem, 7vw, 2.75rem)", textShadow: "0 2px 12px rgba(0,0,0,0.45)", zIndex: 3 }}
       >
         {nickname}
       </h3>
-
-      {/* Dot indicator kecil di dalam foto — ala IG */}
-      {allPhotos.length > 1 && (
-        <div className="absolute bottom-9 inset-x-0 flex justify-center gap-1 pointer-events-none">
-          {allPhotos.map((_, i) => (
-            <span
-              key={i}
-              className="rounded-full"
-              style={{
-                width:      i === currentIndex ? "14px" : "5px",
-                height:     "4px",
-                background: i === currentIndex ? "white" : "rgba(255,255,255,0.5)",
-                transition: "width 0.3s ease, background 0.3s ease",
-              }}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 });
