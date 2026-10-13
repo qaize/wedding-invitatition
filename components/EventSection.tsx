@@ -213,25 +213,6 @@ function VenueInfo({
   );
 }
 
-function MapButton({ href }: { href: string }) {
-  if (!href) return null;
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
-      style={{
-        background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-dark-light) 100%)",
-        color: "#FFFFFF",
-        boxShadow: "0 4px 16px rgba(var(--rgb-primary),0.35)",
-      }}
-    >
-      <FaMapMarkerAlt className="text-sm" /> Lihat Lokasi
-    </a>
-  );
-}
-
 function CalButton({
   event,
   label,
@@ -269,7 +250,6 @@ function SingleVenueCard({
   resepsiTime,
   venue,
   address,
-  mapsUrl,
   calAkad,
   calResepsi,
 }: {
@@ -279,7 +259,6 @@ function SingleVenueCard({
   resepsiTime: string;
   venue: string;
   address: string;
-  mapsUrl: string;
   calAkad: EventData;
   calResepsi: EventData;
 }) {
@@ -344,7 +323,6 @@ function SingleVenueCard({
       <VenueInfo venue={venue} address={address} />
 
       <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs mt-6">
-        <MapButton href={mapsUrl} />
         <a
           href={buildCalendarUrl({
             ...calAkad,
@@ -354,7 +332,7 @@ function SingleVenueCard({
           })}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
+          className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full font-sans text-xs tracking-wide font-semibold transition-all duration-200 hover:shadow-lg active:scale-95"
           style={{ background: "transparent", color: "var(--color-dark-light)", border: "1px solid rgba(var(--rgb-primary),0.6)" }}
           title="Simpan ke Google Calendar"
         >
@@ -375,10 +353,8 @@ function DualVenueCards({
   resepsiTime,
   akadVenue,
   akadAddress,
-  akadMapsUrl,
   resepsiVenue,
   resepsiAddress,
-  resepsiMapsUrl,
   calAkad,
   calResepsi,
 }: {
@@ -388,10 +364,8 @@ function DualVenueCards({
   resepsiTime: string;
   akadVenue: string;
   akadAddress: string;
-  akadMapsUrl: string;
   resepsiVenue: string;
   resepsiAddress: string;
-  resepsiMapsUrl: string;
   calAkad: EventData;
   calResepsi: EventData;
 }) {
@@ -432,7 +406,6 @@ function DualVenueCards({
         <VenueInfo venue={akadVenue} address={akadAddress} />
 
         <div className="flex flex-col gap-2 w-full max-w-xs mt-5">
-          <MapButton href={akadMapsUrl} />
           <CalButton event={calAkad} label="Simpan ke Kalender" fullWidth />
         </div>
       </motion.div>
@@ -481,7 +454,6 @@ function DualVenueCards({
         <VenueInfo venue={resepsiVenue} address={resepsiAddress} />
 
         <div className="flex flex-col gap-2 w-full max-w-xs mt-5">
-          <MapButton href={resepsiMapsUrl} />
           <CalButton event={calResepsi} label="Simpan ke Kalender" fullWidth />
         </div>
       </motion.div>
@@ -643,7 +615,6 @@ export default function EventSection({
                   resepsiTime={resepsiTime}
                   venue={get("akad_venue", "Masjid Raya Baiturrahmah")}
                   address={get("akad_address", "")}
-                  mapsUrl={get("akad_maps_url", "")}
                   calAkad={calAkad}
                   calResepsi={calResepsi}
                 />
@@ -656,10 +627,8 @@ export default function EventSection({
                 resepsiTime={resepsiTime}
                 akadVenue={get("akad_venue", "Masjid Raya Baiturrahmah")}
                 akadAddress={get("akad_address", "")}
-                akadMapsUrl={get("akad_maps_url", "")}
                 resepsiVenue={get("resepsi_venue", "Gedung Serbaguna Minang Fantasi")}
                 resepsiAddress={get("resepsi_address", "")}
-                resepsiMapsUrl={get("resepsi_maps_url", "")}
                 calAkad={calAkad}
                 calResepsi={calResepsi}
               />

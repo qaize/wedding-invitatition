@@ -1723,7 +1723,7 @@ export default function AdminDashboard() {
                         { key: "bride_father",    label: "Nama Ayah" },
                         { key: "bride_mother",    label: "Nama Ibu" },
                         { key: "bride_tribe",     label: "Suku" },
-                        { key: "bride_child_order", label: "Anak Ke (mis. Pertama)" },
+                        { key: "bride_child_order", label: "Anak (mis. Putri pertama, Putri kedua)" },
                       ].map(({ key, label }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>
@@ -1867,7 +1867,7 @@ export default function AdminDashboard() {
                         { key: "groom_father",    label: "Nama Ayah" },
                         { key: "groom_mother",    label: "Nama Ibu" },
                         { key: "groom_tribe",     label: "Suku" },
-                        { key: "groom_child_order", label: "Anak Ke (mis. Pertama)" },
+                        { key: "groom_child_order", label: "Anak (mis. Putra pertama, Putra kedua)" },
                       ].map(({ key, label }) => (
                         <div key={key}>
                           <label className="block font-sans text-xs text-gray-500 mb-1 uppercase tracking-wider">{label}</label>

@@ -263,16 +263,11 @@ function ProfileCard({
         {fullName}
       </p>
 
-      {childOrder && (
-        <p className="font-sans text-sm leading-relaxed mt-1" style={{ color: c.subtitle }}>
-          Anak {childOrder} dari
-        </p>
-      )}
-      {!childOrder && (
-        <p className="font-sans text-sm leading-relaxed mt-1" style={{ color: c.subtitle }}>
-          {role === "Mempelai Wanita" ? "Putri" : "Putra"} dari
-        </p>
-      )}
+      <p className="font-sans text-sm leading-relaxed mt-1" style={{ color: c.subtitle }}>
+        {childOrder
+          ? `${childOrder} dari`
+          : `${role === "Mempelai Wanita" ? "Putri" : "Putra"} dari`}
+      </p>
       <p className="font-serif text-sm font-medium mt-1" style={{ color: c.title }}>
         Bapak {fatherName}
       </p>
