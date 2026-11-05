@@ -92,9 +92,10 @@ interface BankAccount   { id: string; bank: string; number: string; holder: stri
 
 // Logo bank tersedia di /public/images/logo_{key}.png
 const BANK_LOGO_OPTIONS: { key: string; label: string }[] = [
-  { key: "",        label: "— Tanpa Logo —" },
-  { key: "bca",     label: "BCA" },
-  { key: "mandiri", label: "Mandiri" },
+  { key: "",             label: "— Tanpa Logo —" },
+  { key: "bca",          label: "BCA" },
+  { key: "mandiri",      label: "Mandiri" },
+  { key: "cimb_syariah", label: "CIMB Niaga Syariah" },
 ];
 interface SettingsForm {
   bride_nickname: string; bride_fullname: string;
