@@ -3,7 +3,7 @@
 // PUT  /api/settings        — update settings (admin only)
 
 import { NextRequest, NextResponse } from "next/server";
-import { getAllSettings, upsertSettings } from "@/lib/db";
+import { getAllSettings, upsertSettings, invalidateSettingsCache } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 import { sanitizeSettingsPayload } from "@/lib/sanitize";
 
@@ -32,6 +32,7 @@ export async function PUT(req: NextRequest) {
     }
 
     await upsertSettings(result.entries);
+    invalidateSettingsCache();
     const updated = await getAllSettings();
     return NextResponse.json({ settings: updated });
   } catch (err) {

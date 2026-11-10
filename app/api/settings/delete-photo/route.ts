@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { deleteFromCloudinary } from "@/lib/cloudinary";
-import { upsertSettings, getAllSettings } from "@/lib/db";
+import { upsertSettings, getAllSettings, invalidateSettingsCache } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 
 /**
@@ -78,6 +78,7 @@ export async function DELETE(req: NextRequest) {
     // Hapus URL dari array
     const updated = existing.filter((u) => u !== url);
     await upsertSettings({ [settingKey]: JSON.stringify(updated) });
+    invalidateSettingsCache();
 
     // Coba hapus dari Cloudinary — jika gagal, tidak masalah
     const publicId = extractPublicId(url);

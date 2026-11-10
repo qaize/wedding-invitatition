@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { upsertSettings } from "@/lib/db";
+import { upsertSettings, invalidateSettingsCache } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -39,6 +39,7 @@ export async function POST(req: NextRequest) {
 
     const settingKey = target === "bride" ? "bride_photo_url" : "groom_photo_url";
     await upsertSettings({ [settingKey]: result.secure_url });
+    invalidateSettingsCache();
 
     return NextResponse.json({ url: result.secure_url });
   } catch (err) {

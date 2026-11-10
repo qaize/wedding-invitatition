@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { upsertSettings, getAllSettings } from "@/lib/db";
+import { upsertSettings, getAllSettings, invalidateSettingsCache } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -82,6 +82,7 @@ export async function POST(req: NextRequest) {
     // Append URL baru
     const merged = [...existing, ...newUrls];
     await upsertSettings({ [settingKey]: JSON.stringify(merged) });
+    invalidateSettingsCache();
 
     return NextResponse.json({ urls: merged });
   } catch (err) {

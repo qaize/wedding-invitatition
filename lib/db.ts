@@ -2,6 +2,7 @@
 // Singleton Turso (LibSQL) client — aman digunakan di Next.js App Router
 
 import { createClient } from "@libsql/client";
+import { unstable_cache, revalidateTag } from "next/cache";
 
 // Singleton pattern — mencegah koneksi baru saat hot-reload dev
 declare global {
@@ -77,11 +78,22 @@ export interface SettingsRow {
   updated_at: string;
 }
 
-/** Ambil semua settings sebagai Record<key, value> */
-export async function getAllSettings(): Promise<Record<string, string>> {
-  const result = await db.execute("SELECT key, value FROM settings");
-  const rows = toRows<{ key: string; value: string }>(result);
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+const SETTINGS_CACHE_TAG = "settings";
+
+/** Ambil semua settings sebagai Record<key, value> — di-cache 1 hari */
+export const getAllSettings = unstable_cache(
+  async (): Promise<Record<string, string>> => {
+    const result = await db.execute("SELECT key, value FROM settings");
+    const rows = toRows<{ key: string; value: string }>(result);
+    return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  },
+  [SETTINGS_CACHE_TAG],
+  { tags: [SETTINGS_CACHE_TAG], revalidate: 86400 }, // 1 hari
+);
+
+/** Invalidate cache settings — panggil setelah upsertSettings */
+export function invalidateSettingsCache(): void {
+  revalidateTag("fetch", SETTINGS_CACHE_TAG);
 }
 
 /** Upsert satu atau banyak settings */
