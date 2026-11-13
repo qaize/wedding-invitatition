@@ -433,6 +433,23 @@ export default function AdminDashboard() {
   // ─────────────────────────────────────────
   // Blast WA — parse Excel & kirim undangan
   // ─────────────────────────────────────────
+
+  // Normalisasi nomor WA ke format internasional tanpa "+" (mis. 6281289629574)
+  // Menangani: +62…, 62…, 0…, serta kasus 620… (strip 0 ekstra setelah kode negara)
+  const normalizePhone = (raw: string) => {
+    // Strip semua karakter non-digit (strip +, -, spasi, kurung, dsb.)
+    let n = raw.replace(/\D/g, "");
+    if (!n) return "";
+    // 620xxx → 62xxx (ada 0 ekstra setelah kode negara)
+    if (n.startsWith("620")) n = "62" + n.slice(3);
+    // 0xxx → 62xxx
+    else if (n.startsWith("0")) n = "62" + n.slice(1);
+    // sudah diawali 62 → biarkan
+    // selain itu → tambah 62 di depan
+    else if (!n.startsWith("62")) n = "62" + n;
+    return n;
+  };
+
   const handleBlastExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -454,7 +471,7 @@ export default function AdminDashboard() {
         .map((row, i) => ({
           no: i + 1,
           nama:  String(row[namaKey]  ?? "").trim(),
-          nomor: String(row[nomorKey] ?? "").trim().replace(/\D/g, ""),
+          nomor: normalizePhone(String(row[nomorKey] ?? "").trim()),
           status: "pending" as const,
         }))
         .filter(g => g.nama && g.nomor);
@@ -492,7 +509,7 @@ export default function AdminDashboard() {
         .replace(/\{nama\}/gi, guest.nama)
         .replace(/\{url\}/gi, guestUrl);
       const raw = guest.nomor;
-      const nomor = raw.startsWith("0") ? "62" + raw.slice(1) : raw.startsWith("62") ? raw : "62" + raw;
+      const nomor = normalizePhone(raw);
       window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(msg)}`, "_blank");
       setGuestList(prev => prev.map(g => g.no === guest.no ? { ...g, status: "sent" as const } : g));
       setBlastProgress(Math.round(((i + 1) / pending.length) * 100));
@@ -556,9 +573,7 @@ export default function AdminDashboard() {
         .replace(/\{nama\}/gi, g.nama)
         .replace(/\{url\}/gi, guestUrl);
       const raw   = g.nomor;
-      const nomor = raw.startsWith("0")
-        ? "62" + raw.slice(1)
-        : raw.startsWith("62") ? raw : "62" + raw;
+      const nomor = normalizePhone(raw);
       return {
         nama:   g.nama,
         nomor,
@@ -3244,9 +3259,7 @@ export default function AdminDashboard() {
                                       .replace(/\{nama\}/gi, g.nama)
                                       .replace(/\{url\}/gi, guestUrl);
                                     const raw = g.nomor;
-                                    const nomor = raw.startsWith("0")
-                                      ? "62" + raw.slice(1)
-                                      : raw.startsWith("62") ? raw : "62" + raw;
+                                    const nomor = normalizePhone(raw);
                                     window.open(`https://wa.me/${nomor}?text=${encodeURIComponent(msg)}`, "_blank");
                                     setGuestList((prev) => prev.map((x) => x.no === g.no ? { ...x, status: "sent" as const } : x));
                                   }}
