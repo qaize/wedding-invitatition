@@ -355,6 +355,7 @@ export default function AdminDashboard() {
   const [blastMsg, setBlastMsg]           = useState<{type:"ok"|"err"; text:string}|null>(null);
   const blastFileRef = useRef<HTMLInputElement>(null);
   const [blastPage, setBlastPage] = useState(1);
+  const [blastLinksModal, setBlastLinksModal] = useState(false);
 
   // ─────────────────────────────────────────
   // Fetch data
@@ -540,6 +541,31 @@ export default function AdminDashboard() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Tamu Undangan");
     XLSX.writeFile(wb, "template-tamu-undangan.xlsx");
+  };
+
+  // ─────────────────────────────────────────
+  // Generate blast links (export ke teks wa.me)
+  // ─────────────────────────────────────────
+  const buildBlastLinks = () => {
+    const invitationUrl = blastUrl.trim();
+    return guestList.map((g) => {
+      const guestUrl = invitationUrl
+        ? `${invitationUrl}?to=${encodeURIComponent(g.nama)}`
+        : "";
+      const msg = blastTemplate
+        .replace(/\{nama\}/gi, g.nama)
+        .replace(/\{url\}/gi, guestUrl);
+      const raw   = g.nomor;
+      const nomor = raw.startsWith("0")
+        ? "62" + raw.slice(1)
+        : raw.startsWith("62") ? raw : "62" + raw;
+      return {
+        nama:   g.nama,
+        nomor,
+        status: g.status,
+        link:   `https://wa.me/${nomor}?text=${encodeURIComponent(msg)}`,
+      };
+    });
   };
 
   // ─────────────────────────────────────────
@@ -3134,6 +3160,13 @@ export default function AdminDashboard() {
                           <FaTimes className="text-[10px]" /> Reset Status
                         </button>
                         <button
+                          onClick={() => setBlastLinksModal(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 font-sans text-xs font-semibold rounded-lg transition-all"
+                          style={{ background: "rgba(99,102,241,0.1)", color: "#4f46e5", border: "1px solid rgba(99,102,241,0.35)" }}
+                        >
+                          <FaExternalLinkAlt className="text-[10px]" /> Export Link WA
+                        </button>
+                        <button
                           onClick={handleBlastSend}
                           disabled={blastSending || guestList.filter((g) => g.status !== "sent").length === 0}
                           className="flex items-center gap-2 px-5 py-2 font-sans text-sm font-semibold rounded-xl text-white disabled:opacity-50 transition-all"
@@ -3321,6 +3354,118 @@ export default function AdminDashboard() {
 
         </main>
       </div>
+
+      {/* ── Modal Export Link WA ── */}
+      <AnimatePresence>
+        {blastLinksModal && (() => {
+          const links = buildBlastLinks();
+          return (
+            <motion.div
+              key="blast-links-modal"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[990] flex items-center justify-center p-4"
+              style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
+              onClick={() => setBlastLinksModal(false)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.93, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.93, y: 10 }}
+                transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Header */}
+                <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
+                  <div>
+                    <h2 className="font-heading font-bold text-base flex items-center gap-2" style={{ color: "#1A3A5C" }}>
+                      <FaWhatsapp className="text-green-500" /> Export Link Blast WA
+                    </h2>
+                    <p className="font-sans text-xs text-gray-400 mt-0.5">
+                      {links.length} link undangan — klik salah satu untuk langsung buka WhatsApp
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setBlastLinksModal(false)}
+                    className="w-8 h-8 flex items-center justify-center rounded-lg transition-all hover:bg-gray-100 text-gray-400 hover:text-gray-600"
+                  >
+                    <FaTimes />
+                  </button>
+                </div>
+
+                {/* Body — scrollable list */}
+                <div className="overflow-y-auto flex-1 px-6 py-4 space-y-3">
+                  {links.length === 0 ? (
+                    <p className="font-sans text-sm text-gray-400 text-center py-8">Belum ada tamu di daftar.</p>
+                  ) : (
+                    links.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border p-3 flex items-start gap-3"
+                        style={{ borderColor: "rgba(0,0,0,0.08)", background: idx % 2 === 0 ? "#fff" : "rgba(248,250,252,0.8)" }}
+                      >
+                        {/* Nomor */}
+                        <span className="font-sans text-xs text-gray-400 w-6 shrink-0 pt-0.5 text-right">{idx + 1}.</span>
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-sans text-sm font-semibold text-gray-800">{item.nama}</p>
+                          <p className="font-sans text-xs text-gray-400 font-mono">{item.nomor}</p>
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all"
+                            style={{ background: "rgba(37,211,102,0.1)", color: "#128C7E", border: "1px solid rgba(37,211,102,0.3)" }}
+                          >
+                            <FaWhatsapp /> Buka di WhatsApp
+                            {item.status === "sent" && (
+                              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px]">Terkirim</span>
+                            )}
+                          </a>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Footer */}
+                <div className="px-6 py-4 border-t flex items-center justify-between gap-3 flex-wrap" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
+                  <p className="font-sans text-xs text-gray-400">
+                    {!blastUrl.trim() && (
+                      <span className="text-amber-500">⚠ Base URL belum diisi — link undangan tidak menyertakan URL personal.</span>
+                    )}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={async () => {
+                        const text = buildBlastLinks()
+                          .map((item, i) => `${i + 1}. ${item.nama} (${item.nomor})\n${item.link}`)
+                          .join("\n\n");
+                        await navigator.clipboard.writeText(text);
+                        setBlastMsg({ type: "ok", text: "Semua link berhasil disalin ke clipboard." });
+                        setBlastLinksModal(false);
+                      }}
+                      className="flex items-center gap-2 px-4 py-2 font-sans text-xs font-semibold rounded-xl transition-all"
+                      style={{ background: "rgba(99,102,241,0.1)", color: "#4f46e5", border: "1px solid rgba(99,102,241,0.3)" }}
+                    >
+                      <FaDownload /> Salin Semua
+                    </button>
+                    <button
+                      onClick={() => setBlastLinksModal(false)}
+                      className="px-4 py-2 font-sans text-xs font-semibold rounded-xl transition-all"
+                      style={{ background: "rgba(0,0,0,0.05)", color: "#374151" }}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* ── Toast Global ── */}
       <AnimatePresence>
